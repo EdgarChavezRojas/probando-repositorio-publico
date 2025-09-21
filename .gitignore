@@ -1,0 +1,28 @@
+# Java & Maven
+/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDEs
+*.iml
+.idea/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Configuración local
+application-dev.properties
+application-test.properties
+firebase-service-account.json
+
+# Archivos PDF y datos
+/data/
+reporte-anticipos.pdf
+
+# Otros
+/logs/
+

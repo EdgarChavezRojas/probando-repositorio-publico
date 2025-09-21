@@ -1,0 +1,92 @@
+package org.example.apprrhh.plantillaPlanilla.application;
+
+
+import lombok.RequiredArgsConstructor;
+import org.example.apprrhh.plantillaPlanilla.application.dto.PlantillaPlanillaDTO;
+import org.example.apprrhh.plantillaPlanilla.application.dto.PlantillaPlanillaRequest;
+import org.example.apprrhh.plantillaPlanilla.application.mapper.PlantillaPlanillaMapper;
+import org.example.apprrhh.plantillaPlanilla.domain.PlantillaPlanilla;
+import org.example.apprrhh.plantillaPlanilla.domain.PlantillaPlanillaRepository;
+import org.example.apprrhh.plantillaPlanilla.infrastructure.PlantillaPlanillaException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+
+
+@Service
+@RequiredArgsConstructor
+public class PlantillaPlanillaService {
+    private final PlantillaPlanillaRepository repository;
+    private final PlantillaPlanillaMapper mapper;
+
+    @Transactional
+    public PlantillaPlanillaDTO create(PlantillaPlanillaRequest request) {
+        validarEstructuraJson(request.estructuraJson());
+        PlantillaPlanilla entity = mapper.toEntity(request);
+        PlantillaPlanilla saved = repository.save(entity);
+        return mapper.toResponse(saved);
+    }
+
+    @Transactional
+    public PlantillaPlanillaDTO update(Long id, PlantillaPlanillaRequest request) {
+        PlantillaPlanilla entity = repository.findById(id)
+                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+
+        entity.setNombre(request.nombre());
+        entity.setDescripcion(request.descripcion());
+        entity.setEstructuraJson(request.estructuraJson());
+
+        validarEstructuraJson(entity.getEstructuraJson());
+        PlantillaPlanilla updated = repository.save(entity);
+        return mapper.toResponse(updated);
+    }
+
+    @Transactional(readOnly = true)
+    public PlantillaPlanillaDTO findById(Long id) {
+        return repository.findById(id)
+                .map(mapper::toResponse)
+                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PlantillaPlanillaDTO> findAll(Pageable pageable) {
+        return repository.findAll(pageable)
+                .map(mapper::toResponse)
+                ;
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        PlantillaPlanilla entity = repository.findById(id)
+                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+        repository.delete(entity);
+    }
+
+    @Transactional
+    public PlantillaPlanillaDTO clonar(Long id) {
+        PlantillaPlanilla original = repository.findById(id)
+                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+
+        PlantillaPlanilla clon = new PlantillaPlanilla();
+        clon.setNombre(original.getNombre() + " (Clon)");
+        clon.setDescripcion(original.getDescripcion());
+        clon.setEstructuraJson(original.getEstructuraJson());
+
+        PlantillaPlanilla saved = repository.save(clon);
+        return mapper.toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public String previsualizar(Long id) {
+        PlantillaPlanilla entity = repository.findById(id)
+                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+        return entity.getEstructuraJson();
+    }
+
+    private void validarEstructuraJson(String estructuraJson) {
+        ValidationUtils.validarJson(estructuraJson, "estructuraJson");
+    }
+}

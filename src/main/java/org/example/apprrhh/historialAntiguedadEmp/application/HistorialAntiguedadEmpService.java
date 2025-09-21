@@ -1,0 +1,145 @@
+package org.example.apprrhh.historialAntiguedadEmp.application;
+
+import lombok.RequiredArgsConstructor;
+import org.example.apprrhh.empleado.domain.EmpleadoRepository;
+import org.example.apprrhh.historialAntiguedadEmp.application.dto.HistorialAntiguedadEmpDTO;
+import org.example.apprrhh.historialAntiguedadEmp.application.dto.HistorialAntiguedadEmpRequest;
+import org.example.apprrhh.historialAntiguedadEmp.application.dto.ResumenAntiguedadDTO;
+import org.example.apprrhh.historialAntiguedadEmp.application.mapper.HistorialAntiguedadEmpMapper;
+import org.example.apprrhh.historialAntiguedadEmp.domain.HistorialAntiguedadEmp;
+import org.example.apprrhh.historialAntiguedadEmp.domain.HistorialAntiguedadEmpRepository;
+import org.example.apprrhh.historialAntiguedadEmp.infrastructure.HistorialAntiguedadEmpException;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
+import java.util.List;
+
+import org.apache.pdfbox.pdmodel.*;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+
+@Service
+@RequiredArgsConstructor
+public class HistorialAntiguedadEmpService {
+
+    private final HistorialAntiguedadEmpRepository repository;
+    private final EmpleadoRepository empleadoRepository;
+    private final HistorialAntiguedadEmpMapper mapper;
+
+
+
+
+    @Transactional
+    public HistorialAntiguedadEmpDTO crear(HistorialAntiguedadEmpRequest request) {
+        validarRequest(request);
+        HistorialAntiguedadEmp entity = mapper.toEntity(request);
+        entity.setEmpleado(empleadoRepository.findById(request.idEmpleado())
+                .orElseThrow(() -> new HistorialAntiguedadEmpException("Empleado no encontrado")));
+        return mapper.toDTO(repository.save(entity));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<HistorialAntiguedadEmpDTO> listar(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toDTO);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<HistorialAntiguedadEmpDTO> listarPorEmpleado(Long idEmpleado, Pageable pageable) {
+        return repository.findByEmpleado_IdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<HistorialAntiguedadEmpDTO> listarPorPeriodo(String periodo, Pageable pageable) {
+        return repository.findByPeriodo(periodo, pageable).map(mapper::toDTO);
+    }
+
+    @Transactional
+    public HistorialAntiguedadEmpDTO actualizar(Long id, HistorialAntiguedadEmpRequest request) {
+        validarRequest(request);
+        HistorialAntiguedadEmp existente = repository.findById(id)
+                .orElseThrow(() -> new HistorialAntiguedadEmpException("Historial no encontrado"));
+        mapper.updateFromRequest(request, existente);
+        existente.setEmpleado(empleadoRepository.findById(request.idEmpleado())
+                .orElseThrow(() -> new HistorialAntiguedadEmpException("Empleado no encontrado")));
+        return mapper.toDTO(repository.save(existente));
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        if (!repository.existsById(id))
+            throw new HistorialAntiguedadEmpException("No existe historial con ID " + id);
+        repository.deleteById(id);
+    }
+
+    // Reporte PDF nivel pro
+    @Transactional(readOnly = true)
+    public byte[] generarReportePorEmpleado(Long idEmpleado) {
+        List<HistorialAntiguedadEmp> historial = repository.findByEmpleado_IdEmpleado(idEmpleado, Pageable.unpaged()).getContent();
+        if (historial.isEmpty()) {
+            throw new HistorialAntiguedadEmpException("No hay historial para el empleado con ID " + idEmpleado);
+        }
+
+        try (PDDocument doc = new PDDocument(); ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage(PDRectangle.A4);
+            doc.addPage(page);
+
+            PDPageContentStream content = new PDPageContentStream(doc, page);
+            content.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            content.beginText();
+            content.setLeading(14.5f);
+            content.newLineAtOffset(50, 750);
+            content.showText("Reporte de Antigüedad - Empleado " + idEmpleado);
+            content.newLine();
+
+            content.setFont(PDType1Font.HELVETICA, 12);
+            for (HistorialAntiguedadEmp h : historial) {
+                content.showText("Periodo: " + h.getPeriodo() +
+                        " | Años: " + h.getAniosCalc() +
+                        " | %: " + h.getPorcentajeAplicado());
+                content.newLine();
+            }
+
+            content.endText();
+            content.close();
+
+            doc.save(baos);
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new HistorialAntiguedadEmpException("Error al generar PDF: " + e.getMessage());
+        }
+    }
+    @Transactional
+    public ResumenAntiguedadDTO obtenerResumenEmpleado(Long idEmpleado) {
+        ResumenAntiguedadDTO resumen = repository.obtenerResumenPorEmpleado(idEmpleado)
+                .orElseThrow(() -> new HistorialAntiguedadEmpException("No existe historial para el empleado " + idEmpleado));
+
+        List<BigDecimal> porcentajes = repository.findUltimoPorcentajeByEmpleado(idEmpleado);
+        BigDecimal ultimoPorcentaje = porcentajes.isEmpty() ? BigDecimal.ZERO : porcentajes.getFirst();
+
+        return new ResumenAntiguedadDTO(
+            resumen.idEmpleado(),
+            resumen.totalPeriodos(),
+            resumen.maxAniosCalculados(),
+            resumen.promedioPorcentaje(),
+            ultimoPorcentaje
+        );
+    }
+
+    private void validarRequest(HistorialAntiguedadEmpRequest request) {
+        if (request.aniosCalc() < 0) {
+            throw new HistorialAntiguedadEmpException("Los años calculados no pueden ser negativos");
+        }
+        if (request.porcentajeAplicado().compareTo(java.math.BigDecimal.ZERO) < 0) {
+            throw new HistorialAntiguedadEmpException("El porcentaje aplicado no puede ser negativo");
+        }
+        if (repository.existsByEmpleado_IdEmpleadoAndPeriodo(request.idEmpleado(), request.periodo())) {
+            throw new HistorialAntiguedadEmpException(
+                    "Ya existe un registro para el empleado " + request.idEmpleado() +
+                            " en el período " + request.periodo()
+            );
+        }
+    }
+}

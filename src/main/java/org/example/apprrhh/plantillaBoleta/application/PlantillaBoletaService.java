@@ -1,0 +1,73 @@
+package org.example.apprrhh.plantillaBoleta.application;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+
+import org.example.apprrhh.plantillaBoleta.application.dto.EstructuraBoleta;
+import org.example.apprrhh.plantillaBoleta.application.dto.PlantillaBoletaDTO;
+import org.example.apprrhh.plantillaBoleta.application.dto.PlantillaBoletaRequest;
+import org.example.apprrhh.plantillaBoleta.application.mapper.PlantillaBoletaMapper;
+import org.example.apprrhh.plantillaBoleta.domain.PlantillaBoleta;
+import org.example.apprrhh.plantillaBoleta.domain.PlantillaBoletaRepository;
+import org.example.apprrhh.plantillaBoleta.infrastructure.PlantillaBoletaException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class PlantillaBoletaService {
+
+    private final PlantillaBoletaRepository repository;
+    private final PlantillaBoletaMapper mapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    @Transactional
+    public PlantillaBoletaDTO create(PlantillaBoletaRequest request) {
+        validarEstructuraJson(request.estructuraJson());
+        PlantillaBoleta entity = mapper.toEntity(request);
+        return mapper.toResponse(repository.save(entity));
+    }
+    @Transactional(readOnly = true)
+    public Page<PlantillaBoletaDTO> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toResponse);
+    }
+    @Transactional(readOnly = true)
+    public PlantillaBoletaDTO findById(Long id) {
+        return repository.findById(id).map(mapper::toResponse)
+                .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
+    }
+    @Transactional
+    public void delete(Long id) {
+        repository.delete(id);
+    }
+    @Transactional
+    public PlantillaBoletaDTO update(Long id, PlantillaBoletaRequest request) {
+        validarEstructuraJson(request.estructuraJson());
+        PlantillaBoleta plantilla = repository.findById(id)
+                .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
+        mapper.updateEntityFromRequest(request, plantilla);
+        return mapper.toResponse(repository.save(plantilla));
+    }
+    @Transactional
+    public EstructuraBoleta previsualizarPlantilla(Long id) {
+        var plantilla = repository.findById(id)
+                .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
+
+        try {
+            return objectMapper.readValue(plantilla.getEstructuraJson(), EstructuraBoleta.class);
+        } catch (Exception e) {
+            throw new PlantillaBoletaException("Estructura JSON inválida");
+        }
+    }
+
+    private void validarEstructuraJson(String json) {
+        try {
+            objectMapper.readTree(json);
+        } catch (Exception e) {
+            throw new PlantillaBoletaException("JSON de estructura inválido");
+        }
+    }
+}
