@@ -31,7 +31,6 @@ public class ProcesoSeleccionEstadoListener {
             case DESCARTADO -> "Tu postulación fue descartada en este proceso.";
             case CERRADO -> "El proceso de selección ha sido cerrado.";
         };
-        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
+        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.INAPP, titulo, msg, null));
     }
 }
-

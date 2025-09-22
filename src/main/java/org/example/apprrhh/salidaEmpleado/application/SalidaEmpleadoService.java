@@ -3,9 +3,6 @@ package org.example.apprrhh.salidaEmpleado.application;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.auth.domain.UsuarioRepository;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
-import org.example.apprrhh.notificacion.application.NotificacionService;
-import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
-import org.example.apprrhh.notificacion.domain.CanalNotificacion;
 import org.example.apprrhh.salidaEmpleado.application.dto.ConsolidadoAutorizadorDTO;
 import org.example.apprrhh.salidaEmpleado.application.dto.SalidaEmpleadoDTO;
 import org.example.apprrhh.salidaEmpleado.application.dto.SalidaEmpleadoRequest;
@@ -15,6 +12,7 @@ import org.example.apprrhh.salidaEmpleado.domain.SalidaEmpleadoRepository;
 import org.example.apprrhh.salidaEmpleado.infrastructure.SalidaEmpleadoException;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.example.apprrhh.tipoSalida.domain.TipoSalidaRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,7 +32,7 @@ public class SalidaEmpleadoService {
     private final EmpleadoRepository empleadoRepository;
     private final TipoSalidaRepository tipoSalidaRepository;
     private final UsuarioRepository usuarioRepository;
-    private final NotificacionService notificacionService;
+    private final ApplicationEventPublisher publisher;
 
 
     @Transactional
@@ -66,13 +64,10 @@ public class SalidaEmpleadoService {
         ));
         repository.save(salida);
 
-        // 🔔 Notificación
-        notificacionService.enviar(new EnviarNotificacionRequest(
+        // Publicar evento en lugar de enviar notificación directa
+        publisher.publishEvent(new org.example.apprrhh.notificacion.application.event.SalidaEmpleadoAutorizadaEvent(
                 salida.getEmpleado().getIdEmpleado(),
-                CanalNotificacion.PUSH,
-                "Salida autorizada",
-                "Tu salida del día " + salida.getFecha() + " fue autorizada.",
-                null
+                salida.getFecha()
         ));
 
         return mapper.toDTO(salida);

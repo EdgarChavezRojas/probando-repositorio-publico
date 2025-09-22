@@ -31,7 +31,6 @@ public class CapacitacionListener {
             case "FINALIZADA" -> "Finalizaste la capacitación: " + ev.titulo() + ".";
             default -> ev.titulo();
         };
-        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
+        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.INAPP, titulo, msg, null));
     }
 }
-

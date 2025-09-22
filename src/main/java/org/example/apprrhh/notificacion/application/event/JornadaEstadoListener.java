@@ -25,7 +25,6 @@ public class JornadaEstadoListener {
             case CALCULADA -> "Tu jornada del " + ev.fecha() + " fue calculada.";
             case AJUSTADA -> "Tu jornada del " + ev.fecha() + " fue ajustada.";
         };
-        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
+        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.INAPP, titulo, msg, null));
     }
 }
-

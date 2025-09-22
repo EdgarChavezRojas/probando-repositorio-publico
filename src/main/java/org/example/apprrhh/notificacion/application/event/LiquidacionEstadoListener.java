@@ -27,7 +27,6 @@ public class LiquidacionEstadoListener {
             case APLICADO -> "Se aplicó la liquidación del período " + ev.periodo() + ".";
             case ANULADO -> "Se anuló la liquidación del período " + ev.periodo() + ".";
         };
-        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
+        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.INAPP, titulo, msg, null));
     }
 }
-

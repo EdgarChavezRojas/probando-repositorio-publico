@@ -27,7 +27,6 @@ public class VacanteEstadoListener {
             case EN_PROCESO -> "La vacante sigue en proceso: " + ev.tituloVacante() + ".";
             case CERRADA -> "La vacante fue cerrada: " + ev.tituloVacante() + ".";
         };
-        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
+        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.INAPP, titulo, msg, null));
     }
 }
-

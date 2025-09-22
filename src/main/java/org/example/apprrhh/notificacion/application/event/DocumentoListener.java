@@ -29,7 +29,6 @@ public class DocumentoListener {
             case "ELIMINADO" -> "Se eliminó el documento: " + ev.titulo() + ".";
             default -> ev.titulo();
         };
-        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
+        noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.EMAIL, titulo, msg, null));
     }
 }
-

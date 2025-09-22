@@ -4,9 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.curso.domain.CursoRepository;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.modeloIA.domain.ModeloIARepository;
-import org.example.apprrhh.notificacion.application.NotificacionService;
-import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
-import org.example.apprrhh.notificacion.domain.CanalNotificacion;
 import org.example.apprrhh.recomendacionCurso.application.dto.CursoDuracionDTO;
 import org.example.apprrhh.recomendacionCurso.application.dto.RecomendacionCursoDTO;
 import org.example.apprrhh.recomendacionCurso.application.dto.RecomendacionCursoRequest;
@@ -15,6 +12,7 @@ import org.example.apprrhh.recomendacionCurso.domain.RecomendacionCurso;
 import org.example.apprrhh.recomendacionCurso.domain.RecomendacionCursoRepository;
 import org.example.apprrhh.recomendacionCurso.infrastructure.RecomendacionCursoException;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -33,21 +30,23 @@ public class RecomendacionCursoService {
     private final EmpleadoRepository empleadoRepository;
     private final CursoRepository cursoRepository;
     private final ModeloIARepository modeloIARepository;
-    private final NotificacionService notificacionService;
+    private final ApplicationEventPublisher publisher;
     @Transactional
     public RecomendacionCursoDTO crear(RecomendacionCursoRequest request) {
         validarRequest(request);
 
         RecomendacionCurso entity = mapper.toEntity(request);
         entity.setAceptada(null); // siempre inicia sin decisión
-        notificacionService.enviar(new EnviarNotificacionRequest(
-                entity.getEmpleado().getIdEmpleado(),
-                CanalNotificacion.PUSH,
-                "Capacitación finalizada",
-                "Has finalizado el curso: " + entity.getCurso().getTitulo(),
-                null
+        var saved = repository.save(entity);
+
+        // Evento (por ejemplo, creada/finalizada)
+        publisher.publishEvent(new org.example.apprrhh.notificacion.application.event.RecomendacionCursoEvent(
+                saved.getEmpleado().getIdEmpleado(),
+                "CREADA",
+                saved.getCurso().getTitulo(),
+                saved.getCurso().getIdCurso()
         ));
-        return mapper.toDTO(repository.save(entity));
+        return mapper.toDTO(saved);
     }
     @Transactional
     public RecomendacionCursoDTO actualizarDecision(Long idRec, Boolean aceptada) {
@@ -84,13 +83,12 @@ public class RecomendacionCursoService {
         var rec = mapper.toEntity(req);
         repository.save(rec);
 
-        // 🔔 Notificación
-        notificacionService.enviar(new EnviarNotificacionRequest(
+        // Evento de recomendación
+        publisher.publishEvent(new org.example.apprrhh.notificacion.application.event.RecomendacionCursoEvent(
                 rec.getEmpleado().getIdEmpleado(),
-                CanalNotificacion.PUSH,
-                "Curso recomendado",
-                "Se te recomienda el curso: " + rec.getCurso().getTitulo(),
-                Map.of("cursoId", rec.getCurso().getIdCurso()).toString()
+                "RECOMENDADA",
+                rec.getCurso().getTitulo(),
+                rec.getCurso().getIdCurso()
         ));
 
         return mapper.toDTO(rec);

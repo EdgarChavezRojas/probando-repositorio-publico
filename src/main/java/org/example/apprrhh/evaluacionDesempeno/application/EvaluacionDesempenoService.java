@@ -12,10 +12,8 @@ import org.example.apprrhh.evaluacionDesempeno.application.dto.EvaluacionDesempe
 import org.example.apprrhh.evaluacionDesempeno.application.mapper.EvaluacionDesempenoMapper;
 import org.example.apprrhh.evaluacionDesempeno.domain.EvaluacionDesempenoRepository;
 import org.example.apprrhh.evaluacionDesempeno.infrastructure.EvaluacionDesempenoException;
-import org.example.apprrhh.notificacion.application.NotificacionService;
-import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
-import org.example.apprrhh.notificacion.domain.CanalNotificacion;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,20 +29,17 @@ public class EvaluacionDesempenoService {
 
     private final EvaluacionDesempenoRepository repository;
     private final EvaluacionDesempenoMapper mapper;
-    private final NotificacionService notificacionService;
+    private final ApplicationEventPublisher publisher;
     @Transactional
     public EvaluacionDesempenoDTO crear(EvaluacionDesempenoRequest request) {
         validar(request);
         var eval = mapper.toEntity(request);
         repository.save(eval);
 
-        // 🔔 Notificación
-        notificacionService.enviar(new EnviarNotificacionRequest(
+        // Publicar evento en lugar de enviar notificación directa
+        publisher.publishEvent(new org.example.apprrhh.notificacion.application.event.EvaluacionDesempenoCreadaEvent(
                 eval.getEmpleado().getIdEmpleado(),
-                CanalNotificacion.PUSH,
-                "Evaluación disponible",
-                "Ya puedes revisar tu evaluación del período " + eval.getPeriodo(),
-                null
+                eval.getPeriodo()
         ));
 
         return mapper.toDTO(eval);

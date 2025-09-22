@@ -19,11 +19,10 @@ public class CalendarioLaboralListener {
     public void onEvento(CalendarioLaboralEvent ev) {
         noti.enviar(new EnviarNotificacionRequest(
                 ev.idEmpleado(),
-                CanalNotificacion.PUSH,
+                CanalNotificacion.INAPP,
                 ev.titulo(),
                 ev.mensaje(),
                 null
         ));
     }
 }
-

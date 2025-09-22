@@ -3,6 +3,7 @@ package org.example.apprrhh.notificacion.application;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.notificacion.application.channel.EmailNotificationChannel;
 import org.example.apprrhh.notificacion.application.channel.InAppNotificationChannel;
@@ -25,6 +26,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class NotificacionService {
 
     private final NotificacionRepository notiRepo;
@@ -79,9 +81,12 @@ public class NotificacionService {
         if (n == null) return;
 
         try {
-            resolveChannel(n.getCanal()).enviar(n);
+            var canal = n.getCanal();
+            log.info("[Notificacion] Enviando id={} canal={} empleado={}", n.getIdNotificacion(), canal, n.getEmpleado().getIdEmpleado());
+            resolveChannel(canal).enviar(n);
             n.setEstado(EstadoNotificacion.ENVIADO);
         } catch (Exception ex) {
+            log.error("[Notificacion] Error enviando id={}: {}", n.getIdNotificacion(), ex.getMessage(), ex);
             n.setEstado(EstadoNotificacion.FALLIDO);
         }
         notiRepo.save(n);
