@@ -33,8 +33,6 @@ import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.InternalAuthenticationServiceException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -45,44 +43,59 @@ import java.time.Instant;
 
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.example.apprrhh.LogSistema.application.LogSistemaService;
+import org.example.apprrhh.LogSistema.application.dto.LogSistemaRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
+
+    private final LogSistemaService logService;
 
     public record ErrorResponse(String message, ErrorCode code, Instant timestamp, Map<String, String> details) {
     }
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex){
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request){
+        registrarError(ex, request, "VALIDATION");
         var details = ex.getBindingResult().getFieldErrors().stream()
                 .collect(java.util.stream.Collectors.toMap(FieldError::getField, DefaultMessageSourceResolvable::getDefaultMessage, (a, b)->a));
         return ResponseEntity.badRequest().body(new ErrorResponse("Validación fallida", ErrorCode.VALIDATION, Instant.now(), details));
     }
 
     @ExceptionHandler({BadCredentialsException.class})
-    public ResponseEntity<ErrorResponse> handleBadCred(BadCredentialsException ex){
+    public ResponseEntity<ErrorResponse> handleBadCred(BadCredentialsException ex, HttpServletRequest request){
+        registrarError(ex, request, "AUTH");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse("Credenciales inválidas", ErrorCode.UNAUTHORIZED, Instant.now(), Map.of()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleDenied(AccessDeniedException ex){
+    public ResponseEntity<ErrorResponse> handleDenied(AccessDeniedException ex, HttpServletRequest request){
+        registrarError(ex, request, "AUTH");
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(new ErrorResponse("Acceso denegado", ErrorCode.FORBIDDEN, Instant.now(), Map.of()));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArg(IllegalArgumentException ex){
+    public ResponseEntity<ErrorResponse> handleIllegalArg(IllegalArgumentException ex, HttpServletRequest request){
+        registrarError(ex, request, "VALIDATION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(ex.getMessage(), ErrorCode.VALIDATION, Instant.now(), Map.of()));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGeneric(Exception ex){
+    public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, HttpServletRequest request){
+        registrarError(ex, request, "GENERAL");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse("Error interno", ErrorCode.INTERNAL, Instant.now(), Map.of("cause", ex.getClass().getSimpleName())));
     }
     @ExceptionHandler(DeduccionBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleDeduccionBusinessException(DeduccionBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleDeduccionBusinessException(DeduccionBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "DEDUCCION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -92,7 +105,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(PuestoBusinessException.class)
-    public ResponseEntity<ErrorResponse> handlePuestoBusinessException(PuestoBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handlePuestoBusinessException(PuestoBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "PUESTO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -102,7 +116,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(SucursalBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleSucursalBusinessException(SucursalBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleSucursalBusinessException(SucursalBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "SUCURSAL");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -112,7 +127,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(BeneficioBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleBeneficioBusinessException(BeneficioBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleBeneficioBusinessException(BeneficioBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "BENEFICIO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -122,7 +138,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(CandidatoBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleCandidatoBusinessException(CandidatoBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleCandidatoBusinessException(CandidatoBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "CANDIDATO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -132,7 +149,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(CalendarioLaboralException.class)
-    public ResponseEntity<?> handleCalendarioException(CalendarioLaboralException ex) {
+    public ResponseEntity<?> handleCalendarioException(CalendarioLaboralException ex, HttpServletRequest request) {
+        registrarError(ex, request, "CALENDARIO_LABORAL");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
                 "message", ex.getMessage(),
                 "code", "CALENDARIO_ERROR",
@@ -140,7 +158,8 @@ public class GlobalExceptionHandler {
         ));
     }
     @ExceptionHandler(ReglaHorasExtraBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleReglaHorasExtraBusinessException(ReglaHorasExtraBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleReglaHorasExtraBusinessException(ReglaHorasExtraBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "REGLA_HORAS_EXTRA");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -150,7 +169,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(FlujoAprobacionException.class)
-    public ResponseEntity<Map<String, Object>> handleFlujoAprobacion(FlujoAprobacionException ex) {
+    public ResponseEntity<Map<String, Object>> handleFlujoAprobacion(FlujoAprobacionException ex, HttpServletRequest request) {
+        registrarError(ex, request, "FLUJO_APROBACION");
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(Map.of(
@@ -160,7 +180,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(ProcesoSeleccionException.class)
-    public ResponseEntity<ErrorResponse> handleProcesoSeleccionBusinessException(ProcesoSeleccionException ex) {
+    public ResponseEntity<ErrorResponse> handleProcesoSeleccionBusinessException(ProcesoSeleccionException ex, HttpServletRequest request) {
+        registrarError(ex, request, "PROCESO_SELECCION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -170,7 +191,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(EntrevistaException.class)
-    public ResponseEntity<ErrorResponse> handleEntrevistaBusinessException(EntrevistaException ex) {
+    public ResponseEntity<ErrorResponse> handleEntrevistaBusinessException(EntrevistaException ex, HttpServletRequest request) {
+        registrarError(ex, request, "ENTREVISTA");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -180,7 +202,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(CurriculumEmpleadoException.class)
-    public ResponseEntity<ErrorResponse> handleCurriculumEmpleadoBusinessException(CurriculumEmpleadoException ex) {
+    public ResponseEntity<ErrorResponse> handleCurriculumEmpleadoBusinessException(CurriculumEmpleadoException ex, HttpServletRequest request) {
+        registrarError(ex, request, "CURRICULUM_EMPLEADO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -190,7 +213,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(CurriculumEmpleadoEmbeddingException.class)
-    public ResponseEntity<ErrorResponse> handleCurriculumEmpleadoEmbedding(CurriculumEmpleadoEmbeddingException ex) {
+    public ResponseEntity<ErrorResponse> handleCurriculumEmpleadoEmbedding(CurriculumEmpleadoEmbeddingException ex, HttpServletRequest request) {
+        registrarError(ex, request, "CURRICULUM_EMPLEADO_EMBEDDING");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -200,7 +224,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(HorarioEmpleadoException.class)
-    public ResponseEntity<ErrorResponse> handleHorarioEmpleado(HorarioEmpleadoException ex) {
+    public ResponseEntity<ErrorResponse> handleHorarioEmpleado(HorarioEmpleadoException ex, HttpServletRequest request) {
+        registrarError(ex, request, "HORARIO_EMPLEADO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -210,7 +235,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(ExcepcionHorarioException.class)
-    public ResponseEntity<ErrorResponse> handleExcepcionHorario(ExcepcionHorarioException ex) {
+    public ResponseEntity<ErrorResponse> handleExcepcionHorario(ExcepcionHorarioException ex, HttpServletRequest request) {
+        registrarError(ex, request, "EXCEPCION_HORARIO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -220,7 +246,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(PermisoEspecialException.class)
-    public ResponseEntity<ErrorResponse> handlePermisoEspecialBusinessException(PermisoEspecialException ex) {
+    public ResponseEntity<ErrorResponse> handlePermisoEspecialBusinessException(PermisoEspecialException ex, HttpServletRequest request) {
+        registrarError(ex, request, "PERMISO_ESPECIAL");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -230,7 +257,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(MarcacionBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleMarcacionBusinessException(MarcacionBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleMarcacionBusinessException(MarcacionBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "MARCACION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -240,7 +268,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(JornadaDiariaBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleJornadaDiariaBusinessException(JornadaDiariaBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleJornadaDiariaBusinessException(JornadaDiariaBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "JORNADA_DIARIA");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -250,7 +279,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(JustificacionBusinessException.class)
-    public ResponseEntity<ErrorResponse> handleJustificacionBusinessException(JustificacionBusinessException ex) {
+    public ResponseEntity<ErrorResponse> handleJustificacionBusinessException(JustificacionBusinessException ex, HttpServletRequest request) {
+        registrarError(ex, request, "JUSTIFICACION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -260,7 +290,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(LiquidacionAsistenciaException.class)
-    public ResponseEntity<ErrorResponse> handleLiquidacionAsistenciaException(LiquidacionAsistenciaException ex) {
+    public ResponseEntity<ErrorResponse> handleLiquidacionAsistenciaException(LiquidacionAsistenciaException ex, HttpServletRequest request) {
+        registrarError(ex, request, "LIQUIDACION_ASISTENCIA");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -270,7 +301,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(SaldoVacacionesException.class)
-    public ResponseEntity<ErrorResponse> handleSaldoVacacionesException(SaldoVacacionesException ex) {
+    public ResponseEntity<ErrorResponse> handleSaldoVacacionesException(SaldoVacacionesException ex, HttpServletRequest request) {
+        registrarError(ex, request, "SALDO_VACACIONES");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -280,7 +312,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(MovVacacionalException.class)
-    public ResponseEntity<ErrorResponse> handleMovVacacional(MovVacacionalException ex) {
+    public ResponseEntity<ErrorResponse> handleMovVacacional(MovVacacionalException ex, HttpServletRequest request) {
+        registrarError(ex, request, "MOV_VACACIONAL");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -290,7 +323,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(AsientoContableException.class)
-    public ResponseEntity<GlobalExceptionHandler.ErrorResponse> handleAsientoContable(AsientoContableException ex) {
+    public ResponseEntity<GlobalExceptionHandler.ErrorResponse> handleAsientoContable(AsientoContableException ex, HttpServletRequest request) {
+        registrarError(ex, request, "ASIENTO_CONTABLE");
         return ResponseEntity.badRequest().body(
                 new ErrorResponse(
                         ex.getMessage(),
@@ -301,7 +335,8 @@ public class GlobalExceptionHandler {
         );
     }
     @ExceptionHandler(HistorialAntiguedadEmpException.class)
-    public ResponseEntity<GlobalExceptionHandler.ErrorResponse> handleHistAntig(HistorialAntiguedadEmpException ex) {
+    public ResponseEntity<GlobalExceptionHandler.ErrorResponse> handleHistAntig(HistorialAntiguedadEmpException ex, HttpServletRequest request) {
+        registrarError(ex, request, "HISTORIAL_ANTIGUEDAD_EMP");
         return ResponseEntity.badRequest()
                 .body(new GlobalExceptionHandler.ErrorResponse(
                         ex.getMessage(),
@@ -311,7 +346,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(IngresoEmpleadoException.class)
-    public ResponseEntity<ErrorResponse> handleIngresoEmpleado(IngresoEmpleadoException ex) {
+    public ResponseEntity<ErrorResponse> handleIngresoEmpleado(IngresoEmpleadoException ex, HttpServletRequest request) {
+        registrarError(ex, request, "INGRESO_EMPLEADO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -321,7 +357,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(AnalisisSentimientoException.class)
-    public ResponseEntity<ErrorResponse> handleAnalisisSentimiento(AnalisisSentimientoException ex) {
+    public ResponseEntity<ErrorResponse> handleAnalisisSentimiento(AnalisisSentimientoException ex, HttpServletRequest request) {
+        registrarError(ex, request, "ANALISIS_SENTIMIENTO");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -331,7 +368,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(OptimTurnosException.class)
-    public ResponseEntity<ErrorResponse> handleOptimTurnos(OptimTurnosException ex) {
+    public ResponseEntity<ErrorResponse> handleOptimTurnos(OptimTurnosException ex, HttpServletRequest request) {
+        registrarError(ex, request, "OPTIM_TURNOS");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -341,7 +379,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(CapacitacionException.class)
-    public ResponseEntity<ErrorResponse> handleCapacitacion(CapacitacionException ex) {
+    public ResponseEntity<ErrorResponse> handleCapacitacion(CapacitacionException ex, HttpServletRequest request) {
+        registrarError(ex, request, "CAPACITACION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
@@ -351,7 +390,8 @@ public class GlobalExceptionHandler {
                 ));
     }
     @ExceptionHandler(OkrException.class)
-    public ResponseEntity<ErrorResponse> handleOkr(OkrException ex) {
+    public ResponseEntity<ErrorResponse> handleOkr(OkrException ex, HttpServletRequest request) {
+        registrarError(ex, request, "OKR");
         return ResponseEntity.badRequest().body(new ErrorResponse(
                 ex.getMessage(),
                 ErrorCode.BUSINESS_RULE_VIOLATION,
@@ -360,12 +400,41 @@ public class GlobalExceptionHandler {
         ));
     }
     @ExceptionHandler(DocumentoException.class)
-    public ResponseEntity<ErrorResponse> handleDocumento(DocumentoException ex) {
+    public ResponseEntity<ErrorResponse> handleDocumento(DocumentoException ex, HttpServletRequest request) {
+        registrarError(ex, request, "DOCUMENTO");
         return ResponseEntity.badRequest().body(new ErrorResponse(
                 ex.getMessage(),
                 ErrorCode.BUSINESS_RULE_VIOLATION,
                 java.time.Instant.now(),
                 java.util.Map.of("entity", "documento")
         ));
+    }
+
+    private void registrarError(Exception ex, HttpServletRequest req, String modulo) {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String usuario = (auth != null && auth.isAuthenticated()) ? auth.getName() : null;
+            String endpoint = (req != null) ? req.getRequestURI() : null;
+            String stack = getStackTrace(ex);
+            LogSistemaRequest payload = LogSistemaRequest.builder()
+                    .nivel("ERROR")
+                    .modulo(modulo)
+                    .mensaje(ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName())
+                    .stacktrace(stack)
+                    .usuarioAfectedado(usuario)
+                    .endpoint(endpoint)
+                    .build();
+            logService.crear(payload);
+        } catch (Exception ignore) {
+            // Nunca romper respuesta por fallo de logging
+        }
+    }
+
+    private static String getStackTrace(Throwable t) {
+        if (t == null) return null;
+        java.io.StringWriter sw = new java.io.StringWriter();
+        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+        t.printStackTrace(pw);
+        return sw.toString();
     }
 }
