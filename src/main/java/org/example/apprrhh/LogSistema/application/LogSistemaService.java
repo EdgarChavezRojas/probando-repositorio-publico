@@ -1,5 +1,6 @@
 package org.example.apprrhh.LogSistema.application;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.LogSistema.application.dto.LogSistemaDTO;
 import org.example.apprrhh.LogSistema.application.dto.LogSistemaRequest;
@@ -17,11 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 @Service
-@RequiredArgsConstructor
+
 public class LogSistemaService {
 
     private final LogSistemaRepository repo;
     private final LogSistemaMapper mapper;
+
+    public LogSistemaService(LogSistemaRepository repo, LogSistemaMapper mapper) {
+        this.repo = repo;
+        this.mapper = mapper;
+        System.out.println("[DEBUG] LogSistemaService inicializado. repo=" + repo + ", mapper=" + mapper);
+    }
 
     @Transactional
     public LogSistemaDTO crear(LogSistemaRequest request) {
@@ -66,5 +73,36 @@ public class LogSistemaService {
         }
         return repo.buscar(desde, hasta, modulo, nivel, pageable).map(mapper::toDTO);
     }
-}
+    @Transactional
+    public void registrarError(Exception ex, HttpServletRequest request, String modulo) {
+        System.out.println("[DEBUG] Entrando a registrarError en LogSistemaService");
+        String usuario = null;
+        try {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated()) {
+                usuario = auth.getName();
+            }
+        } catch (Exception ignored) {}
+        String requestId = request != null ? request.getHeader("X-Request-Id") : null;
+        String stackTrace = getStackTrace(ex);
+        String endpoint = request != null ? request.getRequestURI() : null;
+        LogSistemaRequest logRequest = LogSistemaRequest.builder()
+                .nivel("ERROR")
+                .modulo(modulo)
+                .mensaje(ex.getMessage())
+                .usuarioAfectedado(usuario)
+                .requestId(requestId)
+                .stacktrace(stackTrace)
+                .fecha(java.time.LocalDateTime.now())
+                .endpoint(endpoint)
+                .build();
+        crear(logRequest);
+    }
 
+    public String getStackTrace(Throwable ex) {
+        java.io.StringWriter sw = new java.io.StringWriter();
+        java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+        ex.printStackTrace(pw);
+        return sw.toString();
+    }
+}

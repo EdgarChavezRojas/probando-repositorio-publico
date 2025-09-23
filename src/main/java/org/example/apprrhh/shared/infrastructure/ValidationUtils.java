@@ -148,9 +148,4 @@ public class ValidationUtils {
         }
     }
 
-    public static void minLength(String value, int min, String message) {
-        if (value == null || value.length() < min) {
-            throw new IllegalArgumentException(message);
-        }
-    }
 }

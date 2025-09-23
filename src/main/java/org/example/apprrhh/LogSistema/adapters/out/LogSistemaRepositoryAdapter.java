@@ -11,13 +11,19 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Component
-@RequiredArgsConstructor
+
 public class LogSistemaRepositoryAdapter implements LogSistemaRepository {
 
     private final LogSistemaJpaRepository jpa;
 
+    public LogSistemaRepositoryAdapter(LogSistemaJpaRepository jpa) {
+        this.jpa = jpa;
+        System.out.println("[DEBUG] LogSistemaRepositoryAdapter inicializado. jpa=" + jpa);
+    }
+
     @Override
     public LogSistema save(LogSistema log) {
+        System.out.println("[DEBUG] Guardando log en LogSistemaRepositoryAdapter: " + log);
         return jpa.save(log);
     }
 
@@ -41,4 +47,3 @@ public class LogSistemaRepositoryAdapter implements LogSistemaRepository {
         return jpa.buscar(desde, hasta, modulo, nivel, pageable);
     }
 }
-

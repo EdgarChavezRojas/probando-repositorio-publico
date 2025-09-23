@@ -13,6 +13,7 @@ import org.example.apprrhh.analisisSentimiento.application.AnalisisSentimientoSe
 import org.example.apprrhh.analisisSentimiento.application.dto.AnalisisSentimientoDTO;
 import org.example.apprrhh.analisisSentimiento.application.dto.AnalisisSentimientoRequest;
 import org.example.apprrhh.analisisSentimiento.domain.AnalisisSentimiento;
+import org.example.apprrhh.analisisSentimiento.infrastructure.AnalisisSentimientoException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -152,5 +153,9 @@ public class AnalisisSentimientoController {
             @Parameter(description = "Fecha hasta (ISO 8601)") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime hasta,
             Pageable pageable) {
         return ResponseEntity.ok(service.obtenerPorRangoFechas(desde, hasta, pageable));
+    }
+    @GetMapping("/test-error")
+    public void testError() {
+        throw new AnalisisSentimientoException("Error de prueba");
     }
 }

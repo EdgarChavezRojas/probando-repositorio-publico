@@ -37,7 +37,7 @@ public class ProcesoSeleccionController {
             @RequestBody(description = "Datos del proceso",
                 required = true,
                 content = @Content(schema = @Schema(implementation = ProcesoSeleccionRequest.class)))
-            @org.springframework.web.bind.annotation.RequestBody @Valid ProcesoSeleccionRequest request) {
+            @Valid ProcesoSeleccionRequest request) {
         return ResponseEntity.ok(service.crear(request));
     }
 

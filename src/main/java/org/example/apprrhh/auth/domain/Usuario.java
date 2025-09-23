@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.apprrhh.empleado.domain.Empleado;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -38,5 +39,6 @@ public class Usuario {
 
     @Enumerated(EnumType.STRING)
     private Role role;
-
+    @OneToOne(mappedBy = "usuario")
+    private Empleado empleado;
 }

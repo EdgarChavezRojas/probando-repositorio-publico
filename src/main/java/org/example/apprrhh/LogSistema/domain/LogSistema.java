@@ -34,7 +34,7 @@ public class LogSistema {
     private String modulo; // Ej: "Planilla", "Asistencia"
 
     @NotBlank
-    @Column(name = "mensaje", length = 500, nullable = false)
+    @Column(name = "mensaje", columnDefinition = "TEXT", nullable = false)
     private String mensaje;
 
     @Column(name = "stacktrace", columnDefinition = "TEXT")
