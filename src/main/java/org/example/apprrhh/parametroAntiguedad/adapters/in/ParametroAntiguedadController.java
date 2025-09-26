@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/parametros-antiguedad")
+@RequestMapping("/api/parametro-antiguedad")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class ParametroAntiguedadController {

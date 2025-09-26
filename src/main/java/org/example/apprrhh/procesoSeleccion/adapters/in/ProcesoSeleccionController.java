@@ -22,7 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/procesos-seleccion")
+@RequestMapping("/api/proceso-seleccion")
 @RequiredArgsConstructor
 @Tag(name = "ProcesoSeleccion", description = "Gestión de procesos de selección")
 @SecurityRequirement(name = "bearerAuth")

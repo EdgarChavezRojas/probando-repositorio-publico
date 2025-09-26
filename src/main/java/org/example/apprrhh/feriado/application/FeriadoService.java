@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -38,41 +40,42 @@ public class FeriadoService {
         return feriadoRepository.findById(id)
                 .map(feriadoMapper::toDto);
     }
+
+
     @Transactional
     public FeriadoDTO create(FeriadoRequest request) {
-        validateBusinessRules(request);
-        Feriado feriado = feriadoMapper.toEntity(request);
-
-
-        if (request.sucursalId() != null) {
-            Sucursal sucursal = sucursalRepository.findById(request.sucursalId())
-                    .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada con ID: " + request.sucursalId()));
+        FeriadoRequest safeRequest = sanitizeFeriadoRequest(request);
+        validateBusinessRules(safeRequest);
+        Feriado feriado = feriadoMapper.toEntity(safeRequest);
+        if (safeRequest.sucursalId() != null) {
+            Sucursal sucursal = sucursalRepository.findById(safeRequest.sucursalId())
+                    .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada con ID: " + safeRequest.sucursalId()));
             feriado.setSucursal(sucursal);
         }
-
         feriado = feriadoRepository.save(feriado);
         return feriadoMapper.toDto(feriado);
     }
+
     @Transactional
     public Optional<FeriadoDTO> update(Long id, FeriadoRequest request) {
-        validateBusinessRules(request);
+        FeriadoRequest safeRequest = sanitizeFeriadoRequest(request);
+        validateBusinessRules(safeRequest);
         return feriadoRepository.findById(id)
                 .map(feriado -> {
-                    feriadoMapper.updateEntityFromRequest(request, feriado);
-
-                    // ✅ Manejar la relación ManyToOne aquí también
-                    if (request.sucursalId() != null) {
-                        Sucursal sucursal = sucursalRepository.findById(request.sucursalId())
+                    feriadoMapper.updateEntityFromRequest(safeRequest, feriado);
+                    if (safeRequest.sucursalId() != null) {
+                        Sucursal sucursal = sucursalRepository.findById(safeRequest.sucursalId())
                                 .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada"));
                         feriado.setSucursal(sucursal);
                     } else {
-                        feriado.setSucursal(null); // Si no viene sucursalId, remover la relación
+                        feriado.setSucursal(null);
                     }
 
                     Feriado updatedFeriado = feriadoRepository.save(feriado);
                     return feriadoMapper.toDto(updatedFeriado);
                 });
     }
+
     @Transactional
     public void deleteById(Long id) {
         feriadoRepository.deleteById(id);
@@ -148,6 +151,16 @@ public class FeriadoService {
         if (request.pais() == null && request.sucursalId() == null) {
             throw new FeriadoBusinessException("Debe especificar país o sucursal");
         }
+    }
+    private FeriadoRequest sanitizeFeriadoRequest(FeriadoRequest request) {
+        String safePais = request.pais() != null ? sanitizeXSS(request.pais()) : null;
+        String safeDescripcion = sanitizeXSS(request.descripcion());
+        return new FeriadoRequest(
+                safePais,
+                request.fecha(),
+                safeDescripcion,
+                request.sucursalId()
+        );
     }
 
 }

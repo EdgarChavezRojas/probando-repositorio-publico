@@ -15,7 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 @RestController
-@RequestMapping("/empleado-beneficios")
+@RequestMapping("/api/empleado-beneficio")
 @SecurityRequirement(name = "bearerAuth")
 public class EmpleadoBeneficioController {
 

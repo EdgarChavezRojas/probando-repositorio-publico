@@ -22,22 +22,31 @@ public class PlantillaPlanillaService {
     private final PlantillaPlanillaRepository repository;
     private final PlantillaPlanillaMapper mapper;
 
+    private PlantillaPlanillaRequest sanitizeRequest(PlantillaPlanillaRequest request) {
+        String safeNombre = ValidationUtils.sanitizeXSS(request.nombre());
+        String safeDescripcion = request.descripcion() != null ? ValidationUtils.sanitizeXSS(request.descripcion()) : null;
+        String safeEstructuraJson = ValidationUtils.sanitizeXSS(request.estructuraJson());
+        return new PlantillaPlanillaRequest(safeNombre, safeDescripcion, safeEstructuraJson);
+    }
+
     @Transactional
     public PlantillaPlanillaDTO create(PlantillaPlanillaRequest request) {
-        validarEstructuraJson(request.estructuraJson());
-        PlantillaPlanilla entity = mapper.toEntity(request);
+        PlantillaPlanillaRequest safeRequest = sanitizeRequest(request);
+        validarEstructuraJson(safeRequest.estructuraJson());
+        PlantillaPlanilla entity = mapper.toEntity(safeRequest);
         PlantillaPlanilla saved = repository.save(entity);
         return mapper.toResponse(saved);
     }
 
     @Transactional
     public PlantillaPlanillaDTO update(Long id, PlantillaPlanillaRequest request) {
+        PlantillaPlanillaRequest safeRequest = sanitizeRequest(request);
         PlantillaPlanilla entity = repository.findById(id)
                 .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
 
-        entity.setNombre(request.nombre());
-        entity.setDescripcion(request.descripcion());
-        entity.setEstructuraJson(request.estructuraJson());
+        entity.setNombre(safeRequest.nombre());
+        entity.setDescripcion(safeRequest.descripcion());
+        entity.setEstructuraJson(safeRequest.estructuraJson());
 
         validarEstructuraJson(entity.getEstructuraJson());
         PlantillaPlanilla updated = repository.save(entity);

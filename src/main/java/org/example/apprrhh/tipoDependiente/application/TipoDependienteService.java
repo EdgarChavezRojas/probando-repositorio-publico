@@ -6,12 +6,12 @@ import org.example.apprrhh.tipoDependiente.application.dto.TipoDependienteReques
 import org.example.apprrhh.tipoDependiente.application.mapper.TipoDependienteMapper;
 import org.example.apprrhh.tipoDependiente.domain.TipoDependienteRepository;
 import org.example.apprrhh.tipoDependiente.infrastructure.TipoDependienteException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,20 +20,23 @@ public class TipoDependienteService {
     private final TipoDependienteRepository repo;
     private final TipoDependienteMapper mapper;
 
+
     @Transactional
     public TipoDependienteDTO create(TipoDependienteRequest request) {
-        validate(request);
-        var entity = mapper.toEntity(request);
+        TipoDependienteRequest safeRequest = sanitizeRequest(request);
+        validate(safeRequest);
+        var entity = mapper.toEntity(safeRequest);
         return mapper.toDto(repo.save(entity));
     }
 
     @Transactional
     public TipoDependienteDTO update(Long id, TipoDependienteRequest request) {
-        validate(request);
+        TipoDependienteRequest safeRequest = sanitizeRequest(request);
+        validate(safeRequest);
         var entity = repo.findById(id)
                 .orElseThrow(() -> new TipoDependienteException("TipoDependiente no encontrado"));
-        entity.setNombre(request.nombre());
-        entity.setDescripcion(request.descripcion());
+        entity.setNombre(safeRequest.nombre());
+        entity.setDescripcion(safeRequest.descripcion());
         return mapper.toDto(repo.save(entity));
     }
 
@@ -56,4 +59,10 @@ public class TipoDependienteService {
             throw new TipoDependienteException("Ya existe un tipo dependiente con nombre: " + request.nombre());
         });
     }
+    private TipoDependienteRequest sanitizeRequest(TipoDependienteRequest request) {
+        String nombre = ValidationUtils.sanitizeXSS(request.nombre());
+        String descripcion = ValidationUtils.sanitizeXSS(request.descripcion());
+        return new TipoDependienteRequest(nombre, descripcion);
+    }
+
 }

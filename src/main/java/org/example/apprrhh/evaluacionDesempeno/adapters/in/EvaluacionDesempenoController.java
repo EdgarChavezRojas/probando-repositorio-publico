@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.evaluacionDesempeno.application.EvaluacionDesempenoService;
@@ -17,8 +18,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Evaluación de Desempeño", description = "Operaciones relacionadas con la gestión de evaluaciones de desempeño de empleados")
 @RestController
-@RequestMapping("/api/evaluaciones")
+@RequestMapping("/api/evaluacion-desempeno")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class EvaluacionDesempenoController {

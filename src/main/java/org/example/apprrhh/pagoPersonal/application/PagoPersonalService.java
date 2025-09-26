@@ -2,7 +2,7 @@ package org.example.apprrhh.pagoPersonal.application;
 
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.notificacion.application.event.PagoPersonalEstadoEvent;
-import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoDTO;
+import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoView;
 import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoNominaDTO;
 import org.example.apprrhh.pagoPersonal.application.dto.PagoPersonalDTO;
 import org.example.apprrhh.pagoPersonal.application.dto.PagoPersonalRequest;
@@ -34,8 +34,18 @@ public class PagoPersonalService {
     }
     @Transactional
     public PagoPersonalDTO crear(PagoPersonalRequest request) {
-        validarRequest(request);
-        var pago = mapper.toEntity(request);
+        String referenciaSanitizada = request.referencia() != null ? org.apache.commons.text.StringEscapeUtils.escapeHtml4(request.referencia()) : null;
+        PagoPersonalRequest requestSanitizado = new PagoPersonalRequest(
+            request.idEmpleado(),
+            request.idNomina(),
+            request.metodoPago(),
+            request.monto(),
+            request.fechaPago(),
+            referenciaSanitizada,
+            request.estado()
+        );
+        validarRequest(requestSanitizado);
+        var pago = mapper.toEntity(requestSanitizado);
         pago.setFechaPago(LocalDateTime.now());
         repository.save(pago);
 
@@ -76,19 +86,29 @@ public class PagoPersonalService {
     }
 
     @Transactional(readOnly = true)
-    public List<ConsolidadoPagoEmpleadoDTO> consolidarPorEmpleado(LocalDateTime desde, LocalDateTime hasta) {
-        if (desde != null && hasta != null && desde.isAfter(hasta)) {
-            throw new PagoPersonalException("La fecha 'desde' no puede ser posterior a 'hasta'");
+    public List<ConsolidadoPagoEmpleadoView> consolidarPorEmpleado(LocalDateTime desde, LocalDateTime hasta) {
+        if (desde != null && hasta != null) {
+            return repository.consolidadoPorEmpleado(desde, hasta);
+        } else if (desde != null) {
+            return repository.consolidadoPorEmpleadoDesde(desde);
+        } else if (hasta != null) {
+            return repository.consolidadoPorEmpleadoHasta(hasta);
+        } else {
+            return repository.consolidadoPorEmpleadoTodos();
         }
-        return  repository.consolidadoPorEmpleado(desde, hasta);
     }
 
     @Transactional(readOnly = true)
     public List<ConsolidadoPagoNominaDTO> consolidarPorNomina(LocalDateTime desde, LocalDateTime hasta) {
-        if (desde != null && hasta != null && desde.isAfter(hasta)) {
-            throw new PagoPersonalException("La fecha 'desde' no puede ser posterior a 'hasta'");
+        if (desde != null && hasta != null) {
+            return repository.consolidadoPorNominaEntreFechas(desde, hasta);
+        } else if (desde != null) {
+            return repository.consolidadoPorNominaDesde(desde);
+        } else if (hasta != null) {
+            return repository.consolidadoPorNominaHasta(hasta);
+        } else {
+            return repository.consolidadoPorNominaTodos();
         }
-        return repository.consolidadoPorNomina(desde, hasta);
     }
 
     @Transactional

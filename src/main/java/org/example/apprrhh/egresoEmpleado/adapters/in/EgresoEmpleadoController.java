@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/egresos")
+@RequestMapping("/api/egreso-empleado")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class EgresoEmpleadoController {

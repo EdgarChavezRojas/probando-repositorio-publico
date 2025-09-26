@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/tipos-contrato")
+@RequestMapping("/api/tipo-contrato")
 @RequiredArgsConstructor
 @Tag(name = "TipoContrato", description = "Operaciones sobre tipos de contrato")
 @SecurityRequirement(name = "bearerAuth")

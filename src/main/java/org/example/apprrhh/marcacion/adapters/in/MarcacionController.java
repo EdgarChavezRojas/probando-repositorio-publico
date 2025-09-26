@@ -26,7 +26,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/marcaciones")
+@RequestMapping("/api/marcaciones")
 @RequiredArgsConstructor
 @Tag(name = "Marcaciones", description = "Gestión de marcaciones de asistencia")
 @SecurityRequirement(name = "bearerAuth")

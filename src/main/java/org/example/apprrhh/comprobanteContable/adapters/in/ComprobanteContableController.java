@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/comprobantes")
+@RequestMapping("/api/comprobante-contable")
 @RequiredArgsConstructor
 public class ComprobanteContableController {
 
@@ -124,7 +124,7 @@ public class ComprobanteContableController {
     @GetMapping("/nomina/{idNomina}")
     public ResponseEntity<Page<ComprobanteContableDTO>> obtenerPorNomina(
             @PathVariable Long idNomina,
-            @PageableDefault(size = 10, sort = "fecha", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(sort = "fecha", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(service.filtrarPorNomina(idNomina, pageable));
     }
 

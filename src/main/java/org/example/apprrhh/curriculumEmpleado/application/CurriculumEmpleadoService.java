@@ -8,6 +8,7 @@ import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleadoRepositor
 import org.example.apprrhh.curriculumEmpleado.infrastructure.CurriculumEmpleadoException;
 import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingService;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -74,6 +75,7 @@ public class CurriculumEmpleadoService {
         return dto;
     }
 
+
     @Transactional
     public CurriculumEmpleadoDTO crearDesdeUpload(Long idEmpleado, MultipartFile file, String modelo) {
         if (idEmpleado == null || idEmpleado <= 0) {
@@ -95,21 +97,17 @@ public class CurriculumEmpleadoService {
 
         Path destino = null;
         try {
-            Files.createDirectories(STORAGE_ROOT);
-            String storedName = "cv-emp-" + idEmpleado + "-v" + nuevaVersion + ".pdf";
-            destino = STORAGE_ROOT.resolve(storedName);
-            Files.copy(file.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
-
+            destino = guardarArchivoSeguro(file);
             long size = Files.size(destino);
             String hash = calcularSha256(destino);
 
             if (repository.existsByEmpleadoIdAndHashSha256(idEmpleado, hash)) {
-                // limpiar archivo recién copiado para no dejar basura
                 try { Files.deleteIfExists(destino); } catch (Exception ignored) {}
                 throw new CurriculumEmpleadoException("El mismo archivo (hash) ya fue cargado previamente para este empleado");
             }
-            // ahora sí desactivar activo previo
             repository.findActivoByEmpleadoId(idEmpleado).ifPresent(cv -> { cv.setActivo(false); repository.save(cv); });
+
+            String modeloSanitizado = modelo != null ? ValidationUtils.sanitizeXSS(modelo) : null;
 
             CurriculumEmpleado entity = CurriculumEmpleado.builder()
                 .empleado(empleado)
@@ -123,7 +121,7 @@ public class CurriculumEmpleadoService {
                 .build();
             entity = repository.save(entity);
 
-            embeddingService.generarEmbeddingAsync(entity.getIdCvEmp(), modelo);
+            embeddingService.generarEmbeddingAsync(entity.getIdCvEmp(), modeloSanitizado);
             return mapper.toDTO(entity);
         } catch (CurriculumEmpleadoException e) {
             throw e;
@@ -211,6 +209,20 @@ public class CurriculumEmpleadoService {
             return sb.toString();
         } catch (Exception e) {
             throw new CurriculumEmpleadoException("No se pudo calcular hash SHA-256: " + e.getMessage());
+        }
+    }
+    /**
+     * Guarda el archivo PDF en STORAGE_ROOT usando Files.createTempFile.
+     * El path destino nunca depende de input del usuario ni de concatenaciones.
+     */
+    private Path guardarArchivoSeguro(MultipartFile file) {
+        try {
+            Files.createDirectories(STORAGE_ROOT.toAbsolutePath());
+            Path destino = Files.createTempFile(STORAGE_ROOT.toAbsolutePath(), "cv-", ".pdf");
+            Files.copy(file.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
+            return destino;
+        } catch (Exception e) {
+            throw new CurriculumEmpleadoException("Error guardando archivo: " + e.getMessage());
         }
     }
 }

@@ -20,7 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/saldos-vacaciones")
+@RequestMapping("/api/saldo-vacaciones")
 @RequiredArgsConstructor
 @Tag(name = "SaldoVacaciones", description = "Gestión de saldos de vacaciones")
 @SecurityRequirement(name = "bearerAuth")

@@ -7,6 +7,7 @@ import org.example.apprrhh.curso.application.mapper.CursoMapper;
 import org.example.apprrhh.curso.domain.Curso;
 import org.example.apprrhh.curso.domain.CursoRepository;
 import org.example.apprrhh.curso.infrastructure.CursoBusinessException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,23 +36,29 @@ public class CursoService {
         return cursoRepository.findById(id)
                 .map(cursoMapper::toDto);
     }
+
+
     @Transactional
     public CursoDTO create(CursoRequest request) {
-        validateBusinessRules(request);
-        Curso curso = cursoMapper.toEntity(request);
+        CursoRequest requestSanitizado = sanitizarRequest(request);
+        validateBusinessRules(requestSanitizado);
+        Curso curso = cursoMapper.toEntity(requestSanitizado);
         curso = cursoRepository.save(curso);
         return cursoMapper.toDto(curso);
     }
+
     @Transactional
     public Optional<CursoDTO> update(Long id, CursoRequest request) {
-        validateBusinessRules(request);
+        CursoRequest requestSanitizado = sanitizarRequest(request);
+        validateBusinessRules(requestSanitizado);
         return cursoRepository.findById(id)
                 .map(curso -> {
-                    cursoMapper.updateEntityFromRequest(request, curso);
+                    cursoMapper.updateEntityFromRequest(requestSanitizado, curso);
                     Curso updatedCurso = cursoRepository.save(curso);
                     return cursoMapper.toDto(updatedCurso);
                 });
     }
+
     @Transactional
     public void deleteById(Long id) {
         cursoRepository.deleteById(id);
@@ -107,5 +114,16 @@ public class CursoService {
                     "Categoría no válida. Valores permitidos: " + String.join(", ", categoriasPermitidas)
             );
         }
+    }
+    private CursoRequest sanitizarRequest(CursoRequest request) {
+        String tituloSanitizado = ValidationUtils.sanitizeXSS(request.titulo());
+        String proveedorSanitizado = ValidationUtils.sanitizeXSS(request.proveedor());
+        String categoriaSanitizada = ValidationUtils.sanitizeXSS(request.categoria());
+        return new CursoRequest(
+                tituloSanitizado,
+                proveedorSanitizado,
+                categoriaSanitizada,
+                request.duracionHoras()
+        );
     }
 }

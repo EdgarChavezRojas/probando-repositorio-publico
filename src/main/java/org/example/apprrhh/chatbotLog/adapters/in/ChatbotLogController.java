@@ -6,12 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.chatbotLog.application.ChatbotLogService;
-import org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ChatbotLogDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ChatbotLogRequest;
-import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO;
+import org.example.apprrhh.chatbotLog.application.dto.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -23,8 +21,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Tag(name = "Logs de Chatbot", description = "Operaciones relacionadas con el registro y consulta de logs del chatbot")
 @RestController
-@RequestMapping("/api/chatbot-logs")
+@RequestMapping("/api/chatbot-log")
 @RequiredArgsConstructor
 public class ChatbotLogController {
 
@@ -177,13 +176,13 @@ public class ChatbotLogController {
 
     @Operation(summary = "Conteo de logs por día", description = "Obtiene el conteo de logs por día.", security = @SecurityRequirement(name = "bearerAuth"))
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Conteo por día", content = @Content(schema = @Schema(implementation = ConteoTemporalDTO.class))),
+        @ApiResponse(responseCode = "200", description = "Conteo por día", content = @Content(schema = @Schema(implementation = ConteoTemporalView.class))),
         @ApiResponse(responseCode = "401", description = "No autenticado"),
         @ApiResponse(responseCode = "403", description = "Prohibido"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @GetMapping("/conteo-por-dia")
-    public ResponseEntity<List<ConteoTemporalDTO>> conteoPorDia() {
+    public ResponseEntity<List<ConteoTemporalView>> conteoPorDia() {
         return ResponseEntity.ok(service.obtenerConteoPorDia());
     }
 

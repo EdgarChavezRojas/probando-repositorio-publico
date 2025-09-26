@@ -1,10 +1,9 @@
 package org.example.apprrhh.chatbotLog.domain;
 
 import org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO;
+import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalView;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,7 +21,7 @@ public interface ChatbotLogRepository {
 
     List<Object[]> topUsuariosActivos();
     List<Object[]> preguntasFrecuentes();
-    List<ConteoTemporalDTO> conteoPorDia();
+    List<ConteoTemporalView> conteoPorDia();
     List<AlertaPreguntaDTO> detectarPreguntasRecurrentes(
              LocalDateTime desde,
              LocalDateTime hasta,

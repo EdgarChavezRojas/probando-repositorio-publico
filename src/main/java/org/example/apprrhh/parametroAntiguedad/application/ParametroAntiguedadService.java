@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,23 +19,27 @@ public class ParametroAntiguedadService {
     private final ParametroAntiguedadRepository repo;
     private final ParametroAntiguedadMapper mapper;
 
+
+
     @Transactional
     public ParametroAntiguedadDTO create(ParametroAntiguedadRequest request) {
-        validate(request);
-        var entity = mapper.toEntity(request);
+        ParametroAntiguedadRequest safeRequest = sanitizeRequest(request);
+        validate(safeRequest);
+        var entity = mapper.toEntity(safeRequest);
         return mapper.toDto(repo.save(entity));
     }
 
     @Transactional
     public ParametroAntiguedadDTO update(Long id, ParametroAntiguedadRequest request) {
-        validate(request);
+        ParametroAntiguedadRequest safeRequest = sanitizeRequest(request);
+        validate(safeRequest);
         var entity = repo.findById(id)
                 .orElseThrow(() -> new ParametroAntiguedadException("Parámetro no encontrado"));
-        entity.setVigenciaDesde(request.vigenciaDesde());
-        entity.setVigenciaHasta(request.vigenciaHasta());
-        entity.setAniosDesde(request.aniosDesde());
-        entity.setAniosHasta(request.aniosHasta());
-        entity.setPorcentaje(request.porcentaje());
+        entity.setVigenciaDesde(safeRequest.vigenciaDesde());
+        entity.setVigenciaHasta(safeRequest.vigenciaHasta());
+        entity.setAniosDesde(safeRequest.aniosDesde());
+        entity.setAniosHasta(safeRequest.aniosHasta());
+        entity.setPorcentaje(safeRequest.porcentaje());
         return mapper.toDto(repo.save(entity));
     }
 
@@ -78,5 +81,18 @@ public class ParametroAntiguedadService {
         if (fin.isBefore(inicio)) {
             throw new ParametroAntiguedadException("La fecha de fin no puede ser anterior a la de inicio");
         }
+    }
+    private ParametroAntiguedadRequest sanitizeRequest(ParametroAntiguedadRequest req) {
+        String safeVigenciaDesde = req.vigenciaDesde() != null ? org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(req.vigenciaDesde().toString()) : null;
+        String safeVigenciaHasta = req.vigenciaHasta() != null ? org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(req.vigenciaHasta().toString()) : null;
+        LocalDate vigenciaDesde = safeVigenciaDesde != null ? LocalDate.parse(safeVigenciaDesde) : null;
+        LocalDate vigenciaHasta = safeVigenciaHasta != null ? LocalDate.parse(safeVigenciaHasta) : null;
+        return new ParametroAntiguedadRequest(
+                vigenciaDesde,
+                vigenciaHasta,
+                req.aniosDesde(),
+                req.aniosHasta(),
+                req.porcentaje()
+        );
     }
 }

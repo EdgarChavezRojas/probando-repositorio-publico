@@ -1,9 +1,6 @@
 package org.example.apprrhh.chatbotLog.application;
 
-import org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ChatbotLogDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ChatbotLogRequest;
-import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO;
+import org.example.apprrhh.chatbotLog.application.dto.*;
 import org.example.apprrhh.chatbotLog.application.mapper.ChatbotLogMapper;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLog;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLogRepository;
@@ -229,9 +226,9 @@ class ChatbotLogServiceTest {
 
     @Test
     void obtenerConteoPorDiaShouldReturnList() {
-        List<ConteoTemporalDTO> lista = List.of(mock(ConteoTemporalDTO.class));
+        List<ConteoTemporalView> lista = List.of(mock(ConteoTemporalView.class));
         when(repository.conteoPorDia()).thenReturn(lista);
-        List<ConteoTemporalDTO> result = service.obtenerConteoPorDia();
+        List<ConteoTemporalView> result = service.obtenerConteoPorDia();
         assertEquals(lista, result);
     }
 }

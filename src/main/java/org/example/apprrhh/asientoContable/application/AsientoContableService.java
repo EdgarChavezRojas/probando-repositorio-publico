@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class AsientoContableService {
@@ -33,8 +33,18 @@ public class AsientoContableService {
     public AsientoContableDTO crear(AsientoContableRequest request) {
         validarRequest(request);
 
-        ComprobanteContable comp = obtenerComprobante(request.idComprobante());
-        AsientoContable entity = mapper.toEntity(request);
+        // Sanitización directa de glosa para evitar XSS
+        String glosaSanitizada = request.glosa() != null ? request.glosa().replaceAll("<[^>]*>", "") : null;
+        AsientoContableRequest requestSanitizado = new AsientoContableRequest(
+            request.cuenta(),
+            request.debe(),
+            request.haber(),
+            glosaSanitizada,
+            request.idComprobante()
+        );
+
+        ComprobanteContable comp = obtenerComprobante(requestSanitizado.idComprobante());
+        AsientoContable entity = mapper.toEntity(requestSanitizado);
         entity.setComprobante(comp);
 
         AsientoContable saved = repository.save(entity);
@@ -216,6 +226,13 @@ public class AsientoContableService {
         }
         if (r.idComprobante() == null) {
             throw new AsientoContableException("idComprobante es obligatorio");
+        }
+        // Sanitización básica de glosa para evitar XSS
+        if (r.glosa() != null && !r.glosa().isBlank()) {
+            String glosaSanitizada = r.glosa().replaceAll("<[^>]*>", "");
+            if (!glosaSanitizada.equals(r.glosa())) {
+                throw new AsientoContableException("La glosa contiene caracteres no permitidos");
+            }
         }
     }
 

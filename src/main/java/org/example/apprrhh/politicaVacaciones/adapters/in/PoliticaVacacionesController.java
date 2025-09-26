@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/politicas-vacaciones")
+@RequestMapping("/api/politica-vacaciones")
 @RequiredArgsConstructor
 @Tag(name = "PoliticasVacaciones", description = "Gestión de políticas de vacaciones")
 @SecurityRequirement(name = "bearerAuth")

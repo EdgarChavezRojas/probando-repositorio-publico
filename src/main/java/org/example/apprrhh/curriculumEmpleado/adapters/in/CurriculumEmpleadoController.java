@@ -20,7 +20,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/curriculum-empleados")
+@RequestMapping("/api/curriculum-empleado")
 @RequiredArgsConstructor
 public class CurriculumEmpleadoController {
 

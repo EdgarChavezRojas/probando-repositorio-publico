@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.asientoContable.application.AsientoContableService;
 import org.example.apprrhh.asientoContable.application.dto.AsientoContableDTO;
 import org.example.apprrhh.asientoContable.application.dto.AsientoContableRequest;
@@ -16,14 +17,12 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/asientos-contables")
+@RequestMapping("/api/asiento-contable")
+@RequiredArgsConstructor
 public class AsientoContableController {
 
     private final AsientoContableService service;
 
-    public AsientoContableController(AsientoContableService service) {
-        this.service = service;
-    }
 
     @Operation(summary = "Crear asiento contable", description = "Crea un nuevo asiento contable.",
             security = @SecurityRequirement(name = "bearerAuth"))

@@ -1,10 +1,7 @@
 package org.example.apprrhh.pagoPersonal.application;
 
 import org.example.apprrhh.notificacion.application.event.PagoPersonalEstadoEvent;
-import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoDTO;
-import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoNominaDTO;
-import org.example.apprrhh.pagoPersonal.application.dto.PagoPersonalDTO;
-import org.example.apprrhh.pagoPersonal.application.dto.PagoPersonalRequest;
+import org.example.apprrhh.pagoPersonal.application.dto.*;
 import org.example.apprrhh.pagoPersonal.application.mapper.PagoPersonalMapper;
 import org.example.apprrhh.pagoPersonal.domain.EstadoPago;
 import org.example.apprrhh.pagoPersonal.domain.PagoPersonal;
@@ -140,11 +137,11 @@ class PagoPersonalServiceTest {
 
     @Test
     void consolidarPorEmpleado_deberiaRetornarLista() {
-        ConsolidadoPagoEmpleadoDTO dto = mock(ConsolidadoPagoEmpleadoDTO.class);
+        ConsolidadoPagoEmpleadoView dto = mock(ConsolidadoPagoEmpleadoView.class);
         LocalDateTime desde = LocalDateTime.now().minusDays(1);
         LocalDateTime hasta = LocalDateTime.now();
         when(repository.consolidadoPorEmpleado(desde, hasta)).thenReturn(List.of(dto));
-        List<ConsolidadoPagoEmpleadoDTO> result = service.consolidarPorEmpleado(desde, hasta);
+        List<ConsolidadoPagoEmpleadoView> result = service.consolidarPorEmpleado(desde, hasta);
         assertEquals(1, result.size());
         assertEquals(dto, result.getFirst());
     }
@@ -161,7 +158,7 @@ class PagoPersonalServiceTest {
         ConsolidadoPagoNominaDTO dto = mock(ConsolidadoPagoNominaDTO.class);
         LocalDateTime desde = LocalDateTime.now().minusDays(1);
         LocalDateTime hasta = LocalDateTime.now();
-        when(repository.consolidadoPorNomina(desde, hasta)).thenReturn(List.of(dto));
+        when(repository.consolidadoPorNominaEntreFechas(desde, hasta)).thenReturn(List.of(dto));
         List<ConsolidadoPagoNominaDTO> result = service.consolidarPorNomina(desde, hasta);
         assertEquals(1, result.size());
         assertEquals(dto, result.getFirst());

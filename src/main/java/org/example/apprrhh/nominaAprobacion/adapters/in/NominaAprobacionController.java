@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/nomina-aprobaciones")
+@RequestMapping("/api/nomina-aprobacion")
 @RequiredArgsConstructor
 @Tag(name = "NóminaAprobación", description = "Gestión de aprobaciones de nómina")
 @SecurityRequirement(name = "bearerAuth")

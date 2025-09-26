@@ -21,7 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/tipos-ingreso")
+@RequestMapping("/api/tipo-ingreso")
 @RequiredArgsConstructor
 @Tag(name = "TipoIngreso", description = "Operaciones sobre tipos de ingreso")
 @SecurityRequirement(name = "bearerAuth")

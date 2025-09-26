@@ -10,10 +10,10 @@ import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
 import org.example.apprrhh.cvEmbedding.application.CvEmbeddingService;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,7 +23,6 @@ import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
-
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +42,10 @@ public class CvService {
         if (idCandidato == null || idCandidato <= 0) throw new IllegalArgumentException("idCandidato inválido");
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("Archivo requerido");
         String original = file.getOriginalFilename() != null ? file.getOriginalFilename() : "archivo.pdf";
+        original = ValidationUtils.sanitizeXSS(original);
+        if (original.contains("..") || original.contains("/") || original.contains("\\")) {
+            throw new IllegalArgumentException("Nombre de archivo no permitido");
+        }
         if (!original.toLowerCase().endsWith(".pdf")) throw new IllegalArgumentException("El archivo debe ser PDF");
 
         var candidato = candidatoRepository.findById(idCandidato)
@@ -56,7 +59,11 @@ public class CvService {
         try {
             Files.createDirectories(STORAGE_ROOT);
             String storedName = "cv-cand-" + idCandidato + "-v" + nuevaVersion + ".pdf";
-            destino = STORAGE_ROOT.resolve(storedName);
+            destino = STORAGE_ROOT.resolve(storedName).normalize().toAbsolutePath();
+            Path rootAbs = STORAGE_ROOT.toAbsolutePath().normalize();
+            if (!destino.startsWith(rootAbs)) {
+                throw new IllegalArgumentException("Ruta de destino no permitida");
+            }
             Files.copy(file.getInputStream(), destino, StandardCopyOption.REPLACE_EXISTING);
 
             long size = Files.size(destino);

@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/plantillas-boleta")
+@RequestMapping("/api/plantilla-boleta")
 @RequiredArgsConstructor
 @Tag(name = "PlantillaBoleta", description = "Gestión de plantillas de boleta")
 @SecurityRequirement(name = "bearerAuth")

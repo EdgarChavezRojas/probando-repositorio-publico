@@ -20,7 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/ingresos-empleado")
+@RequestMapping("/api/ingreso-empleado")
 @RequiredArgsConstructor
 @Tag(name = "IngresoEmpleado", description = "Gestión de ingresos de empleado")
 @SecurityRequirement(name = "bearerAuth")

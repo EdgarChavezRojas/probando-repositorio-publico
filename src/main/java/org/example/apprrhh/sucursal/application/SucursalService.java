@@ -11,6 +11,7 @@ import org.example.apprrhh.sucursal.application.mapper.SucursalMapper;
 import org.example.apprrhh.sucursal.domain.Sucursal;
 import org.example.apprrhh.sucursal.domain.SucursalRepository;
 import org.springframework.stereotype.Service;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 
 import java.util.List;
 
@@ -24,17 +25,19 @@ public class SucursalService {
 
     @Transactional
     public SucursalDTO crear(SucursalRequest request) {
-        validateSucursalBusinessRules(request);
-        Sucursal sucursal = mapper.toEntity(request);
+        SucursalRequest safeRequest = sanitizeRequest(request);
+        validateSucursalBusinessRules(safeRequest);
+        Sucursal sucursal = mapper.toEntity(safeRequest);
         return mapper.toDto(repository.save(sucursal));
     }
 
     @Transactional
     public SucursalDTO actualizar(Long id, SucursalRequest request) {
-        validateSucursalBusinessRules(request);
+        SucursalRequest safeRequest = sanitizeRequest(request);
+        validateSucursalBusinessRules(safeRequest);
         Sucursal existente = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Sucursal no encontrada"));
-        mapper.updateEntityFromRequest(request, existente);
+        mapper.updateEntityFromRequest(safeRequest, existente);
         return mapper.toDto(repository.save(existente));
     }
 
@@ -77,5 +80,13 @@ public class SucursalService {
 
         List<String> paisesValidos = List.of("México", "Estados Unidos", "Canadá", "España");
         return paisesValidos.contains(pais);
+    }
+    private SucursalRequest sanitizeRequest(SucursalRequest request) {
+        String nombre = ValidationUtils.sanitizeXSS(request.nombre());
+        String direccion = ValidationUtils.sanitizeXSS(request.direccion());
+        String ciudad = ValidationUtils.sanitizeXSS(request.ciudad());
+        String pais = ValidationUtils.sanitizeXSS(request.pais());
+        Boolean estado = request.estado();
+        return new SucursalRequest(nombre, direccion, ciudad, pais, estado);
     }
 }

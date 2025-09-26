@@ -10,6 +10,7 @@ import org.example.apprrhh.politicaVacaciones.application.mapper.PoliticaVacacio
 import org.example.apprrhh.politicaVacaciones.domain.PoliticaVacaciones;
 import org.example.apprrhh.politicaVacaciones.domain.PoliticaVacacionesRepository;
 import org.example.apprrhh.politicaVacaciones.infrasctructure.PoliticaVacacionesBusinessException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,11 +26,10 @@ public class PoliticaVacacionesService {
     private final PoliticaVacacionesMapper politicaMapper;
     private final ObjectMapper objectMapper;
 
-    // CRUD Básico
+
     @Transactional(readOnly = true)
     public Page<PoliticaVacacionesDTO> findAll(Pageable pageable) {
         return politicaRepository.findAll(pageable)
-
                 .map(politicaMapper::toDto)
                 ;
     }
@@ -39,19 +39,31 @@ public class PoliticaVacacionesService {
         return politicaRepository.findById(id)
                 .map(politicaMapper::toDto);
     }
+    private PoliticaVacacionesRequest sanitizeRequest(PoliticaVacacionesRequest request) {
+        String nombre = ValidationUtils.sanitizeXSS(request.nombre());
+        String reglasJson = ValidationUtils.sanitizeXSS(request.reglasJson());
+        return new PoliticaVacacionesRequest(
+                nombre,
+                request.diasAnuales(),
+                reglasJson
+
+        );
+    }
     @Transactional
     public PoliticaVacacionesDTO create(PoliticaVacacionesRequest request) {
-        validateBusinessRules(request);
-        PoliticaVacaciones politica = politicaMapper.toEntity(request);
+        PoliticaVacacionesRequest safeRequest = sanitizeRequest(request);
+        validateBusinessRules(safeRequest);
+        PoliticaVacaciones politica = politicaMapper.toEntity(safeRequest);
         politica = politicaRepository.save(politica);
         return politicaMapper.toDto(politica);
     }
     @Transactional
     public Optional<PoliticaVacacionesDTO> update(Long id, PoliticaVacacionesRequest request) {
-        validateBusinessRules(request);
+        PoliticaVacacionesRequest safeRequest = sanitizeRequest(request);
+        validateBusinessRules(safeRequest);
         return politicaRepository.findById(id)
                 .map(politica -> {
-                    politicaMapper.updateEntityFromRequest(request, politica);
+                    politicaMapper.updateEntityFromRequest(safeRequest, politica);
                     PoliticaVacaciones updatedPolitica = politicaRepository.save(politica);
                     return politicaMapper.toDto(updatedPolitica);
                 });

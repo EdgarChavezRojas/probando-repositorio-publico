@@ -27,7 +27,7 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/modelos-ia")
+@RequestMapping("/api/modelo-ia")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "ModelosIA", description = "Gestión de modelos de IA")

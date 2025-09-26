@@ -15,7 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
 
 @Service
 @RequiredArgsConstructor
@@ -26,8 +26,9 @@ public class PlantillaBoletaService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     @Transactional
     public PlantillaBoletaDTO create(PlantillaBoletaRequest request) {
-        validarEstructuraJson(request.estructuraJson());
-        PlantillaBoleta entity = mapper.toEntity(request);
+        PlantillaBoletaRequest safeRequest = sanitizeRequest(request);
+        validarEstructuraJson(safeRequest.estructuraJson());
+        PlantillaBoleta entity = mapper.toEntity(safeRequest);
         return mapper.toResponse(repository.save(entity));
     }
     @Transactional(readOnly = true)
@@ -45,10 +46,11 @@ public class PlantillaBoletaService {
     }
     @Transactional
     public PlantillaBoletaDTO update(Long id, PlantillaBoletaRequest request) {
-        validarEstructuraJson(request.estructuraJson());
+        PlantillaBoletaRequest safeRequest = sanitizeRequest(request);
+        validarEstructuraJson(safeRequest.estructuraJson());
         PlantillaBoleta plantilla = repository.findById(id)
                 .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
-        mapper.updateEntityFromRequest(request, plantilla);
+        mapper.updateEntityFromRequest(safeRequest, plantilla);
         return mapper.toResponse(repository.save(plantilla));
     }
     @Transactional
@@ -69,5 +71,12 @@ public class PlantillaBoletaService {
         } catch (Exception e) {
             throw new PlantillaBoletaException("JSON de estructura inválido");
         }
+    }
+
+    private PlantillaBoletaRequest sanitizeRequest(PlantillaBoletaRequest request) {
+        String safeNombre = sanitizeXSS(request.nombre());
+        String safeDescripcion = request.descripcion() != null ? sanitizeXSS(request.descripcion()) : null;
+        String safeEstructuraJson = sanitizeXSS(request.estructuraJson());
+        return new PlantillaBoletaRequest(safeNombre, safeDescripcion, safeEstructuraJson);
     }
 }

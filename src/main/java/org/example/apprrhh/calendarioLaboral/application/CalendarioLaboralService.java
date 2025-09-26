@@ -19,11 +19,11 @@ import org.example.apprrhh.calendarioLaboral.domain.CalendarioLaboralRepository;
 import org.example.apprrhh.calendarioLaboral.infrastructure.CalendarioLaboralException;
 import org.springframework.stereotype.Service;
 import org.example.apprrhh.shared.config.PaginationProperties;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 
 import java.time.LocalDate;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -35,13 +35,16 @@ public class CalendarioLaboralService {
     private final EmpleadoRepository empleadoRepo;
     private final PaginationProperties paginationProperties;
 
+
+
     @Transactional
     public CalendarioLaboralDTO crear(CalendarioLaboralRequest req) {
-        validarCalendario(req);
-        if (req.vigenteDesde().isAfter(req.vigenteHasta())) {
+        CalendarioLaboralRequest reqSanitizado = sanitizarRequest(req);
+        validarCalendario(reqSanitizado);
+        if (reqSanitizado.vigenteDesde().isAfter(reqSanitizado.vigenteHasta())) {
             throw new CalendarioLaboralException("La fecha de inicio no puede ser mayor que la de fin");
         }
-        var entity = mapper.toEntity(req);
+        var entity = mapper.toEntity(reqSanitizado);
         entity = repo.save(entity);
         // Notificar a empleados vigentes en lotes
         CalendarioLaboral finalEntity = entity;
@@ -57,7 +60,7 @@ public class CalendarioLaboralService {
                 ))
             );
             page++;
-        } while (empleados.hasNext());
+        } while (!empleados.isEmpty());
         return mapper.toDTO(entity);
     }
 
@@ -82,9 +85,9 @@ public class CalendarioLaboralService {
         }
         cal.setVigenteHasta(fechaFin);
         repo.save(cal);
-        // Notificar a empleados vigentes en lotes
+
         int page = 0;
-        Page<org.example.apprrhh.empleado.domain.Empleado> empleados;
+        Page<Empleado> empleados;
         do {
             empleados = empleadoRepo.findByEstado(EstadoEmpleado.VIGENTE, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
             empleados.forEach(e ->
@@ -98,30 +101,20 @@ public class CalendarioLaboralService {
         } while (empleados.hasNext());
     }
     @Transactional
-    public CalendarioLaboralDTO update(Long id, CalendarioLaboralRequest request) {
-        CalendarioLaboral existente = repo.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("No se encontró el calendario con el ID proporcionado."));
-        existente.setNombre(request.nombre());
-        existente.setZonaHoraria(request.zonaHoraria());
-        existente.setVigenteDesde(request.vigenteDesde());
-        existente.setVigenteHasta(request.vigenteHasta());
-        existente = repo.save(existente);
-        CalendarioLaboral finalExistente = existente;
-        // Notificar a empleados vigentes en lotes
-        int page = 0;
-        Page<Empleado> empleados;
-        do {
-            empleados = empleadoRepo.findByEstado(EstadoEmpleado.VIGENTE, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
-            empleados.forEach(e ->
-                publisher.publishEvent(new CalendarioLaboralEvent(
-                        e.getIdEmpleado(),
-                        "Calendario laboral actualizado",
-                        "Se actualizó el calendario: " + finalExistente.getNombre()
-                ))
-            );
-            page++;
-        } while (empleados.hasNext());
-        return mapper.toDTO(existente);
+    public CalendarioLaboralDTO update(Long id, CalendarioLaboralRequest req) {
+        CalendarioLaboralRequest reqSanitizado = sanitizarRequest(req);
+        validarCalendario(reqSanitizado);
+        var entity = repo.findById(id).orElseThrow(() -> new CalendarioLaboralException("No existe calendario con ID " + id));
+        updateEntityFromRequest(entity, reqSanitizado);
+        entity = repo.save(entity);
+        return mapper.toDTO(entity);
+    }
+
+    private void updateEntityFromRequest(CalendarioLaboral entity, CalendarioLaboralRequest req) {
+        entity.setNombre(req.nombre());
+        entity.setZonaHoraria(req.zonaHoraria());
+        entity.setVigenteDesde(req.vigenteDesde());
+        entity.setVigenteHasta(req.vigenteHasta());
     }
 
     @Transactional(readOnly = true)
@@ -143,5 +136,15 @@ public class CalendarioLaboralService {
         if (req.zonaHoraria() == null || req.zonaHoraria().isBlank()) {
             throw new CalendarioLaboralException("Debe especificar una zona horaria");
         }
+    }
+    private CalendarioLaboralRequest sanitizarRequest(CalendarioLaboralRequest req) {
+        String nombreSanitizado = ValidationUtils.sanitizeXSS(req.nombre());
+        String zonaHorariaSanitizada = ValidationUtils.sanitizeXSS(req.zonaHoraria());
+        return new CalendarioLaboralRequest(
+                nombreSanitizado,
+                zonaHorariaSanitizada,
+                req.vigenteDesde(),
+                req.vigenteHasta()
+        );
     }
 }

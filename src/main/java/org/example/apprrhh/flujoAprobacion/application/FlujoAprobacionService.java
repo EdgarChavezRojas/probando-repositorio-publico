@@ -24,8 +24,9 @@ public class FlujoAprobacionService {
 
     @Transactional
     public FlujoAprobacionDTO create(FlujoAprobacionRequest req) {
-        validarFlujo(req);
-        FlujoAprobacion flujo = mapper.toEntity(req);
+        FlujoAprobacionRequest safeReq = sanitizeRequest(req);
+        validarFlujo(safeReq);
+        FlujoAprobacion flujo = mapper.toEntity(safeReq);
         return mapper.toResponse(repository.save(flujo));
     }
 
@@ -47,7 +48,6 @@ public class FlujoAprobacionService {
         return mapper.toResponse(repository.save(flujo));
     }
 
-
     private void validarFlujo(FlujoAprobacionRequest req) {
         try {
             ValidationUtils.notBlank(req.nombre(), "El nombre del flujo es obligatorio");
@@ -55,5 +55,10 @@ public class FlujoAprobacionService {
         } catch (IllegalArgumentException e) {
             throw new FlujoAprobacionException(e.getMessage());
         }
+    }
+    private FlujoAprobacionRequest sanitizeRequest(FlujoAprobacionRequest req) {
+        String safeNombre = ValidationUtils.sanitizeXSS(req.nombre());
+        String safeDescripcion = req.descripcion() != null ? ValidationUtils.sanitizeXSS(req.descripcion()) : null;
+        return new FlujoAprobacionRequest(safeNombre, safeDescripcion, req.activo());
     }
 }

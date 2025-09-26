@@ -19,7 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/solicitudes-vacaciones")
+@RequestMapping("/solicitud-vacaciones")
 @RequiredArgsConstructor
 @Tag(name = "SolicitudVacaciones", description = "Gestión de solicitudes de vacaciones")
 @SecurityRequirement(name = "bearerAuth")

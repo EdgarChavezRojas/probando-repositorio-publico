@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/nominas")
+@RequestMapping("/api/nomina")
 @RequiredArgsConstructor
 @Tag(name = "Nóminas", description = "Gestión de nóminas")
 @SecurityRequirement(name = "bearerAuth")

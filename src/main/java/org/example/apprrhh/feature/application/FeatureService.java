@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
+
 @Service
 @RequiredArgsConstructor
 public class FeatureService {
@@ -23,8 +25,12 @@ public class FeatureService {
 
     @Transactional
     public FeatureDTO create(FeatureRequest request) {
-        validarNombreUnico(request.nombre());
-        Feature feature = mapper.toEntity(request);
+        // Sanitizar campos sensibles
+        String safeNombre = sanitizeXSS(request.nombre());
+        String safeDescripcion = request.descripcion() != null ? sanitizeXSS(request.descripcion()) : null;
+        FeatureRequest safeRequest = new FeatureRequest(safeNombre, safeDescripcion);
+        validarNombreUnico(safeRequest.nombre());
+        Feature feature = mapper.toEntity(safeRequest);
         return mapper.toDto(repository.save(feature));
     }
 
@@ -46,11 +52,13 @@ public class FeatureService {
     public FeatureDTO update(Long id, FeatureRequest request) {
         var feature = repository.findById(id)
                 .orElseThrow(() -> new FeatureException("Feature no encontrada"));
-        if (!feature.getNombre().equals(request.nombre())) {
-            validarNombreUnico(request.nombre());
+        String safeNombre = sanitizeXSS(request.nombre());
+        String safeDescripcion = request.descripcion() != null ? sanitizeXSS(request.descripcion()) : null;
+        if (!feature.getNombre().equals(safeNombre)) {
+            validarNombreUnico(safeNombre);
         }
-        feature.setNombre(request.nombre());
-        feature.setDescripcion(request.descripcion());
+        feature.setNombre(safeNombre);
+        feature.setDescripcion(safeDescripcion);
         return mapper.toDto(repository.save(feature));
     }
 

@@ -24,7 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/recomendaciones")
+@RequestMapping("/api/recomendaciones")
 @RequiredArgsConstructor
 @Tag(name = "Recomendaciones", description = "APIs para recomendaciones de cursos")
 @SecurityRequirement(name = "bearerAuth")

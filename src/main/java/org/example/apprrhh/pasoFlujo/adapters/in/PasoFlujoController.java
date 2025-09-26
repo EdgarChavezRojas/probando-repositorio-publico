@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/pasos-flujo")
+@RequestMapping("/api/paso-flujo")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class PasoFlujoController {

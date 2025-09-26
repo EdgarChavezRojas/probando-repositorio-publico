@@ -9,7 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.pagoPersonal.application.PagoPersonalService;
-import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoDTO;
+import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoView;
 import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoNominaDTO;
 import org.example.apprrhh.pagoPersonal.application.dto.PagoPersonalDTO;
 import org.example.apprrhh.pagoPersonal.application.dto.PagoPersonalRequest;
@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/pagos")
+@RequestMapping("/api/pago-personal")
 @RequiredArgsConstructor
 @Tag(name = "PagosPersonales", description = "Gestión de pagos personales")
 @SecurityRequirement(name = "bearerAuth")
@@ -121,9 +121,9 @@ public class PagoPersonalController {
             @ApiResponse(responseCode = "403", description = "Prohibido"),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
     @GetMapping("/reportes/consolidado-empleados")
-    public ResponseEntity<List<ConsolidadoPagoEmpleadoDTO>> consolidadoPorEmpleado(
-            @Parameter(description = "Desde (ISO-8601)") @RequestParam(required = false) LocalDateTime desde,
-            @Parameter(description = "Hasta (ISO-8601)") @RequestParam(required = false) LocalDateTime hasta) {
+    public ResponseEntity<List<ConsolidadoPagoEmpleadoView>> consolidadoPorEmpleado(
+            @Parameter(description = "Desde (ISO-8601)") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime desde,
+            @Parameter(description = "Hasta (ISO-8601)") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime hasta) {
         return ResponseEntity.ok(service.consolidarPorEmpleado(desde, hasta));
     }
 
@@ -135,8 +135,8 @@ public class PagoPersonalController {
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
     @GetMapping("/reportes/consolidado-nominas")
     public ResponseEntity<List<ConsolidadoPagoNominaDTO>> consolidadoPorNomina(
-            @Parameter(description = "Desde (ISO-8601)") @RequestParam(required = false) LocalDateTime desde,
-            @Parameter(description = "Hasta (ISO-8601)") @RequestParam(required = false) LocalDateTime hasta) {
+            @Parameter(description = "Desde (ISO-8601)") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime desde,
+            @Parameter(description = "Hasta (ISO-8601)") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime hasta) {
         return ResponseEntity.ok(service.consolidarPorNomina(desde, hasta));
     }
     @Operation(summary = "Buscar pagos (entidad)", description = "Busca pagos devolviendo la entidad con paginación")

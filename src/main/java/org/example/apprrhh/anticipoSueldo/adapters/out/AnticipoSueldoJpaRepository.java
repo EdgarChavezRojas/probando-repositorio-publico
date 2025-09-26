@@ -1,7 +1,7 @@
 package org.example.apprrhh.anticipoSueldo.adapters.out;
 
 import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteDTO;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualDTO;
+import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualView;
 import org.example.apprrhh.anticipoSueldo.domain.AnticipoSueldo;
 import org.example.apprrhh.anticipoSueldo.domain.EstadoAnticipo;
 import org.springframework.data.domain.Page;
@@ -37,17 +37,15 @@ public interface AnticipoSueldoJpaRepository extends JpaRepository<AnticipoSueld
     List<AnticipoSueldoReporteDTO> obtenerConsolidadoPorEstado();
 
     @Query("""
-        SELECT new org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualDTO(
-            FUNCTION('TO_CHAR', a.fechaSolicitud, 'YYYY-MM'),
-            COUNT(a),
-            SUM(a.monto),
-            AVG(a.monto)
-        )
+        SELECT FUNCTION('TO_CHAR', a.fechaSolicitud, 'YYYY-MM') as mes,
+               COUNT(a) as cantidad,
+               SUM(a.monto) as totalMonto,
+               AVG(a.monto) as promedioMonto
         FROM AnticipoSueldo a
         GROUP BY FUNCTION('TO_CHAR', a.fechaSolicitud, 'YYYY-MM')
         ORDER BY FUNCTION('TO_CHAR', a.fechaSolicitud, 'YYYY-MM')
     """)
-    List<AnticipoSueldoReporteMensualDTO> obtenerConsolidadoMensual();
+    List<AnticipoSueldoReporteMensualView> obtenerConsolidadoMensual();
 
 
     boolean existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(Long idEmpleado, List<EstadoAnticipo> estados);

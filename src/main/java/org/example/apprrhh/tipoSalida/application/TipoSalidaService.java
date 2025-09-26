@@ -6,6 +6,7 @@ import org.example.apprrhh.tipoSalida.application.dto.TipoSalidaRequest;
 import org.example.apprrhh.tipoSalida.application.mapper.TipoSalidaMapper;
 import org.example.apprrhh.tipoSalida.domain.TipoSalidaRepository;
 import org.example.apprrhh.tipoSalida.infrastructure.TipoSalidaException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,10 +19,12 @@ public class TipoSalidaService {
     private final TipoSalidaRepository repo;
     private final TipoSalidaMapper mapper;
 
+
     @Transactional
     public TipoSalidaDTO create(TipoSalidaRequest req) {
-        validarNombre(req.nombre());
-        return mapper.toResponse(repo.save(mapper.toEntity(req)));
+        TipoSalidaRequest safeReq = sanitizeRequest(req);
+        validarNombre(safeReq.nombre());
+        return mapper.toResponse(repo.save(mapper.toEntity(safeReq)));
     }
 
     @Transactional(readOnly = true)
@@ -38,11 +41,12 @@ public class TipoSalidaService {
 
     @Transactional
     public TipoSalidaDTO update(Long id, TipoSalidaRequest req) {
+        TipoSalidaRequest safeReq = sanitizeRequest(req);
         var entity = repo.findById(id)
                 .orElseThrow(() -> new TipoSalidaException("Tipo de salida no encontrado"));
-        entity.setNombre(req.nombre());
-        entity.setDescripcion(req.descripcion());
-        entity.setGoceHaberes(req.goceHaberes());
+        entity.setNombre(safeReq.nombre());
+        entity.setDescripcion(safeReq.descripcion());
+        entity.setGoceHaberes(safeReq.goceHaberes());
         validarNombre(entity.getNombre());
         return mapper.toResponse(repo.save(entity));
     }
@@ -55,10 +59,17 @@ public class TipoSalidaService {
         repo.deleteById(id);
     }
 
-    // 🔹 Validaciones de negocio
+
     private void validarNombre(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new TipoSalidaException("El nombre del tipo de salida es obligatorio");
         }
     }
+    private TipoSalidaRequest sanitizeRequest(TipoSalidaRequest req) {
+        String nombre = ValidationUtils.sanitizeXSS(req.nombre());
+        String descripcion = ValidationUtils.sanitizeXSS(req.descripcion());
+        Boolean goceHaberes = req.goceHaberes();
+        return new TipoSalidaRequest(nombre, descripcion, goceHaberes);
+    }
+
 }

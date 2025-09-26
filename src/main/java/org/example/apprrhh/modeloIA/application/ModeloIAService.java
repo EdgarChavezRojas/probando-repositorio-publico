@@ -29,14 +29,13 @@ public class ModeloIAService {
     private final ModeloIARepository repository;
     private final ModeloIAMapper mapper;
     private final ObjectMapper objectMapper;
-
-
     @Transactional
     public ModeloIADTO crear(ModeloIARequest request) {
-        validarRequest(request, null);
+        ModeloIARequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest, null);
         try {
-            ModeloIA entity = mapper.toEntity(request);
-            entity.setMetricasJson(objectMapper.writeValueAsString(request.metricas()));
+            ModeloIA entity = mapper.toEntity(safeRequest);
+            entity.setMetricasJson(objectMapper.writeValueAsString(safeRequest.metricas()));
             return mapper.toDTO(repository.save(entity));
         } catch (JsonProcessingException e) {
             throw new ModeloIAException("Error serializando métricas: " + e.getMessage());
@@ -46,12 +45,13 @@ public class ModeloIAService {
     // 🔹 Actualizar modelo
     @Transactional
     public ModeloIADTO actualizar(Long id, ModeloIARequest request) {
-        validarRequest(request, id);
+        ModeloIARequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest, id);
         ModeloIA existente = repository.findById(id)
                 .orElseThrow(() -> new ModeloIAException("No existe modelo con ID " + id));
         try {
-            mapper.updateFromRequest(request, existente);
-            existente.setMetricasJson(objectMapper.writeValueAsString(request.metricas()));
+            mapper.updateFromRequest(safeRequest, existente);
+            existente.setMetricasJson(objectMapper.writeValueAsString(safeRequest.metricas()));
             return mapper.toDTO(repository.save(existente));
         } catch (JsonProcessingException e) {
             throw new ModeloIAException("Error serializando métricas: " + e.getMessage());
@@ -98,26 +98,6 @@ public class ModeloIAService {
     @Transactional
     public Page<ModeloIADTO> listarRecientes(Pageable pageable) {
         return repository.findRecientes(pageable).map(this::parsearMetricas);
-    }
-    // 🔹 Parsear métricas JSON → Map en DTO
-    private ModeloIADTO parsearMetricas(ModeloIA entity) {
-        try {
-            Map<String, Object> metricas = objectMapper.readValue(
-                    entity.getMetricasJson(),
-                    new TypeReference<>() {
-                    }
-            );
-            return new ModeloIADTO(
-                    entity.getIdModelo(),
-                    entity.getNombre(),
-                    entity.getVersion(),
-                    entity.getTipo(),
-                    entity.getFechaEntrenamiento(),
-                    metricas
-            );
-        } catch (Exception e) {
-            throw new ModeloIAException("Error parseando métricas: " + e.getMessage());
-        }
     }
 
     @Transactional(readOnly = true)
@@ -168,5 +148,38 @@ public class ModeloIAService {
             throw new ModeloIAException("Ya existe un modelo con nombre "
                     + request.nombre() + " y versión " + request.version());
         }
+    }
+    // 🔹 Parsear métricas JSON → Map en DTO
+    private ModeloIADTO parsearMetricas(ModeloIA entity) {
+        try {
+            Map<String, Object> metricas = objectMapper.readValue(
+                    entity.getMetricasJson(),
+                    new TypeReference<>() {
+                    }
+            );
+            return new ModeloIADTO(
+                    entity.getIdModelo(),
+                    entity.getNombre(),
+                    entity.getVersion(),
+                    entity.getTipo(),
+                    entity.getFechaEntrenamiento(),
+                    metricas
+            );
+        } catch (Exception e) {
+            throw new ModeloIAException("Error parseando métricas: " + e.getMessage());
+        }
+    }
+    private ModeloIARequest sanitizeRequest(ModeloIARequest request) {
+        String nombre = ValidationUtils.sanitizeXSS(request.nombre());
+        String version = ValidationUtils.sanitizeXSS(request.version());
+        String tipo = request.tipo() != null ? ValidationUtils.sanitizeXSS(request.tipo()) : null;
+        // Los demás campos se pasan tal cual
+        return new ModeloIARequest(
+                nombre,
+                version,
+                tipo,
+                request.fechaEntrenamiento(),
+                request.metricas()
+        );
     }
 }

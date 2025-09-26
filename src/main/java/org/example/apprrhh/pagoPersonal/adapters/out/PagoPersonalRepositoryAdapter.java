@@ -1,7 +1,8 @@
 package org.example.apprrhh.pagoPersonal.adapters.out;
 
 import lombok.RequiredArgsConstructor;
-import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoDTO;
+
+import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoView;
 import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoNominaDTO;
 import org.example.apprrhh.pagoPersonal.domain.EstadoPago;
 import org.example.apprrhh.pagoPersonal.domain.PagoPersonal;
@@ -55,12 +56,43 @@ public class PagoPersonalRepositoryAdapter implements PagoPersonalRepository {
     }
 
     @Override
-    public List<ConsolidadoPagoEmpleadoDTO> consolidadoPorEmpleado(LocalDateTime desde, LocalDateTime hasta) {
-        return pagoPersonalJpaRepository.consolidadoPorEmpleado(desde, hasta);
+    public List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleado(LocalDateTime desde, LocalDateTime hasta) {
+        return pagoPersonalJpaRepository.consolidadoPorEmpleadoEntreFechas(desde, hasta);
+    }
+
+
+    @Override
+    public List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleadoDesde(LocalDateTime desde) {
+        return pagoPersonalJpaRepository.consolidadoPorEmpleadoDesde(desde);
     }
 
     @Override
-    public List<ConsolidadoPagoNominaDTO> consolidadoPorNomina(LocalDateTime desde, LocalDateTime hasta) {
-        return pagoPersonalJpaRepository.consolidadoPorNomina(hasta, desde);
+    public List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleadoHasta(LocalDateTime hasta) {
+        return pagoPersonalJpaRepository.consolidadoPorEmpleadoHasta(hasta);
+    }
+
+    @Override
+    public List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleadoTodos() {
+        return pagoPersonalJpaRepository.consolidadoPorEmpleadoTodos();
+    }
+
+    @Override
+    public List<ConsolidadoPagoNominaDTO> consolidadoPorNominaEntreFechas(LocalDateTime desde, LocalDateTime hasta) {
+        return pagoPersonalJpaRepository.consolidadoPorNominaEntreFechas(desde, hasta);
+    }
+
+    @Override
+    public List<ConsolidadoPagoNominaDTO> consolidadoPorNominaDesde(LocalDateTime desde) {
+        return pagoPersonalJpaRepository.consolidadoPorNominaDesde(desde);
+    }
+
+    @Override
+    public List<ConsolidadoPagoNominaDTO> consolidadoPorNominaHasta(LocalDateTime hasta) {
+        return pagoPersonalJpaRepository.consolidadoPorNominaHasta(hasta);
+    }
+
+    @Override
+    public List<ConsolidadoPagoNominaDTO> consolidadoPorNominaTodos() {
+        return pagoPersonalJpaRepository.consolidadoPorNominaTodos();
     }
 }

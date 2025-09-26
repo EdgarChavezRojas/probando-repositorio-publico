@@ -47,6 +47,8 @@ import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.apprrhh.LogSistema.application.LogSistemaService;
 
+import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
+
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
@@ -55,6 +57,16 @@ public class GlobalExceptionHandler {
 
 
     public record ErrorResponse(String message, ErrorCode code, Instant timestamp, Map<String, String> details) {
+        public ErrorResponse {
+            message = sanitizeXSS(message);
+            if (details != null && !details.isEmpty()) {
+                details = details.entrySet().stream()
+                        .collect(java.util.stream.Collectors.toMap(
+                                e -> sanitizeXSS(e.getKey()),
+                                e -> sanitizeXSS(e.getValue())
+                        ));
+            }
+        }
     }
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request){
@@ -90,9 +102,13 @@ public class GlobalExceptionHandler {
         // Extraer clase y método del stacktrace
         StackTraceElement origin = ex.getStackTrace().length > 0 ? ex.getStackTrace()[0] : null;
         String detalle = origin != null ? (origin.getClassName() + "." + origin.getMethodName() + ":" + origin.getLineNumber()) : "";
-        logService.registrarError(ex, request, modulo + " | " + detalle);
+        // Sanitizar los valores antes de incluirlos en la respuesta
+        String safeModulo = sanitizeXSS(modulo);
+        String safeDetalle = sanitizeXSS(detalle);
+        String safeMessage = sanitizeXSS(ex.getMessage());
+        logService.registrarError(ex, request, safeModulo + " | " + safeDetalle);
         return ResponseEntity.badRequest()
-                .body(new ErrorResponse(ex.getMessage(), ErrorCode.VALIDATION, Instant.now(), Map.of("modulo", modulo, "origen", detalle)));
+                .body(new ErrorResponse(safeMessage, ErrorCode.VALIDATION, Instant.now(), Map.of("modulo", safeModulo, "origen", safeDetalle)));
     }
 
     @ExceptionHandler(Exception.class)

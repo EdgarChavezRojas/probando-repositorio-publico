@@ -30,13 +30,12 @@ public class HistorialAntiguedadEmpService {
     private final HistorialAntiguedadEmpMapper mapper;
 
 
-
-
     @Transactional
     public HistorialAntiguedadEmpDTO crear(HistorialAntiguedadEmpRequest request) {
-        validarRequest(request);
-        HistorialAntiguedadEmp entity = mapper.toEntity(request);
-        entity.setEmpleado(empleadoRepository.findById(request.idEmpleado())
+        HistorialAntiguedadEmpRequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest);
+        HistorialAntiguedadEmp entity = mapper.toEntity(safeRequest);
+        entity.setEmpleado(empleadoRepository.findById(safeRequest.idEmpleado())
                 .orElseThrow(() -> new HistorialAntiguedadEmpException("Empleado no encontrado")));
         return mapper.toDTO(repository.save(entity));
     }
@@ -58,11 +57,12 @@ public class HistorialAntiguedadEmpService {
 
     @Transactional
     public HistorialAntiguedadEmpDTO actualizar(Long id, HistorialAntiguedadEmpRequest request) {
-        validarRequest(request);
+        HistorialAntiguedadEmpRequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest);
         HistorialAntiguedadEmp existente = repository.findById(id)
                 .orElseThrow(() -> new HistorialAntiguedadEmpException("Historial no encontrado"));
-        mapper.updateFromRequest(request, existente);
-        existente.setEmpleado(empleadoRepository.findById(request.idEmpleado())
+        mapper.updateFromRequest(safeRequest, existente);
+        existente.setEmpleado(empleadoRepository.findById(safeRequest.idEmpleado())
                 .orElseThrow(() -> new HistorialAntiguedadEmpException("Empleado no encontrado")));
         return mapper.toDTO(repository.save(existente));
     }
@@ -74,7 +74,7 @@ public class HistorialAntiguedadEmpService {
         repository.deleteById(id);
     }
 
-    // Reporte PDF nivel pro
+
     @Transactional(readOnly = true)
     public byte[] generarReportePorEmpleado(Long idEmpleado) {
         List<HistorialAntiguedadEmp> historial = repository.findByEmpleado_IdEmpleado(idEmpleado, Pageable.unpaged()).getContent();
@@ -142,4 +142,14 @@ public class HistorialAntiguedadEmpService {
             );
         }
     }
+    private HistorialAntiguedadEmpRequest sanitizeRequest(HistorialAntiguedadEmpRequest request) {
+        String safePeriodo = org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.periodo());
+        return new HistorialAntiguedadEmpRequest(
+                request.idEmpleado(),
+                request.aniosCalc(),
+                request.porcentajeAplicado(),
+                safePeriodo
+        );
+    }
+
 }

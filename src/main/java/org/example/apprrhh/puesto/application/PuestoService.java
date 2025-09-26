@@ -7,6 +7,7 @@ import org.example.apprrhh.puesto.application.mapper.PuestoMapper;
 import org.example.apprrhh.puesto.domain.Puesto;
 import org.example.apprrhh.puesto.domain.PuestoRepository;
 import org.example.apprrhh.puesto.infrastructure.PuestoBusinessException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -36,17 +37,31 @@ public class PuestoService {
                 .map(puestoMapper::toDto);
     }
 
+    private PuestoRequest sanitizeRequest(PuestoRequest request) {
+        String titulo = ValidationUtils.sanitizeXSS(request.titulo());
+        String nivel = ValidationUtils.sanitizeXSS(request.nivel());
+        String descripcion = ValidationUtils.sanitizeXSS(request.descripcion());
+        return new PuestoRequest(
+                titulo,
+                nivel,
+                request.salarioBase(),
+                descripcion
+        );
+    }
+
     public PuestoDTO create(PuestoRequest request) {
-        validatePuestoBusinessRules(request);
-        Puesto puesto = puestoMapper.toEntity(request);
+        PuestoRequest safeRequest = sanitizeRequest(request);
+        validatePuestoBusinessRules(safeRequest);
+        Puesto puesto = puestoMapper.toEntity(safeRequest);
         puesto = puestoRepository.save(puesto);
         return puestoMapper.toDto(puesto);
     }
 
     public Optional<PuestoDTO> update(Long id, PuestoRequest request) {
-        validatePuestoBusinessRules(request);
+        PuestoRequest safeRequest = sanitizeRequest(request);
+        validatePuestoBusinessRules(safeRequest);
         return puestoRepository.findById(id).map(puesto -> {
-                    puestoMapper.updateEntityFromRequest(request, puesto);
+                    puestoMapper.updateEntityFromRequest(safeRequest, puesto);
                     Puesto updatedPuesto = puestoRepository.save(puesto);
                     return puestoMapper.toDto(updatedPuesto);
                 });

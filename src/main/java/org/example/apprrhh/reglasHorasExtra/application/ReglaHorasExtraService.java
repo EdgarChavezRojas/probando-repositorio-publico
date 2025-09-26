@@ -9,6 +9,7 @@ import org.example.apprrhh.reglasHorasExtra.application.mapper.ReglaHorasExtraMa
 import org.example.apprrhh.reglasHorasExtra.domain.ReglaHorasExtra;
 import org.example.apprrhh.reglasHorasExtra.domain.ReglaHorasExtraRepository;
 import org.example.apprrhh.reglasHorasExtra.infrastructure.ReglaHorasExtraBusinessException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -36,21 +37,23 @@ public class ReglaHorasExtraService {
         return reglaRepository.findById(id)
                 .map(reglaMapper::toDto);
     }
+
     @Transactional
     public ReglaHorasExtraDTO create(ReglaHorasExtraRequest request) {
-        validateBusinessRules(request);
-        validateConsistencyWithExistingRules(request);
-
-        ReglaHorasExtra regla = reglaMapper.toEntity(request);
+        ReglaHorasExtraRequest safeRequest = sanitizeRequest(request);
+        validateBusinessRules(safeRequest);
+        validateConsistencyWithExistingRules(safeRequest);
+        ReglaHorasExtra regla = reglaMapper.toEntity(safeRequest);
         regla = reglaRepository.save(regla);
         return reglaMapper.toDto(regla);
     }
     @Transactional
     public Optional<ReglaHorasExtraDTO> update(Long id, ReglaHorasExtraRequest request) {
-        validateBusinessRules(request);
+        ReglaHorasExtraRequest safeRequest = sanitizeRequest(request);
+        validateBusinessRules(safeRequest);
         return reglaRepository.findById(id)
                 .map(regla -> {
-                    reglaMapper.updateEntityFromRequest(request, regla);
+                    reglaMapper.updateEntityFromRequest(safeRequest, regla);
                     ReglaHorasExtra updatedRegla = reglaRepository.save(regla);
                     return reglaMapper.toDto(updatedRegla);
                 });
@@ -133,6 +136,15 @@ public class ReglaHorasExtraService {
                 regla.getFactor(),
                 pagoExtra,
                 reglaMapper.toDto(regla)
+        );
+    }
+    private ReglaHorasExtraRequest sanitizeRequest(ReglaHorasExtraRequest request) {
+        String diaTipo = ValidationUtils.sanitizeXSS(request.diaTipo());
+        return new ReglaHorasExtraRequest(
+                diaTipo,
+                request.umbralMin(),
+                request.factor(),
+                request.maxMinDiario()
         );
     }
 }

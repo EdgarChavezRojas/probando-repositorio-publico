@@ -60,13 +60,24 @@ public class ValidationUtils {
         }
     }
 
-    /** ✅ Valida JSON válido */
+    /** ✅ Valida JSON válido y bloquea posibles intentos de Path Traversal */
     public static void validarJson(String json, String campo) {
+        if (json == null || json.isBlank()) {
+            throw new IllegalArgumentException("El campo '" + campo + "' no puede estar vacío");
+        }
+        // Bloquea secuencias peligrosas
+        if (json.contains("..") || json.contains("/") || json.contains("\\") || json.contains(":") || json.contains("%") || json.contains("$") || json.contains("#")) {
+            throw new IllegalArgumentException("El campo '" + campo + "' contiene caracteres o secuencias no permitidas");
+        }
+        // Debe comenzar y terminar con { } o [ ]
+        String trimmed = json.trim();
+        boolean isObject = trimmed.startsWith("{") && trimmed.endsWith("}");
+        boolean isArray = trimmed.startsWith("[") && trimmed.endsWith("]");
+        if (!isObject && !isArray) {
+            throw new IllegalArgumentException("El campo '" + campo + "' debe ser un JSON válido (objeto o array)");
+        }
         try {
-            if (json == null || json.isBlank()) {
-                throw new IllegalArgumentException("El campo '" + campo + "' no puede estar vacío");
-            }
-            objectMapper.readValue(json, Map.class);
+            objectMapper.readTree(trimmed); // Solo parsea, no deserializa a clase
         } catch (Exception e) {
             throw new IllegalArgumentException("El campo '" + campo + "' no contiene un JSON válido");
         }
@@ -148,4 +159,44 @@ public class ValidationUtils {
         }
     }
 
+    /**
+     * Sanitiza una cadena para evitar ataques XSS.
+     * Elimina etiquetas HTML, entidades peligrosas y patrones de JavaScript.
+     */
+    public static String sanitizeXSS(String input) {
+        if (input == null) return null;
+        String sanitized = input;
+        // Elimina etiquetas HTML y JavaScript
+        sanitized = sanitized.replaceAll("<script.*?>.*?</script>", ""); // scripts
+        sanitized = sanitized.replaceAll("<.*?>", ""); // cualquier etiqueta HTML
+        // Elimina eventos on* (ej: onclick, onerror)
+        sanitized = sanitized.replaceAll("on\\w+\\s*=\\s*['\"]?.*?['\"]?", "");
+        // Elimina javascript: y data: en atributos
+        sanitized = sanitized.replaceAll("(?i)javascript:|data:", "");
+        // Elimina entidades peligrosas
+        sanitized = sanitized.replaceAll("&[a-zA-Z]{2,6};", "");
+        // Elimina comentarios HTML
+        sanitized = sanitized.replaceAll("<!--.*?-->", "");
+        // Elimina espacios y caracteres de control al inicio y fin
+        sanitized = sanitized.trim();
+        return sanitized;
+    }
+
+    /**
+     * Sanitiza y valida un ID recibido como String. Devuelve el Long seguro o lanza excepción si no es válido.
+     */
+    public static Long sanitizeId(String idStr, String campo) {
+        if (idStr == null || idStr.trim().isEmpty()) {
+            throw new IllegalArgumentException("El campo '" + campo + "' no puede estar vacío");
+        }
+        try {
+            long id = Long.parseLong(idStr.trim());
+            if (id <= 0) {
+                throw new IllegalArgumentException("El campo '" + campo + "' debe ser un ID válido (mayor a 0)");
+            }
+            return id;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El campo '" + campo + "' debe ser un número entero válido");
+        }
+    }
 }

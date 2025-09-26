@@ -1,7 +1,7 @@
 package org.example.apprrhh.chatbotLog.adapters.out;
 
 import org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO;
+import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalView;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,14 +27,12 @@ public interface ChatbotLogJpaRepository extends JpaRepository<ChatbotLog, Long>
 
 
     @Query("""
-        SELECT new org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO(
-            DATE(c.ts), COUNT(c)
-        )
+        SELECT DATE(c.ts) as fecha, COUNT(c) as cantidad
         FROM ChatbotLog c
         GROUP BY DATE(c.ts)
         ORDER BY DATE(c.ts)
     """)
-    List<ConteoTemporalDTO> conteoPorDia();
+    List<ConteoTemporalView> conteoPorDia();
 
     @Query("""
         SELECT new org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO(

@@ -25,7 +25,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/boletas-ingresos")
+@RequestMapping("/api/boleta-ingreso")
 @RequiredArgsConstructor
 public class BoletaIngresoController {
 

@@ -24,7 +24,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/boleta-egresos")
+@RequestMapping("/api/boleta-egreso")
 @RequiredArgsConstructor
 public class BoletaEgresoController {
 

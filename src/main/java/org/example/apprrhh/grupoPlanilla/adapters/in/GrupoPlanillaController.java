@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/grupos-planilla")
+@RequestMapping("/api/grupo-planilla")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "GrupoPlanilla", description = "Gestión de grupos de planilla")

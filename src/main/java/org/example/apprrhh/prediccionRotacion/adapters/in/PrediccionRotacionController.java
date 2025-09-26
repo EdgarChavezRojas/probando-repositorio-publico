@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/predicciones-rotacion")
+@RequestMapping("/api/prediccion-rotacion")
 @RequiredArgsConstructor
 @Tag(name = "PrediccionRotacion", description = "Predicciones de rotación de personal")
 @SecurityRequirement(name = "bearerAuth")

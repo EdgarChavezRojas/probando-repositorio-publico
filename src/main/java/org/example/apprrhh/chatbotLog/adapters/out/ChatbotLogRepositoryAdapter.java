@@ -2,7 +2,7 @@ package org.example.apprrhh.chatbotLog.adapters.out;
 
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO;
-import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO;
+import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalView;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLog;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLogRepository;
 import org.springframework.data.domain.Page;
@@ -65,7 +65,7 @@ public class ChatbotLogRepositoryAdapter implements ChatbotLogRepository {
     }
 
     @Override
-    public List<ConteoTemporalDTO> conteoPorDia() {
+    public List<ConteoTemporalView> conteoPorDia() {
         return jpaRepository.conteoPorDia();
     }
 

@@ -39,7 +39,16 @@ public class BeneficioService {
     @Transactional
     public BeneficioDTO create(BeneficioRequest request) {
         validateBeneficioBusinessRules(request);
-        Beneficio beneficio = beneficioMapper.toEntity(request);
+        // Sanitización directa de los campos para evitar XSS
+        String nombreSanitizado = request.nombre() != null ? request.nombre().replaceAll("<[^>]*>", "") : null;
+        String descripcionSanitizada = request.descripcion() != null ? request.descripcion().replaceAll("<[^>]*>", "") : null;
+        String tipoSanitizado = request.tipo() != null ? request.tipo().replaceAll("<[^>]*>", "") : null;
+        BeneficioRequest requestSanitizado = new BeneficioRequest(
+            nombreSanitizado,
+            descripcionSanitizada,
+            tipoSanitizado
+        );
+        Beneficio beneficio = beneficioMapper.toEntity(requestSanitizado);
         beneficio = beneficioRepository.save(beneficio);
         return beneficioMapper.toDto(beneficio);
     }

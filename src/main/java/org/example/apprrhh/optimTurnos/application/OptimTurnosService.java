@@ -27,10 +27,13 @@ public class OptimTurnosService {
     private final OptimTurnosMapper mapper;
     private final ModeloIARepository modeloIARepository;
 
+
+
     @Transactional
     public OptimTurnosDTO crear(OptimTurnosRequest request) {
-        validarRequest(request);
-        OptimTurnos entity = mapper.toEntity(request);
+        OptimTurnosRequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest);
+        OptimTurnos entity = mapper.toEntity(safeRequest);
         return mapper.toDTO(repository.save(entity));
     }
 
@@ -50,25 +53,18 @@ public class OptimTurnosService {
     @Transactional
     public OptimTurnosDTO actualizar(Long id, OptimTurnosRequest request) {
         validarId(id, "id");
+        OptimTurnosRequest safeRequest = sanitizeRequest(request);
         OptimTurnos existente = repository.findById(id)
                 .orElseThrow(() -> new OptimTurnosException("No existe OptimTurnos con id " + id));
-
-
-        if (request.idModelo() != null &&
+        if (safeRequest.idModelo() != null &&
                 (existente.getModelo() == null ||
-                        !request.idModelo().equals(existente.getModelo().getIdModelo()))) {
-            var modelo = modeloIARepository.findById(request.idModelo())
-                    .orElseThrow(() -> new OptimTurnosException("Modelo IA no encontrado: " + request.idModelo()));
+                        !safeRequest.idModelo().equals(existente.getModelo().getIdModelo()))) {
+            var modelo = modeloIARepository.findById(safeRequest.idModelo())
+                    .orElseThrow(() -> new OptimTurnosException("Modelo IA no encontrado: " + safeRequest.idModelo()));
             existente.setModelo(modelo);
         }
-
-        // Actualización de campos simples
-        mapper.updateFromRequest(request, existente);
-
-
+        mapper.updateFromRequest(safeRequest, existente);
             existente.setTs(java.time.LocalDateTime.now());
-
-
         return mapper.toDTO(repository.save(existente));
     }
 
@@ -144,5 +140,16 @@ public class OptimTurnosService {
                             " y modelo " + request.idModelo()
             );
         }
+    }
+    private OptimTurnosRequest sanitizeRequest(OptimTurnosRequest request) {
+        String safePeriodo = org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.periodo());
+        String safeParametrosJson = org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.parametrosJson());
+        String safeResultadoJson = org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.resultadoJson());
+        return new OptimTurnosRequest(
+                safePeriodo,
+                safeParametrosJson,
+                safeResultadoJson,
+                request.idModelo()
+        );
     }
 }

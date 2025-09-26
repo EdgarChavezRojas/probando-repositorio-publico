@@ -15,10 +15,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @RestController
-@RequestMapping("/cvs")
+@RequestMapping("/api/cv")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class CvController {
@@ -112,10 +113,14 @@ public class CvController {
     @GetMapping(value = "/{id}/archivo", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> descargar(@PathVariable Long id) {
         try {
+            if (id == null || id <= 0) return ResponseEntity.notFound().build();
             var path = service.obtenerRutaArchivo(id);
-            byte[] bytes = Files.readAllBytes(path);
+            Path root = Path.of("data", "cvs").toAbsolutePath().normalize();
+            Path absPath = path.toAbsolutePath().normalize();
+            if (!absPath.startsWith(root)) return ResponseEntity.notFound().build();
+            byte[] bytes = Files.readAllBytes(absPath);
             return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=" + path.getFileName())
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=" + absPath.getFileName())
                     .contentType(MediaType.APPLICATION_PDF)
                     .contentLength(bytes.length)
                     .body(bytes);

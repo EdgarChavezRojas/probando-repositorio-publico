@@ -24,7 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/salidas")
+@RequestMapping("/api/salida-empleado")
 @RequiredArgsConstructor
 @Tag(name = "SalidaEmpleado", description = "Gestión de salidas de empleados")
 @SecurityRequirement(name = "bearerAuth")

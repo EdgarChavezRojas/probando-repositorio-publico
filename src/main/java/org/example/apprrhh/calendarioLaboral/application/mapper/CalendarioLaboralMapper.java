@@ -11,4 +11,5 @@ public interface CalendarioLaboralMapper {
     CalendarioLaboral toEntity(CalendarioLaboralRequest request);
     @Mapping(target = "idCal", source = "idCalendario")
     CalendarioLaboralDTO toDTO(CalendarioLaboral entity);
+
 }

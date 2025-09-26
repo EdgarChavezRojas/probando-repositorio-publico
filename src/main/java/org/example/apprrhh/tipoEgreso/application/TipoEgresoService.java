@@ -6,6 +6,7 @@ import org.example.apprrhh.tipoEgreso.application.dto.TipoEgresoRequest;
 import org.example.apprrhh.tipoEgreso.application.mapper.TipoEgresoMapper;
 import org.example.apprrhh.tipoEgreso.domain.TipoEgresoRepository;
 import org.example.apprrhh.tipoEgreso.infrastructure.TipoEgresoException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,10 +19,13 @@ public class TipoEgresoService {
     private final TipoEgresoRepository repo;
     private final TipoEgresoMapper mapper;
 
+
+
     @Transactional
     public TipoEgresoDTO create(TipoEgresoRequest req) {
-        validarNombre(req.nombre());
-        return mapper.toResponse(repo.save(mapper.toEntity(req)));
+        TipoEgresoRequest safeReq = sanitizeRequest(req);
+        validarNombre(safeReq.nombre());
+        return mapper.toResponse(repo.save(mapper.toEntity(safeReq)));
     }
 
     @Transactional(readOnly = true)
@@ -38,10 +42,11 @@ public class TipoEgresoService {
 
     @Transactional
     public TipoEgresoDTO update(Long id, TipoEgresoRequest req) {
+        TipoEgresoRequest safeReq = sanitizeRequest(req);
         var entity = repo.findById(id)
                 .orElseThrow(() -> new TipoEgresoException("Tipo de egreso no encontrado"));
-        entity.setNombre(req.nombre());
-        entity.setDescripcion(req.descripcion());
+        entity.setNombre(safeReq.nombre());
+        entity.setDescripcion(safeReq.descripcion());
         validarNombre(entity.getNombre());
         return mapper.toResponse(repo.save(entity));
     }
@@ -54,10 +59,15 @@ public class TipoEgresoService {
         repo.deleteById(id);
     }
 
-    // 🔹 Validaciones de negocio
+
     private void validarNombre(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
             throw new TipoEgresoException("El nombre del egreso es obligatorio");
         }
+    }
+    private TipoEgresoRequest sanitizeRequest(TipoEgresoRequest req) {
+        String nombre = ValidationUtils.sanitizeXSS(req.nombre());
+        String descripcion = ValidationUtils.sanitizeXSS(req.descripcion());
+        return new TipoEgresoRequest(nombre, descripcion);
     }
 }

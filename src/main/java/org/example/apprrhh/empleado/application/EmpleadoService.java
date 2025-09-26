@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
+
 @Service
 @RequiredArgsConstructor
 public class EmpleadoService {
@@ -24,8 +26,23 @@ public class EmpleadoService {
 
     @Transactional
     public EmpleadoDTO crear(EmpleadoRequest req) {
-        validarDocUnico(req.nroDoc(), Pageable.unpaged());
-        var empleado = mapper.toEntity(req);
+
+        String safeNroDoc = sanitizeXSS(req.nroDoc());
+        String safeTipoDoc = sanitizeXSS(req.tipoDoc());
+        String safeGenero = req.genero() != null ? sanitizeXSS(req.genero()) : null;
+
+        EmpleadoRequest safeReq = new EmpleadoRequest(
+            req.idSucursal(),
+            req.idDepartamento(),
+            req.idPuesto(),
+            safeNroDoc,
+            safeTipoDoc,
+            req.fechaNac(),
+            safeGenero,
+            req.fechaIngreso()
+        );
+        validarDocUnico(safeReq.nroDoc(), Pageable.unpaged());
+        var empleado = mapper.toEntity(safeReq);
         empleado.setEstado(EstadoEmpleado.VIGENTE);
         empleado = repository.save(empleado);
         publisher.publishEvent(new EmpleadoEstadoEvent(empleado.getIdEmpleado(), empleado.getEstado()));
@@ -109,6 +126,7 @@ public class EmpleadoService {
     }
     @Transactional(readOnly = true)
     public Page<EmpleadoDTO> buscarPorNroDoc(String nroDoc, Pageable pageable) {
+
         return repository.findByNroDoc(nroDoc, pageable).map(mapper::toDto);
     }
 

@@ -7,12 +7,12 @@ import org.example.apprrhh.Deduccion.application.mapper.DeduccionMapper;
 import org.example.apprrhh.Deduccion.domain.Deduccion;
 import org.example.apprrhh.Deduccion.domain.DeduccionRepository;
 import org.example.apprrhh.Deduccion.infrastructure.DeduccionBusinessException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -35,19 +35,22 @@ public class DeduccionService {
         return deduccionRepository.findById(id)
                 .map(deduccionMapper::toDto);
     }
+
     @Transactional
     public DeduccionDTO create(DeduccionRequest request) {
-        validateDeduccionBusinessRules(request);
-        Deduccion deduccion = deduccionMapper.toEntity(request);
+        DeduccionRequest requestSanitizado = sanitizarRequest(request);
+        validateDeduccionBusinessRules(requestSanitizado);
+        Deduccion deduccion = deduccionMapper.toEntity(requestSanitizado);
         deduccion = deduccionRepository.save(deduccion);
         return deduccionMapper.toDto(deduccion);
     }
     @Transactional
     public Optional<DeduccionDTO> update(Long id, DeduccionRequest request) {
-        validateDeduccionBusinessRules(request);
+        DeduccionRequest requestSanitizado = sanitizarRequest(request);
+        validateDeduccionBusinessRules(requestSanitizado);
         return deduccionRepository.findById(id)
                 .map(deduccion -> {
-                    deduccionMapper.updateEntityFromRequest(request, deduccion);
+                    deduccionMapper.updateEntityFromRequest(requestSanitizado, deduccion);
                     Deduccion updatedDeduccion = deduccionRepository.save(deduccion);
                     return deduccionMapper.toDto(updatedDeduccion);
                 });
@@ -80,5 +83,15 @@ public class DeduccionService {
         if (request.montoFijo() != null && request.montoFijo() < 0) {
             throw new DeduccionBusinessException("El monto fijo no puede ser negativo");
         }
+    }
+    private DeduccionRequest sanitizarRequest(DeduccionRequest request) {
+        String nombreSanitizado = ValidationUtils.sanitizeXSS(request.nombre());
+        String tipoSanitizado = ValidationUtils.sanitizeXSS(request.tipo());
+        return new DeduccionRequest(
+                nombreSanitizado,
+                tipoSanitizado,
+                request.porcentaje(),
+                request.montoFijo()
+        );
     }
 }

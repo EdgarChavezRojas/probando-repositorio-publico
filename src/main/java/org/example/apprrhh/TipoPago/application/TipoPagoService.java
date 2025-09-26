@@ -6,6 +6,7 @@ import org.example.apprrhh.TipoPago.application.dto.TipoPagoRequest;
 import org.example.apprrhh.TipoPago.application.mapper.TipoPagoMapper;
 import org.example.apprrhh.TipoPago.domain.TipoPago;
 import org.example.apprrhh.TipoPago.domain.TipoPagoRepository;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -32,22 +33,30 @@ public class TipoPagoService {
                 .map(tipoPagoMapper::toDto);
     }
 
+    @Transactional
     public TipoPagoDTO create(TipoPagoRequest request) {
-        TipoPago tipoPago = tipoPagoMapper.toEntity(request);
+        TipoPagoRequest safeRequest = sanitizeRequest(request);
+        TipoPago tipoPago = tipoPagoMapper.toEntity(safeRequest);
         tipoPago = tipoPagoRepository.save(tipoPago);
         return tipoPagoMapper.toDto(tipoPago);
     }
-
+    @Transactional
     public Optional<TipoPagoDTO> update(Long id, TipoPagoRequest request) {
+        TipoPagoRequest safeRequest = sanitizeRequest(request);
         return tipoPagoRepository.findById(id)
                 .map(tipoPago -> {
-                    tipoPagoMapper.updateEntityFromRequest(request, tipoPago);
+                    tipoPagoMapper.updateEntityFromRequest(safeRequest, tipoPago);
                     TipoPago updatedTipoPago = tipoPagoRepository.save(tipoPago);
                     return tipoPagoMapper.toDto(updatedTipoPago);
                 });
     }
-
+    @Transactional
     public void deleteById(Long id) {
         tipoPagoRepository.deleteById(id);
+    }
+    private TipoPagoRequest sanitizeRequest(TipoPagoRequest request) {
+        String nombre = ValidationUtils.sanitizeXSS(request.nombre());
+        String descripcion = ValidationUtils.sanitizeXSS(request.descripcion());
+        return new TipoPagoRequest(nombre, descripcion);
     }
 }

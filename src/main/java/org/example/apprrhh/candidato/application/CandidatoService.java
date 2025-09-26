@@ -7,6 +7,7 @@ import org.example.apprrhh.candidato.application.mapper.CandidatoMapper;
 import org.example.apprrhh.candidato.domain.Candidato;
 import org.example.apprrhh.candidato.domain.CandidatoRepository;
 import org.example.apprrhh.candidato.infrastructure.CandidatoBusinessException;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,23 +35,29 @@ public class CandidatoService {
         return candidatoRepository.findById(id)
                 .map(candidatoMapper::toDto);
     }
+
+
     @Transactional
     public CandidatoDTO create(CandidatoRequest request) {
-        validateCandidatoBusinessRules(request);
-        Candidato candidato = candidatoMapper.toEntity(request);
+        CandidatoRequest requestSanitizado = sanitizarRequest(request);
+        validateCandidatoBusinessRules(requestSanitizado);
+        Candidato candidato = candidatoMapper.toEntity(requestSanitizado);
         candidato = candidatoRepository.save(candidato);
         return candidatoMapper.toDto(candidato);
     }
+
     @Transactional
     public Optional<CandidatoDTO> update(Long id, CandidatoRequest request) {
-        validateCandidatoBusinessRules(request);
+        CandidatoRequest requestSanitizado = sanitizarRequest(request);
+        validateCandidatoBusinessRules(requestSanitizado);
         return candidatoRepository.findById(id)
                 .map(candidato -> {
-                    candidatoMapper.updateEntityFromRequest(request, candidato);
+                    candidatoMapper.updateEntityFromRequest(requestSanitizado, candidato);
                     Candidato updatedCandidato = candidatoRepository.save(candidato);
                     return candidatoMapper.toDto(updatedCandidato);
                 });
     }
+
     @Transactional
     public void deleteById(Long id) {
         candidatoRepository.deleteById(id);
@@ -88,5 +95,19 @@ public class CandidatoService {
                     "El apellido solo puede contener letras y espacios"
             );
         }
+    }
+    private CandidatoRequest sanitizarRequest(CandidatoRequest request) {
+        String nombreSanitizado = ValidationUtils.sanitizeXSS(request.nombre());
+        String apellidoSanitizado = ValidationUtils.sanitizeXSS(request.apellido());
+        String emailSanitizado = ValidationUtils.sanitizeXSS(request.email());
+        String telefonoSanitizado = ValidationUtils.sanitizeXSS(request.telefono());
+        String fuenteSanitizada = ValidationUtils.sanitizeXSS(request.fuente());
+        return new CandidatoRequest(
+                nombreSanitizado,
+                apellidoSanitizado,
+                emailSanitizado,
+                telefonoSanitizado,
+                fuenteSanitizada
+        );
     }
 }

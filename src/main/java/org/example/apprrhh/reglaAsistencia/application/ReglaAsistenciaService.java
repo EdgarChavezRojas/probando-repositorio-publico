@@ -30,7 +30,16 @@ public class ReglaAsistenciaService {
         if (request.toleranciaMin() < 0) {
             throw new IllegalArgumentException("La tolerancia no puede ser negativa");
         }
-        var entity = mapper.toEntity(request);
+        String descTardiaSanitizada = ValidationUtils.sanitizeXSS(request.descTardiaFormulaJson());
+        String descFaltaSanitizada = ValidationUtils.sanitizeXSS(request.descFaltaFormulaJson());
+        String politicaSanitizada = ValidationUtils.sanitizeXSS(request.politicaAusenciaJson());
+        ReglaAsistenciaRequest requestSanitizado = new ReglaAsistenciaRequest(
+            request.toleranciaMin(),
+            descTardiaSanitizada,
+            descFaltaSanitizada,
+            politicaSanitizada
+        );
+        var entity = mapper.toEntity(requestSanitizado);
         return mapper.toDto(repository.save(entity));
     }
 

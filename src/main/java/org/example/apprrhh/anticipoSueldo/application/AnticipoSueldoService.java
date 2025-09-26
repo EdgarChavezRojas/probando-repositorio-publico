@@ -6,10 +6,8 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoDTO;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteDTO;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualDTO;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoRequest;
+import org.apache.commons.text.StringEscapeUtils;
+import org.example.apprrhh.anticipoSueldo.application.dto.*;
 import org.example.apprrhh.anticipoSueldo.application.mapper.AnticipoSueldoMapper;
 import org.example.apprrhh.anticipoSueldo.domain.AnticipoSueldo;
 import org.example.apprrhh.anticipoSueldo.domain.AnticipoSueldoRepository;
@@ -63,7 +61,15 @@ public class AnticipoSueldoService {
             throw new AnticipoSueldoException("El anticipo no puede superar el 50% del salario mensual");
         }
 
-        AnticipoSueldo entity = mapper.toEntity(request);
+        // Sanear el campo observacion para evitar XSS
+        String observacionSanitizada = request.observacion() != null ? StringEscapeUtils.escapeHtml4(request.observacion()) : null;
+        AnticipoSueldoRequest requestSanitizado = new AnticipoSueldoRequest(
+            request.idEmpleado(),
+            request.monto(),
+            observacionSanitizada
+        );
+
+        AnticipoSueldo entity = mapper.toEntity(requestSanitizado);
         entity.setEstadoAprobacion(EstadoAnticipo.PENDIENTE);
         entity.setFechaSolicitud(LocalDate.now());
 
@@ -151,7 +157,7 @@ public class AnticipoSueldoService {
     @Transactional
     public File generarReportePDF() throws IOException {
         List<AnticipoSueldoReporteDTO> consolidadoPorEstado = repository.obtenerConsolidadoPorEstado();
-        List<AnticipoSueldoReporteMensualDTO> consolidadoMensual = repository.obtenerConsolidadoMensual();
+        List<AnticipoSueldoReporteMensualView> consolidadoMensual = repository.obtenerConsolidadoMensual();
 
         File file = new File("reporte-anticipos.pdf");
         try (PDDocument document = new PDDocument()) {
@@ -179,7 +185,7 @@ public class AnticipoSueldoService {
                 content.beginText();
                 content.newLineAtOffset(50, y);
                 content.showText("Consolidado Mensual:");
-                y = getYMensual(consolidadoMensual, content, y);
+                getYMensual(consolidadoMensual, content, y);
             }
 
             document.save(file);
@@ -203,16 +209,16 @@ public class AnticipoSueldoService {
         return y;
     }
 
-    private int getYMensual(List<AnticipoSueldoReporteMensualDTO> consolidadoMensual, PDPageContentStream content, int y) throws IOException {
+    private int getYMensual(List<AnticipoSueldoReporteMensualView> consolidadoMensual, PDPageContentStream content, int y) throws IOException {
         content.endText();
         y -= 20;
-        for (AnticipoSueldoReporteMensualDTO dto : consolidadoMensual) {
+        for (AnticipoSueldoReporteMensualView dto : consolidadoMensual) {
             content.beginText();
             content.newLineAtOffset(50, y);
-            content.showText("Mes: " + dto.mes() +
-                    " | Cantidad: " + dto.cantidad() +
-                    " | Total: " + dto.totalMonto() +
-                    " | Promedio: " + dto.promedioMonto());
+            content.showText("Mes: " + dto.getMes() +
+                    " | Cantidad: " + dto.getCantidad() +
+                    " | Total: " + dto.getTotalMonto() +
+                    " | Promedio: " + dto.getPromedioMonto());
             content.endText();
             y -= 20;
         }

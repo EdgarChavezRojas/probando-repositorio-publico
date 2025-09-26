@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.capacitacion.application.CapacitacionService;
 import org.example.apprrhh.capacitacion.application.dto.CapacitacionDTO;
@@ -20,8 +21,9 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+@Tag(name = "Capacitación", description = "Operaciones relacionadas con la gestión de capacitaciones de empleados")
 @RestController
-@RequestMapping("/api/capacitaciones")
+@RequestMapping("/api/capacitacion")
 @RequiredArgsConstructor
 public class CapacitacionController {
 

@@ -18,30 +18,48 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 @Service
-
+@RequiredArgsConstructor
 public class LogSistemaService {
 
     private final LogSistemaRepository repo;
     private final LogSistemaMapper mapper;
 
-    public LogSistemaService(LogSistemaRepository repo, LogSistemaMapper mapper) {
-        this.repo = repo;
-        this.mapper = mapper;
-        System.out.println("[DEBUG] LogSistemaService inicializado. repo=" + repo + ", mapper=" + mapper);
+    /**
+     * Sanitiza los campos String de LogSistemaRequest y devuelve un nuevo request seguro.
+     */
+    private LogSistemaRequest sanitizeRequest(LogSistemaRequest request) {
+        String safeNivel = ValidationUtils.sanitizeXSS(request.nivel());
+        String safeModulo = ValidationUtils.sanitizeXSS(request.modulo());
+        String safeMensaje = ValidationUtils.sanitizeXSS(request.mensaje());
+        String safeUsuario = request.usuarioAfectedado() != null ? ValidationUtils.sanitizeXSS(request.usuarioAfectedado()) : null;
+        String safeRequestId = request.requestId() != null ? ValidationUtils.sanitizeXSS(request.requestId()) : null;
+        String safeStacktrace = request.stacktrace() != null ? ValidationUtils.sanitizeXSS(request.stacktrace()) : null;
+        String safeEndpoint = request.endpoint() != null ? ValidationUtils.sanitizeXSS(request.endpoint()) : null;
+        return LogSistemaRequest.builder()
+                .nivel(safeNivel)
+                .modulo(safeModulo)
+                .mensaje(safeMensaje)
+                .usuarioAfectedado(safeUsuario)
+                .requestId(safeRequestId)
+                .stacktrace(safeStacktrace)
+                .fecha(request.fecha())
+                .endpoint(safeEndpoint)
+                .build();
     }
 
     @Transactional
     public LogSistemaDTO crear(LogSistemaRequest request) {
-        ValidationUtils.notBlank(request.nivel(), "El nivel es obligatorio");
-        ValidationUtils.notBlank(request.modulo(), "El módulo es obligatorio");
-        ValidationUtils.notBlank(request.mensaje(), "El mensaje es obligatorio");
-        LocalDateTime fecha = request.fecha() != null ? request.fecha() : LocalDateTime.now();
+        LogSistemaRequest safeRequest = sanitizeRequest(request);
+        ValidationUtils.notBlank(safeRequest.nivel(), "El nivel es obligatorio");
+        ValidationUtils.notBlank(safeRequest.modulo(), "El módulo es obligatorio");
+        ValidationUtils.notBlank(safeRequest.mensaje(), "El mensaje es obligatorio");
+        LocalDateTime fecha = safeRequest.fecha() != null ? safeRequest.fecha() : LocalDateTime.now();
         ValidationUtils.validarFechaNoFutura(fecha, "fecha");
-        String requestId = request.requestId() != null && !request.requestId().isBlank()
-                ? request.requestId()
+        String requestId = safeRequest.requestId() != null && !safeRequest.requestId().isBlank()
+                ? safeRequest.requestId()
                 : MDC.get("requestId");
 
-        LogSistema entity = mapper.toEntity(request);
+        LogSistema entity = mapper.toEntity(safeRequest);
         entity.setFecha(fecha);
         entity.setRequestId(requestId);
         return mapper.toDTO(repo.save(entity));

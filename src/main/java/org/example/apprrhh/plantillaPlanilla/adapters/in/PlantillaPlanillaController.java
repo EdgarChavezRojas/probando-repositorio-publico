@@ -21,7 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/plantillas-planilla")
+@RequestMapping("/api/plantilla-planilla")
 @RequiredArgsConstructor
 @Tag(name = "PlantillaPlanilla", description = "Gestión de plantillas de planilla")
 @SecurityRequirement(name = "bearerAuth")

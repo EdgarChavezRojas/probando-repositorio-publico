@@ -1,7 +1,7 @@
 package org.example.apprrhh.anticipoSueldo.domain;
 
 import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteDTO;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualDTO;
+import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualView;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -26,7 +26,7 @@ public interface AnticipoSueldoRepository {
 
     Page<AnticipoSueldo> findByRangoFechas(LocalDate desde, LocalDate hasta, Pageable pageable);
     List<AnticipoSueldoReporteDTO> obtenerConsolidadoPorEstado();
-    List<AnticipoSueldoReporteMensualDTO> obtenerConsolidadoMensual();
+    List<AnticipoSueldoReporteMensualView> obtenerConsolidadoMensual();
 
     boolean existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(Long idEmpleado, List<EstadoAnticipo> estados);
 

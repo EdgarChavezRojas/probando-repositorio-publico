@@ -8,12 +8,12 @@ import org.example.apprrhh.movVacacional.domain.MovVacacional;
 import org.example.apprrhh.movVacacional.domain.MovVacacionalRepository;
 import org.example.apprrhh.movVacacional.infrastructure.MovVacacionalException;
 import org.example.apprrhh.politicaVacaciones.domain.PoliticaVacacionesRepository;
+import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -26,20 +26,34 @@ public class MovVacacionalService {
 
 
 
+    private MovVacacionalRequest sanitizeRequest(MovVacacionalRequest request) {
+        String tipo = ValidationUtils.sanitizeXSS(request.tipo());
+        String origen = ValidationUtils.sanitizeXSS(request.origen());
+        // Si hay más campos String, sanitízalos aquí
+        return new MovVacacionalRequest(
+            request.idEmpleado(),
+                request.idPolitica(),
+                tipo,
+                request.dias(),
+            request.fecha(),
+            origen,
+            request.idOrigen()
+
+        );
+    }
+
     @Transactional
     public MovVacacionalDTO crear(MovVacacionalRequest request) {
-        validarRequest(request);
-
-        var empleado = empleadoRepo.findById(request.idEmpleado())
+        MovVacacionalRequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest);
+        var empleado = empleadoRepo.findById(safeRequest.idEmpleado())
                 .orElseThrow(() -> new MovVacacionalException("Empleado no encontrado"));
-        var politica = request.idPolitica() != null ?
-                politicaRepo.findById(request.idPolitica())
+        var politica = safeRequest.idPolitica() != null ?
+                politicaRepo.findById(safeRequest.idPolitica())
                         .orElseThrow(() -> new MovVacacionalException("Política no encontrada")) : null;
-
-        MovVacacional entity = mapper.toEntity(request);
+        MovVacacional entity = mapper.toEntity(safeRequest);
         entity.setEmpleado(empleado);
         entity.setPolitica(politica);
-
         return mapper.toDTO(repository.save(entity));
     }
 
@@ -56,19 +70,16 @@ public class MovVacacionalService {
 
     @Transactional
     public MovVacacionalDTO actualizar(Long id, MovVacacionalRequest request) {
-        validarRequest(request);
-
+        MovVacacionalRequest safeRequest = sanitizeRequest(request);
+        validarRequest(safeRequest);
         MovVacacional existente = repository.findById(id)
                 .orElseThrow(() -> new MovVacacionalException("Movimiento no encontrado"));
-
-        mapper.updateFromRequest(request, existente);
-
-        var empleado = empleadoRepo.findById(request.idEmpleado())
+        mapper.updateFromRequest(safeRequest, existente);
+        var empleado = empleadoRepo.findById(safeRequest.idEmpleado())
                 .orElseThrow(() -> new MovVacacionalException("Empleado no encontrado"));
         existente.setEmpleado(empleado);
-
-        if (request.idPolitica() != null) {
-            var politica = politicaRepo.findById(request.idPolitica())
+        if (safeRequest.idPolitica() != null) {
+            var politica = politicaRepo.findById(safeRequest.idPolitica())
                     .orElseThrow(() -> new MovVacacionalException("Política no encontrada"));
             existente.setPolitica(politica);
         } else {
@@ -112,7 +123,6 @@ public class MovVacacionalService {
     }
 
     private void validarRequest(MovVacacionalRequest request) {
-        if (request.dias() <= 0) throw new MovVacacionalException("Los días deben ser mayores a 0");
         if (request.fecha().isAfter(LocalDate.now())) throw new MovVacacionalException("La fecha no puede ser futura");
         if (request.tipo() == null) throw new MovVacacionalException("Debe especificar un tipo de movimiento");
         if (request.origen() == null) throw new MovVacacionalException("Debe especificar un origen válido");

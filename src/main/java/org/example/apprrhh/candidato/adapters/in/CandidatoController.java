@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/candidatos")
+@RequestMapping("/api/candidato")
 @RequiredArgsConstructor
 public class CandidatoController {
     private final CandidatoService candidatoService;

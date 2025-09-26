@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/logs")
+@RequestMapping("/api/log-sistema")
 @RequiredArgsConstructor
 @Tag(name = "LogSistema", description = "Logs del sistema (solo ADMIN)")
 @SecurityRequirement(name = "bearerAuth")

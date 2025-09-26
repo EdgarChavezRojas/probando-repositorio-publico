@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/boleta-deducciones")
+@RequestMapping("/api/boleta-deduccion")
 public class BoletaDeduccionController {
 
     private final BoletaDeduccionService service;

@@ -1,6 +1,6 @@
 package org.example.apprrhh.pagoPersonal.domain;
 
-import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoDTO;
+import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoEmpleadoView;
 import org.example.apprrhh.pagoPersonal.application.dto.ConsolidadoPagoNominaDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,8 +18,15 @@ public interface PagoPersonalRepository {
     Page<PagoPersonal> findByEmpleado(Long idEmpleado, Pageable pageable);
     Page<PagoPersonal> findByEstado(EstadoPago estado, Pageable pageable);
     Page<PagoPersonal> findByFechaPagoBetween(LocalDateTime desde, LocalDateTime hasta, Pageable pageable);
-    List<ConsolidadoPagoEmpleadoDTO> consolidadoPorEmpleado(LocalDateTime desde,
+    List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleado(LocalDateTime desde,
                                                              LocalDateTime hasta);
-    List<ConsolidadoPagoNominaDTO> consolidadoPorNomina( LocalDateTime desde,
-                                                         LocalDateTime hasta);
+
+    List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleadoDesde(LocalDateTime desde);
+    List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleadoHasta( LocalDateTime hasta);
+    List<ConsolidadoPagoEmpleadoView> consolidadoPorEmpleadoTodos();
+    List<ConsolidadoPagoNominaDTO> consolidadoPorNominaEntreFechas( LocalDateTime desde,
+                                                                    LocalDateTime hasta);
+    List<ConsolidadoPagoNominaDTO> consolidadoPorNominaDesde( LocalDateTime desde);
+    List<ConsolidadoPagoNominaDTO> consolidadoPorNominaHasta( LocalDateTime hasta);
+    List<ConsolidadoPagoNominaDTO> consolidadoPorNominaTodos();
 }

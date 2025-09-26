@@ -2,7 +2,7 @@ package org.example.apprrhh.anticipoSueldo.adapters.out;
 
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteDTO;
-import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualDTO;
+import org.example.apprrhh.anticipoSueldo.application.dto.AnticipoSueldoReporteMensualView;
 import org.example.apprrhh.anticipoSueldo.domain.AnticipoSueldo;
 import org.example.apprrhh.anticipoSueldo.domain.AnticipoSueldoRepository;
 import org.example.apprrhh.anticipoSueldo.domain.EstadoAnticipo;
@@ -62,7 +62,7 @@ public class AnticipoSueldoRepositoryAdapter implements AnticipoSueldoRepository
     }
 
     @Override
-    public List<AnticipoSueldoReporteMensualDTO> obtenerConsolidadoMensual() {
+    public List<AnticipoSueldoReporteMensualView> obtenerConsolidadoMensual() {
         return jpaRepository.obtenerConsolidadoMensual();
     }
 

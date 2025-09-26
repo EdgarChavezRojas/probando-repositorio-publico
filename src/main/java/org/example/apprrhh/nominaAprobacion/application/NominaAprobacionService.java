@@ -29,29 +29,33 @@ public class NominaAprobacionService {
     private final NominaAprobacionMapper mapper;
 
 
+
+
+
     @Transactional
     public NominaAprobacionDTO crear(NominaAprobacionRequest request) {
-        validarCreate(request);
-        NominaAprobacion entity = mapper.toEntity(request);
-        entity.setNomina(nominaRepository.findById(request.idNomina()).orElseThrow(
-                () -> new NominaAprobacionException("No existe nómina con ID " + request.idNomina())
+        NominaAprobacionRequest safeRequest = sanitizeRequest(request);
+        validarCreate(safeRequest);
+        NominaAprobacion entity = mapper.toEntity(safeRequest);
+        entity.setNomina(nominaRepository.findById(safeRequest.idNomina()).orElseThrow(
+                () -> new NominaAprobacionException("No existe nómina con ID " + safeRequest.idNomina())
         ));
-        entity.setPaso(pasoFlujoRepository.findById(request.idPaso()).orElseThrow(
-                () -> new NominaAprobacionException("No existe paso con ID " + request.idPaso()
-        )));
-        entity.setUsuario(usuarioRepository.findById(request.idUsuario()).orElseThrow(
-                () -> new NominaAprobacionException("No existe usuario con ID " + request.idUsuario()))
-        );
+        entity.setPaso(pasoFlujoRepository.findById(safeRequest.idPaso()).orElseThrow(
+                () -> new NominaAprobacionException("No existe paso con ID " + safeRequest.idPaso())
+        ));
+        entity.setUsuario(usuarioRepository.findById(safeRequest.idUsuario()).orElseThrow(
+                () -> new NominaAprobacionException("No existe usuario con ID " + safeRequest.idUsuario())
+        ));
         return mapper.toDTO(repository.save(entity));
     }
 
     @Transactional
     public NominaAprobacionDTO actualizar(Long id, NominaAprobacionUpdateRequest update) {
+        NominaAprobacionUpdateRequest safeUpdate = sanitizeUpdateRequest(update);
         var entity = repository.findById(id)
                 .orElseThrow(() -> new NominaAprobacionException("No existe aprobación con ID " + id));
-
         // Solo permitimos cambiar decision/comentario; congelamos nomina/paso/usuario.
-        mapper.updateFromRequest(update, entity);
+        mapper.updateFromRequest(safeUpdate, entity);
         entity.setFecha(java.time.LocalDateTime.now());
 
         return mapper.toDTO(repository.save(entity));
@@ -127,5 +131,22 @@ public class NominaAprobacionService {
             throw new NominaAprobacionException("Ya existe una aprobación para esa nómina en ese paso");
         }
 
+    }
+    private NominaAprobacionRequest sanitizeRequest(NominaAprobacionRequest request) {
+        String safeDecision = org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.decision());
+        String safeComentario = request.comentario() != null ? org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.comentario()) : null;
+        return new NominaAprobacionRequest(
+                request.idNomina(),
+                request.idPaso(),
+                request.idUsuario(),
+                safeDecision,
+                safeComentario
+        );
+    }
+
+    private NominaAprobacionUpdateRequest sanitizeUpdateRequest(NominaAprobacionUpdateRequest request) {
+        String safeDecision = org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.decision());
+        String safeComentario = request.comentario() != null ? org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS(request.comentario()) : null;
+        return new NominaAprobacionUpdateRequest(safeDecision, safeComentario);
     }
 }

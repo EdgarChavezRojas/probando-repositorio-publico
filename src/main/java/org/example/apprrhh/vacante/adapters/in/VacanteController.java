@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/vacantes")
+@RequestMapping("/api/vacante")
 @RequiredArgsConstructor
 @Tag(name = "Vacantes", description = "APIs para gestión de vacantes")
 @SecurityRequirement(name = "bearerAuth")

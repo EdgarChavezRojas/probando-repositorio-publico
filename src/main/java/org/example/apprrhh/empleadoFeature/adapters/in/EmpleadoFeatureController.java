@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/empleado-features")
+@RequestMapping("/api/empleado-feature")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class EmpleadoFeatureController {

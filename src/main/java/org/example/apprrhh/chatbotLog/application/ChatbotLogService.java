@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.chatbotLog.application.dto.AlertaPreguntaDTO;
 import org.example.apprrhh.chatbotLog.application.dto.ChatbotLogDTO;
 import org.example.apprrhh.chatbotLog.application.dto.ChatbotLogRequest;
-import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalDTO;
+import org.example.apprrhh.chatbotLog.application.dto.ConteoTemporalView;
 import org.example.apprrhh.chatbotLog.application.mapper.ChatbotLogMapper;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLog;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLogRepository;
@@ -117,9 +117,10 @@ public class ChatbotLogService {
         return repository.detectarPreguntasRecurrentes(desde, hasta, umbral);
     }
     @Transactional(readOnly = true)
-    public List<ConteoTemporalDTO> obtenerConteoPorDia() {
+    public List<ConteoTemporalView> obtenerConteoPorDia() {
         return repository.conteoPorDia();
     }
+
     private void validar(ChatbotLogRequest request) {
         if (request.pregunta() == null || request.pregunta().isBlank()) {
             throw new ChatbotLogException("La pregunta no puede estar vacía");

@@ -14,7 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/empleados-grupos")
+@RequestMapping("/api/empleado-grupo")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class EmpleadoGrupoController {
