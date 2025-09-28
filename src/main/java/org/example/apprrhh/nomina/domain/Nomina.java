@@ -61,6 +61,4 @@ public class Nomina {
     @JoinColumn(name = "id_flujo_aprobacion")
     private FlujoAprobacion flujoAprobacion;
 
-
-
 }

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.Objects;
 
 public class ValidationUtils {
@@ -182,21 +181,4 @@ public class ValidationUtils {
         return sanitized;
     }
 
-    /**
-     * Sanitiza y valida un ID recibido como String. Devuelve el Long seguro o lanza excepción si no es válido.
-     */
-    public static Long sanitizeId(String idStr, String campo) {
-        if (idStr == null || idStr.trim().isEmpty()) {
-            throw new IllegalArgumentException("El campo '" + campo + "' no puede estar vacío");
-        }
-        try {
-            long id = Long.parseLong(idStr.trim());
-            if (id <= 0) {
-                throw new IllegalArgumentException("El campo '" + campo + "' debe ser un ID válido (mayor a 0)");
-            }
-            return id;
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("El campo '" + campo + "' debe ser un número entero válido");
-        }
-    }
 }

@@ -8,6 +8,7 @@ import org.example.apprrhh.auth.application.RefreshTokenService;
 import org.example.apprrhh.auth.domain.Usuario;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -44,7 +45,7 @@ public class JwtSecurityConfig {
     private final OAuth2SuccessHandler oAuth2SuccessHandler;
     private final IssuedAfterStore issuedAfterStore;
     private final RefreshTokenService refreshTokenService;
-    private final org.springframework.core.env.Environment env;
+    private final Environment env;
 
     @Bean
     public PasswordEncoder passwordEncoder() { return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(); }
