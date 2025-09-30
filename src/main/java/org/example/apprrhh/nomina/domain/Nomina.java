@@ -8,6 +8,7 @@ import org.example.apprrhh.TipoPago.domain.TipoPago;
 import org.example.apprrhh.boletaPago.domain.BoletaPago;
 import org.example.apprrhh.flujoAprobacion.domain.FlujoAprobacion;
 import org.example.apprrhh.grupoPlanilla.domain.GrupoPlanilla;
+import org.example.apprrhh.nomina.application.NominaAuditListener;
 import org.example.apprrhh.plantillaPlanilla.domain.PlantillaPlanilla;
 // ajusta el package si difiere
 
@@ -23,6 +24,7 @@ import java.util.List;
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 @Builder
+@EntityListeners(NominaAuditListener.class)
 public class Nomina {
 
     @Id

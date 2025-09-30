@@ -22,6 +22,7 @@ import org.example.apprrhh.justificacion.infrastructure.JustificacionBusinessExc
 import org.example.apprrhh.liquidacionAsistencia.infrastructure.LiquidacionAsistenciaException;
 import org.example.apprrhh.marcacion.infrastructure.MarcacionBusinessException;
 import org.example.apprrhh.movVacacional.infrastructure.MovVacacionalException;
+import org.example.apprrhh.notificacion.infrastructure.AlertingService;
 import org.example.apprrhh.okr.infrastructure.OkrException;
 import org.example.apprrhh.optimTurnos.infrastructure.OptimTurnosException;
 import org.example.apprrhh.permisoEspecial.infrastructure.PermisoEspecialException;
@@ -31,6 +32,7 @@ import org.example.apprrhh.reglasHorasExtra.infrastructure.ReglaHorasExtraBusine
 import org.example.apprrhh.saldoVacaciones.infrastructure.SaldoVacacionesException;
 import org.example.apprrhh.sucursal.infrastructure.SucursalBusinessException;
 import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
+import org.example.apprrhh.notificacion.infrastructure.RateLimitExceededException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -54,7 +56,7 @@ import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitize
 public class GlobalExceptionHandler {
 
     private final LogSistemaService logService;
-
+    private final AlertingService alertingService;
 
     public record ErrorResponse(String message, ErrorCode code, Instant timestamp, Map<String, String> details) {
         public ErrorResponse {
@@ -434,15 +436,28 @@ public class GlobalExceptionHandler {
                 java.util.Map.of("entity", "documento")
         ));
     }
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimitExceeded(RateLimitExceededException ex, HttpServletRequest request) {
+        logService.registrarError(ex, request, "Rate limit excedido: " + ex.getLimitType());
+        if (alertingService != null) {
+            alertingService.enviarAlertaFalloNotificacion(null, "RATE_LIMIT", ex.getMessage(), null);
+        }
+        Map<String, String> details = Map.of(
+                "limitType", ex.getLimitType(),
+                "remainingRequests", String.valueOf(Math.max(0, ex.getRemainingRequests()))
+        );
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", "3600")
+                .header("X-RateLimit-Remaining", String.valueOf(Math.max(0, ex.getRemainingRequests())))
+                .body(new ErrorResponse("Límite de solicitudes excedido. Intente nuevamente más tarde.", ErrorCode.TOO_MANY_REQUESTS, Instant.now(), details));
+    }
     @ExceptionHandler(NotificacionException.class)
     public ResponseEntity<ErrorResponse> handleNotificacionException(NotificacionException ex, HttpServletRequest request) {
-        logService.registrarError(ex, request, "NOTIFICACION");
+        logService.registrarError(ex, request, "NOTIFICACION ERROR: " + ex.getMessage());
+        if (alertingService != null) {
+            alertingService.enviarAlertaFalloNotificacion(null, "VALIDATION", ex.getMessage(), null);
+        }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(
-                        ex.getMessage(),
-                        ErrorCode.BUSINESS_RULE_VIOLATION,
-                        Instant.now(),
-                        Map.of("entity", "notificacion")
-                ));
+                .body(new ErrorResponse("Error en la solicitud de notificación. Verifique los datos enviados.", ErrorCode.BAD_REQUEST, Instant.now(), Map.of()));
     }
 }

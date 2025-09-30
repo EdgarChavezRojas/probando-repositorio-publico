@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.TipoPago.domain.TipoPago;
 import org.example.apprrhh.TipoPago.domain.TipoPagoRepository;
+import org.example.apprrhh.boletaPago.domain.BoletaPago;
 import org.example.apprrhh.boletaPago.domain.BoletaPagoRepository;
 import org.example.apprrhh.flujoAprobacion.domain.FlujoAprobacion;
 import org.example.apprrhh.flujoAprobacion.domain.FlujoAprobacionRepository;
@@ -130,7 +131,7 @@ public class NominaService {
         return getNominaDTO(idNomina, nomina);
     }
 
-    /** Valida flujo (si aplica) y pasa a APROBADA */
+
     @Transactional
     public NominaDTO aprobar(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
@@ -153,7 +154,7 @@ public class NominaService {
         return mapper.toDTO(n);
     }
 
-    /** Genera comprobantes contables y pasa a CONTABILIZADA */
+
     @Transactional
     public NominaDTO contabilizar(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
@@ -172,7 +173,7 @@ public class NominaService {
         return mapper.toDTO(n);
     }
 
-    /** Revierte (anula efectos externos) y vuelve a BORRADOR */
+
     @Transactional
     public NominaDTO revertir(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
@@ -300,10 +301,10 @@ public class NominaService {
                 .orElseThrow(() -> new NominaException("Flujo de aprobación no encontrado"));
     }
 
-    // Publicación de eventos paginada para todas las boletas de una nómina
+
     private void publicarEventosNomina(Long idNomina, EstadoNomina estado, String periodo) {
         int page = 0;
-        Page<org.example.apprrhh.boletaPago.domain.BoletaPago> boletasPage;
+        Page<BoletaPago> boletasPage;
         do {
             boletasPage = boletaRepo.findByNomina(idNomina, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
             boletasPage.forEach(b -> publisher.publishEvent(new NominaEstadoEvent(

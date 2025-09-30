@@ -14,13 +14,13 @@ import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionReques
 import org.example.apprrhh.notificacion.application.dto.NotificacionDTO;
 import org.example.apprrhh.notificacion.application.dto.RegistrarTokenRequest;
 import org.example.apprrhh.notificacion.application.dto.UserInfo;
+import org.example.apprrhh.notificacion.application.event.NotificacionCreadaEvent;
 import org.example.apprrhh.notificacion.application.mapper.NotificacionMapper;
 import org.example.apprrhh.notificacion.domain.*;
-import org.example.apprrhh.notificacion.infrastructure.AlertingService;
 import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -41,11 +41,11 @@ public class NotificacionService {
     private final EmpleadoRepository empleadoRepo;
     private final NotificacionMapper mapper;
     private final NotificacionAuditoriaService auditoriaService;
-    private final AlertingService alertingService;
 
     private final PushNotificationChannel pushChannel;
     private final EmailNotificationChannel emailChannel;
     private final InAppNotificationChannel inAppChannel;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req) {
@@ -81,7 +81,10 @@ public class NotificacionService {
 
         n = notiRepo.save(n);
 
-        // Registrar auditoría de creación con datos del controller
+        log.info("[Notificacion] Creada id={} canal={} empleado={}, publicando evento para procesamiento asíncrono...",
+                 n.getIdNotificacion(), req.canal(), req.idEmpleado());
+
+        // Registrar auditoría de creación - ASÍNCRONO
         var userInfo = getCurrentUserInfo();
         if (ipOrigen != null) userInfo.setIpOrigen(ipOrigen);
         if (userAgent != null) userInfo.setUserAgent(userAgent);
@@ -90,45 +93,12 @@ public class NotificacionService {
         auditoriaService.registrarCreacion(n.getIdNotificacion(), userInfo.getUserId(), userInfo.getEmail(),
                                          userInfo.getIpOrigen(), userInfo.getUserAgent());
 
-        // envío asíncrono para no bloquear
-        dispatchAsync(n.getIdNotificacion());
+        // Publicar evento que se ejecutará DESPUÉS del commit de la transacción
+        eventPublisher.publishEvent(new NotificacionCreadaEvent(n.getIdNotificacion()));
 
         return mapper.toDTO(n);
     }
 
-    @Async
-    @Transactional
-    public void dispatchAsync(Long idNotificacion) {
-        var n = notiRepo.findById(idNotificacion).orElse(null);
-        if (n == null) return;
-
-        try {
-            var canal = n.getCanal();
-            log.info("[Notificacion] Enviando id={} canal={} empleado={}", n.getIdNotificacion(), canal, n.getEmpleado().getIdEmpleado());
-            resolveChannel(canal).enviar(n);
-            n.setEstado(EstadoNotificacion.ENVIADO);
-            notiRepo.save(n);
-
-            // Registrar auditoría de envío exitoso
-            auditoriaService.registrarEnvioExitoso(n.getIdNotificacion(),
-                    "Enviado exitosamente por canal: " + canal);
-        } catch (Exception ex) {
-            log.error("[Notificacion] Error enviando id={}: {}", n.getIdNotificacion(), ex.getMessage(), ex);
-            n.setEstado(EstadoNotificacion.FALLIDO);
-            notiRepo.save(n);
-
-            // Registrar auditoría de envío fallido
-            auditoriaService.registrarEnvioFallido(n.getIdNotificacion(), ex.getMessage());
-
-            // Enviar alerta de fallo específica por canal
-            alertingService.enviarAlertaFalloNotificacion(
-                n.getIdNotificacion(),
-                n.getCanal().toString(),
-                ex.getMessage(),
-                n.getEmpleado().getIdEmpleado()
-            );
-        }
-    }
 
     @Transactional
     public void marcarLeida(Long idNotificacion) {

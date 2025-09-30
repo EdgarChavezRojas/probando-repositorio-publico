@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.example.apprrhh.auth.domain.Usuario;
 import org.example.apprrhh.contrato.domain.Contrato;
 import org.example.apprrhh.departamento.domain.Departamento;
+import org.example.apprrhh.empleado.application.EmpleadoAuditListener;
 import org.example.apprrhh.empleadoGrupo.domain.EmpleadoGrupo;
 import org.example.apprrhh.puesto.domain.Puesto;
 import org.example.apprrhh.solicitudVacaciones.domain.SolicitudVacaciones;
@@ -22,6 +23,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EntityListeners(EmpleadoAuditListener.class)
 public class Empleado {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -3,6 +3,7 @@ package org.example.apprrhh.solicitud.domain;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.apprrhh.empleado.domain.Empleado;
+import org.example.apprrhh.solicitud.application.SolicitudAuditListener;
 
 import java.time.LocalDate;
 
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@EntityListeners(SolicitudAuditListener.class)
 public class Solicitud {
 
     @Id

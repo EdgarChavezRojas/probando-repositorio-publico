@@ -11,11 +11,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.notificacion.application.NotificacionService;
 import org.example.apprrhh.notificacion.application.NotificacionAuditoriaService;
-import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
-import org.example.apprrhh.notificacion.application.dto.RegistrarTokenRequest;
+import org.example.apprrhh.notificacion.application.dto.*;
+import org.example.apprrhh.notificacion.domain.NotificacionAuditoria;
 import org.example.apprrhh.notificacion.infrastructure.AlertingService;
-import org.example.apprrhh.notificacion.infrastructure.RateLimitingConfig.RateLimitingService;
 import org.example.apprrhh.notificacion.infrastructure.RateLimitExceededException;
+import org.example.apprrhh.notificacion.application.RateLimitingService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -52,7 +52,7 @@ public class NotificacionController {
         String clientIP = getClientIP(httpRequest);
 
         // Verificar rate limiting por usuario
-        if (!rateLimitingService.isAllowedForUser(request.idEmpleado())) {
+        if (rateLimitingService.isRateLimitExceededForUser(request.idEmpleado())) {
             int remaining = rateLimitingService.getRemainingForUser(request.idEmpleado());
 
             // Enviar alerta de rate limit excedido
@@ -62,8 +62,8 @@ public class NotificacionController {
             throw new RateLimitExceededException("usuario " + request.idEmpleado(), remaining);
         }
 
-        // Verificar rate limiting por IP - CORREGIDO: lógica estaba invertida
-        if (rateLimitingService.isAllowedForIp(clientIP)) {
+        // Verificar rate limiting por IP - CORREGIDO
+        if (rateLimitingService.isRateLimitExceededForIp(clientIP)) {
             int remaining = rateLimitingService.getRemainingForIp(clientIP);
 
             // Enviar alerta de rate limit excedido
@@ -143,7 +143,7 @@ public class NotificacionController {
                                            HttpServletRequest httpRequest) {
         // Rate limiting para registro de tokens
         String clientIP = getClientIP(httpRequest);
-        if (rateLimitingService.isAllowedForIp(clientIP)) {
+        if (rateLimitingService.isRateLimitExceededForIp(clientIP)) {
             int remaining = rateLimitingService.getRemainingForIp(clientIP);
 
             // Enviar alerta de rate limit excedido
@@ -214,7 +214,7 @@ public class NotificacionController {
     })
     @GetMapping("/auditoria/accion/{accion}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Page<org.example.apprrhh.notificacion.domain.NotificacionAuditoria>> obtenerAuditoriaPorAccion(
+    public ResponseEntity<Page<NotificacionAuditoria>> obtenerAuditoriaPorAccion(
             @Parameter(description = "Tipo de acción (CREACION, ENVIO_EXITOSO, ENVIO_FALLIDO, MARCADO_LEIDO, TOKEN_REGISTRADO, TOKEN_DESACTIVADO)", required = true)
             @PathVariable org.example.apprrhh.notificacion.domain.AccionAuditoria accion,
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -233,7 +233,7 @@ public class NotificacionController {
     })
     @GetMapping("/auditoria/rango")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<org.example.apprrhh.notificacion.domain.NotificacionAuditoria>> obtenerAuditoriaPorRangoFechas(
+    public ResponseEntity<List<NotificacionAuditoria>> obtenerAuditoriaPorRangoFechas(
             @Parameter(description = "Fecha y hora de inicio (ISO-8601)", required = true)
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime inicio,
             @Parameter(description = "Fecha y hora de fin (ISO-8601)", required = true)
@@ -283,7 +283,7 @@ public class NotificacionController {
     })
     @GetMapping("/auditoria/estadisticas")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<org.example.apprrhh.notificacion.application.dto.AuditoriaStats> obtenerEstadisticasAuditoria(
+    public ResponseEntity<AuditoriaStats> obtenerEstadisticasAuditoria(
             @Parameter(description = "Fecha de inicio para las estadísticas (ISO-8601)", required = true)
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaInicio) {
 
@@ -300,7 +300,7 @@ public class NotificacionController {
     })
     @GetMapping("/auditoria/seguridad/alertas")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<org.example.apprrhh.notificacion.application.dto.AlertaSeguridad>> detectarActividadSospechosa(
+    public ResponseEntity<List<AlertaSeguridad>> detectarActividadSospechosa(
             @Parameter(description = "Fecha desde la cual analizar (ISO-8601). Por defecto: últimas 24 horas")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaInicio) {
 
@@ -321,7 +321,7 @@ public class NotificacionController {
     })
     @GetMapping("/auditoria/dashboard/resumen")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<org.example.apprrhh.notificacion.application.dto.ResumenActividad> obtenerResumenActividad() {
+    public ResponseEntity<ResumenActividad> obtenerResumenActividad() {
         var resumen = auditoriaService.obtenerResumenActividad();
         return ResponseEntity.ok(resumen);
     }

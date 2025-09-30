@@ -6,13 +6,14 @@ import org.example.apprrhh.notificacion.application.dto.AlertaSeguridad;
 import org.example.apprrhh.notificacion.application.dto.AuditoriaStats;
 import org.example.apprrhh.notificacion.application.dto.ResumenActividad;
 import org.example.apprrhh.notificacion.domain.AccionAuditoria;
+import org.example.apprrhh.notificacion.domain.EstadoNotificacion;
 import org.example.apprrhh.notificacion.domain.NotificacionAuditoria;
 import org.example.apprrhh.notificacion.domain.NotificacionAuditoriaRepository;
-import org.example.apprrhh.notificacion.domain.EstadoNotificacion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -25,8 +26,8 @@ public class NotificacionAuditoriaService {
 
     private final NotificacionAuditoriaRepository auditoriaRepo;
 
-    @Async
-    @Transactional
+    @Async("taskExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registrarAuditoria(Long idNotificacion,
                                   AccionAuditoria accion,
                                   Long usuarioId,
@@ -47,6 +48,7 @@ public class NotificacionAuditoriaService {
                     .detalles(detalles)
                     .estadoAnterior(estadoAnterior)
                     .estadoNuevo(estadoNuevo)
+                    .fechaAuditoria(LocalDateTime.now())
                     .build();
 
             auditoriaRepo.save(auditoria);
@@ -92,22 +94,53 @@ public class NotificacionAuditoriaService {
                           "Notificación marcada como leída", EstadoNotificacion.ENVIADO, EstadoNotificacion.LEIDO);
     }
 
-    @Async
-    @Transactional
-    public void registrarTokenRegistrado(Long tokenId, Long usuarioId, String usuarioEmail,
-                                        String ipOrigen, String userAgent, String plataforma) {
-        registrarAuditoria(tokenId, AccionAuditoria.TOKEN_REGISTRADO,
-                          usuarioId, usuarioEmail, ipOrigen, userAgent,
-                          "Token registrado para plataforma: " + plataforma, null, null);
+    @Async("taskExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void registrarAuditoriaToken(Long tokenId,
+                                       AccionAuditoria accion,
+                                       Long usuarioId,
+                                       String usuarioEmail,
+                                       String ipOrigen,
+                                       String userAgent,
+                                       String detalles) {
+        try {
+            var auditoria = NotificacionAuditoria.builder()
+                    .idNotificacion(null) // Los tokens no tienen notificación asociada
+                    .accion(accion)
+                    .usuarioId(usuarioId)
+                    .usuarioEmail(usuarioEmail)
+                    .ipOrigen(ipOrigen)
+                    .userAgent(userAgent)
+                    .detalles("TokenID=" + tokenId + " | " + detalles)
+                    .estadoAnterior(null)
+                    .estadoNuevo(null)
+                    .fechaAuditoria(LocalDateTime.now())
+                    .build();
+
+            auditoriaRepo.save(auditoria);
+            log.info("Auditoría de token registrada: tokenId={}, acción={}, usuario={}",
+                    tokenId, accion, usuarioId);
+        } catch (Exception ex) {
+            log.error("Error registrando auditoría de token: tokenId={}, acción={}, error={}",
+                    tokenId, accion, ex.getMessage(), ex);
+        }
     }
 
-    @Async
-    @Transactional
+    @Async("taskExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void registrarTokenRegistrado(Long tokenId, Long usuarioId, String usuarioEmail,
+                                        String ipOrigen, String userAgent, String plataforma) {
+        registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_REGISTRADO,
+                               usuarioId, usuarioEmail, ipOrigen, userAgent,
+                               "Token registrado para plataforma: " + plataforma);
+    }
+
+    @Async("taskExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registrarTokenDesactivado(Long tokenId, String token) {
-        registrarAuditoria(tokenId, AccionAuditoria.TOKEN_DESACTIVADO,
-                          null, null, null, null,
-                          "Token desactivado: " + token.substring(0, Math.min(10, token.length())) + "...",
-                          null, null);
+        registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_DESACTIVADO,
+                               null, null, null, null,
+                               "Token desactivado: " + token.substring(0, Math.min(10, token.length())) + "...");
     }
 
     /**

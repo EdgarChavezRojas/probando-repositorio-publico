@@ -1,6 +1,7 @@
 package org.example.apprrhh.documento.domain;
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.apprrhh.documento.application.DocumentoAuditListener;
 import org.example.apprrhh.empleado.domain.Empleado;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EntityListeners(DocumentoAuditListener.class)
 public class Documento {
 
     @Id
