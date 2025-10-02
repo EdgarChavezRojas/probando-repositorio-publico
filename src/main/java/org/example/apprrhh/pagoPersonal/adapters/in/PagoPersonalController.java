@@ -17,6 +17,7 @@ import org.example.apprrhh.pagoPersonal.domain.PagoPersonal;
 import org.springframework.data.domain.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -27,6 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "PagosPersonales", description = "Gestión de pagos personales")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class PagoPersonalController {
 
     private final PagoPersonalService service;

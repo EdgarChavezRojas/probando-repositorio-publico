@@ -30,6 +30,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Empleado", description = "Gestión de empleados")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class EmpleadoController {
     private final EmpleadoService service;
     private final EmpleadoAuditoriaService auditoriaService;

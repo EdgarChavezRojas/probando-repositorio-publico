@@ -17,6 +17,7 @@ import org.example.apprrhh.prediccionRotacion.application.dto.PrediccionRotacion
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -28,6 +29,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "PrediccionRotacion", description = "Predicciones de rotación de personal")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class PrediccionRotacionController {
 
     private final PrediccionRotacionService service;

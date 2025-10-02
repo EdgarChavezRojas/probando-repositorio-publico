@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -26,6 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/boleta-egreso")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class BoletaEgresoController {
 
     private final BoletaEgresoService service;

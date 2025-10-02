@@ -16,6 +16,7 @@ import org.example.apprrhh.reglaAsistencia.application.dto.ReglaAsistenciaReques
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Tag(name = "ReglasAsistencia", description = "Gestión de reglas de asistencia")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class ReglaAsistenciaController {
 
     private final ReglaAsistenciaService service;

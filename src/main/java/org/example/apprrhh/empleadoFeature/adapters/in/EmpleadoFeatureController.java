@@ -12,6 +12,7 @@ import org.example.apprrhh.empleadoFeature.application.dto.EmpleadoFeatureReques
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ import java.time.LocalDateTime;
 @RequestMapping("/api/empleado-feature")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class EmpleadoFeatureController {
 
     private final EmpleadoFeatureService service;

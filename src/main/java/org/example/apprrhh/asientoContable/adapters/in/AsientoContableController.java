@@ -14,11 +14,13 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/asiento-contable")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class AsientoContableController {
 
     private final AsientoContableService service;

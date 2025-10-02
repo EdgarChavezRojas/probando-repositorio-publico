@@ -32,6 +32,7 @@ import java.util.List;
 @RequestMapping("/api/solicitudes")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class SolicitudController {
 
     private final SolicitudService service;

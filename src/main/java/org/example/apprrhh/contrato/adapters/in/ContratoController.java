@@ -13,11 +13,13 @@ import org.example.apprrhh.contrato.application.dto.ContratoDTO;
 import org.example.apprrhh.contrato.application.dto.ContratoRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/contrato")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class ContratoController {
 
     private final ContratoService service;

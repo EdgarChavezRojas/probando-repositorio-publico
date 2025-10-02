@@ -2,6 +2,8 @@ package org.example.apprrhh.notificacion.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.apprrhh.empleado.domain.Empleado;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -17,7 +19,7 @@ public class DeviceToken {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_empleado", nullable = false)
-    private org.example.apprrhh.empleado.domain.Empleado empleado;
+    private Empleado empleado;
 
     @Column(nullable = false, unique = true, length = 255)
     private String token;

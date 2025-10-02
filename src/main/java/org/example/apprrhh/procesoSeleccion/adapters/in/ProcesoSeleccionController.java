@@ -19,6 +19,7 @@ import org.example.apprrhh.procesoSeleccion.application.dto.ProcesoSeleccionRequ
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Tag(name = "ProcesoSeleccion", description = "Gestión de procesos de selección")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class ProcesoSeleccionController {
 
     private final ProcesoSeleccionService service;

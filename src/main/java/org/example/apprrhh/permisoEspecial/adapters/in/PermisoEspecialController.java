@@ -12,6 +12,7 @@ import org.example.apprrhh.permisoEspecial.application.dto.PermisoEspecialReques
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -20,6 +21,7 @@ import java.time.LocalDate;
 @RequestMapping("/permisos-especiales")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class PermisoEspecialController {
 
     private final PermisoEspecialService service;

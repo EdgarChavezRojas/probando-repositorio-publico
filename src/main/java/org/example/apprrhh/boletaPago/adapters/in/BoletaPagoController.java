@@ -12,6 +12,7 @@ import org.example.apprrhh.boletaPago.application.BoletaPagoService;
 import org.example.apprrhh.boletaPago.application.dto.BoletaPagoDTO;
 import org.example.apprrhh.boletaPago.application.dto.BoletaPagoRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/boleta-pago")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class BoletaPagoController {
 
     private final BoletaPagoService service;

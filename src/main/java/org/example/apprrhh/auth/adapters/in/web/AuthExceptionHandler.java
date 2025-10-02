@@ -17,7 +17,6 @@ public class AuthExceptionHandler {
     private final LogSistemaService logService;
 
 
-
     @ExceptionHandler({BadCredentialsException.class, UsernameNotFoundException.class})
     public ResponseEntity<Void> handleAuthExceptions(Exception ex, HttpServletRequest request) {
         logService.registrarError(ex, request, "AUTH");

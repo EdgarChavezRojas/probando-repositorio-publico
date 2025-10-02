@@ -14,6 +14,7 @@ import org.example.apprrhh.evaluacionDesempeno.application.dto.EvaluacionDesempe
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +24,7 @@ import java.util.List;
 @RequestMapping("/api/evaluacion-desempeno")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class EvaluacionDesempenoController {
 
     private final EvaluacionDesempenoService service;

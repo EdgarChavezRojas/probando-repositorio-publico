@@ -11,6 +11,7 @@ import org.example.apprrhh.curriculumEmpleado.application.CurriculumEmpleadoServ
 import org.example.apprrhh.curriculumEmpleado.application.dto.CurriculumEmpleadoDTO;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -22,6 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/curriculum-empleado")
 @RequiredArgsConstructor
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class CurriculumEmpleadoController {
 
     private final CurriculumEmpleadoService service;

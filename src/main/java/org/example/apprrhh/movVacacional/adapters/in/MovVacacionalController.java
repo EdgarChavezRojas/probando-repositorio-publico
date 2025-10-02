@@ -11,6 +11,7 @@ import org.example.apprrhh.movVacacional.application.dto.MovVacacionalDTO;
 import org.example.apprrhh.movVacacional.application.dto.MovVacacionalRequest;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 @RequestMapping("/mov-vacacional")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class MovVacacionalController {
 
     private final MovVacacionalService service;

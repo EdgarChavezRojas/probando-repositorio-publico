@@ -11,12 +11,14 @@ import org.example.apprrhh.empleadoGrupo.application.dto.EmpleadoGrupoDTO;
 import org.example.apprrhh.empleadoGrupo.application.dto.EmpleadoGrupoRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/empleado-grupo")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class EmpleadoGrupoController {
 
     private final EmpleadoGrupoService service;

@@ -16,9 +16,10 @@ service-account*.json
 .env.*
 !.env.example
 !.env.production.example
-application-local.properties
-application-secret.properties
 config/secrets/
+src/main/resources/application.properties
+src/main/resources/application-dev.properties
+src/main/resources/Certs/
 
 # ===== CREDENCIALES Y TOKENS =====
 **/credentials.json

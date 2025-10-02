@@ -3,6 +3,7 @@ package org.example.apprrhh.notificacion.domain;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.apprrhh.empleado.domain.Empleado;
 import org.hibernate.annotations.Type;
 
 import java.time.LocalDateTime;
@@ -19,7 +20,7 @@ public class Notificacion {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_empleado", nullable = false)
-    private org.example.apprrhh.empleado.domain.Empleado empleado;
+    private Empleado empleado;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -28,7 +29,7 @@ public class Notificacion {
     @Column(length = 120)
     private String titulo;
 
-    @Column(nullable = false, length = 1000)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String mensaje;
 
     @Type(JsonType.class)

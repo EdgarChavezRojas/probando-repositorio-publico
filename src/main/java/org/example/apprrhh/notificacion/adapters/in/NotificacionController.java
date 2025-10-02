@@ -33,6 +33,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Tag(name = "Notificaciones", description = "Gestión de notificaciones a empleados")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class NotificacionController {
 
     private final NotificacionService service;

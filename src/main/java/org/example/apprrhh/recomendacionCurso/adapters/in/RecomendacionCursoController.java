@@ -18,6 +18,7 @@ import org.example.apprrhh.recomendacionCurso.application.dto.RecomendacionCurso
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -28,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Recomendaciones", description = "APIs para recomendaciones de cursos")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class RecomendacionCursoController {
 
     private final RecomendacionCursoService service;

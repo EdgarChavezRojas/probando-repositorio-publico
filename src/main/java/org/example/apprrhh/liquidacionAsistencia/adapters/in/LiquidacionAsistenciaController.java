@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -27,6 +28,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "LiquidacionAsistencia", description = "Gestión de liquidaciones de asistencia")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class LiquidacionAsistenciaController {
 
     private final LiquidacionAsistenciaService service;

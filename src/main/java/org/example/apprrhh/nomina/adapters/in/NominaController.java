@@ -29,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Nóminas", description = "Gestión de nóminas")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class NominaController {
 
     private final NominaService service;

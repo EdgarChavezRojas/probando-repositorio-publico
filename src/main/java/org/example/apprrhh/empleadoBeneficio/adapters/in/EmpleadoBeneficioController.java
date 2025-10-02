@@ -9,6 +9,7 @@ import org.example.apprrhh.empleadoBeneficio.application.dto.EmpleadoBeneficioDT
 import org.example.apprrhh.empleadoBeneficio.application.dto.EmpleadoBeneficioRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/empleado-beneficio")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class EmpleadoBeneficioController {
 
     private final EmpleadoBeneficioService service;

@@ -17,6 +17,7 @@ import org.example.apprrhh.grupoPlanilla.application.dto.GrupoPlanillaRequest;
 import org.example.apprrhh.grupoPlanilla.domain.TipoCiclo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "GrupoPlanilla", description = "Gestión de grupos de planilla")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class GrupoPlanillaController {
 
     private final GrupoPlanillaService service;

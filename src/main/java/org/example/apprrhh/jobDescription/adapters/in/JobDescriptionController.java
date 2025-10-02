@@ -11,6 +11,7 @@ import org.example.apprrhh.jobDescription.application.dto.JobDescriptionDTO;
 import org.example.apprrhh.jobDescription.application.dto.JobDescriptionRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Job Description", description = "Operaciones relacionadas con la gestión de descripciones de puesto")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class JobDescriptionController {
 
     private final JobDescriptionService service;

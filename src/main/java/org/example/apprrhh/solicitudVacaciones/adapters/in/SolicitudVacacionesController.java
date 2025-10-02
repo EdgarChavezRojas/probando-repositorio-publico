@@ -16,6 +16,7 @@ import org.example.apprrhh.solicitudVacaciones.application.dto.SolicitudVacacion
 import org.example.apprrhh.solicitudVacaciones.application.dto.SolicitudVacacionesRequest;
 import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Tag(name = "SolicitudVacaciones", description = "Gestión de solicitudes de vacaciones")
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class SolicitudVacacionesController {
 
     private final SolicitudVacacionesService service;

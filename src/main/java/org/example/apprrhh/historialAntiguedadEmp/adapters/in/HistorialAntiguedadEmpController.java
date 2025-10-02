@@ -11,12 +11,14 @@ import org.example.apprrhh.historialAntiguedadEmp.application.dto.HistorialAntig
 import org.example.apprrhh.historialAntiguedadEmp.application.dto.ResumenAntiguedadDTO;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/historial-antiguedad")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class HistorialAntiguedadEmpController {
 
     private final HistorialAntiguedadEmpService service;
