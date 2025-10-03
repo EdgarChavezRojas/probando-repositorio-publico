@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="084-create-documento-auditoria" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="documento_auditoria"/>
+            </not>
+        </preConditions>
+        <createTable tableName="documento_auditoria">
+            <column name="id_auditoria" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="accion" type="VARCHAR(50)"/>
+            <column name="campo_modificado" type="VARCHAR(100)"/>
+            <column name="estado_anterior" type="TEXT"/>
+            <column name="estado_actual" type="TEXT"/>
+            <column name="fecha_auditoria" type="TIMESTAMP"/>
+            <column name="usuario_auditoria" type="VARCHAR(100)"/>
+            <column name="fecha_modificacion" type="TIMESTAMP"/>
+            <column name="usuario_modificacion" type="VARCHAR(100)"/>
+            <column name="id_documento" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT"/>
+            <column name="tipo" type="VARCHAR(50)"/>
+            <column name="ruta" type="VARCHAR(500)"/>
+            <column name="fecha_subida" type="VARCHAR(50)"/>
+        </createTable>
+
+        <createIndex indexName="idx_doc_aud_id_documento" tableName="documento_auditoria">
+            <column name="id_documento"/>
+        </createIndex>
+
+        <!-- FK moved to separate changeSet below -->
+    </changeSet>
+
+    <changeSet id="084-add-fk-docaud-documento" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="documento_auditoria"/>
+                <tableExists tableName="documento"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_documento_aud_documento"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="documento_auditoria" baseColumnNames="id_documento"
+                                 referencedTableName="documento" referencedColumnNames="id_documento"
+                                 constraintName="fk_documento_aud_documento" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

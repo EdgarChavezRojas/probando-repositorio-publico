@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="039-create-ingreso-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="ingreso_empleado"/>
+            </not>
+        </preConditions>
+        <createTable tableName="ingreso_empleado">
+            <column name="id_ingreso" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_tipo_ing" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_horas" type="INT"/>
+            <column name="monto" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(7)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(12)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aprobado_por" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="ingreso_empleado" columnNames="id_empleado,id_tipo_ing,periodo" constraintName="uk_ingreso_empleado_periodo_tipo"/>
+
+        <!-- FKs moved to separate changeSets below to avoid SQLException on missing tables or existing constraints -->
+    </changeSet>
+
+    <changeSet id="039-add-fk-ingreso-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="ingreso_empleado"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_ingreso_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="ingreso_empleado" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_ingreso_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="039-add-fk-ingreso-tipo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="ingreso_empleado"/>
+                <tableExists tableName="tipo_ingreso"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_ingreso_tipo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="ingreso_empleado" baseColumnNames="id_tipo_ing"
+                                 referencedTableName="tipo_ingreso" referencedColumnNames="id"
+                                 constraintName="fk_ingreso_tipo" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="039-add-fk-ingreso-aprobado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="ingreso_empleado"/>
+                <tableExists tableName="usuarios"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_ingreso_aprobado_por"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="ingreso_empleado" baseColumnNames="aprobado_por"
+                                 referencedTableName="usuarios" referencedColumnNames="id_usuario"
+                                 constraintName="fk_ingreso_aprobado_por" onDelete="SET NULL" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

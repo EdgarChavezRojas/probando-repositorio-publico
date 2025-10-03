@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="001-create-analisis-sentimiento" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="analisis_sentimiento"/>
+            </not>
+        </preConditions>
+        <createTable tableName="analisis_sentimiento">
+            <column name="id_sent" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT"/>
+            <column name="origen" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="texto" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="score" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ts" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT"/>
+        </createTable>
+
+        <!-- índices según la entidad -->
+        <createIndex indexName="idx_analisis_sent_id_empleado" tableName="analisis_sentimiento">
+            <column name="id_empleado"/>
+        </createIndex>
+        <createIndex indexName="idx_analisis_sent_origen" tableName="analisis_sentimiento">
+            <column name="origen"/>
+        </createIndex>
+        <createIndex indexName="idx_analisis_sent_ts" tableName="analisis_sentimiento">
+            <column name="ts"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="001-add-fk-analisis-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="analisis_sentimiento"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_analisis_sent_empleado"
+                                 baseTableName="analisis_sentimiento" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 deferrable="false" initiallyDeferred="false"/>
+    </changeSet>
+</databaseChangeLog>

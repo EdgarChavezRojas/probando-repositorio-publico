@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="054-create-optim-turnos" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="optim_turnos"/>
+            </not>
+        </preConditions>
+        <createTable tableName="optim_turnos">
+            <column name="id_opt" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="parametros_json" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="resultado_json" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_modelo" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ts" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="054-add-fk-optimturnos-modelo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="optim_turnos"/>
+                <tableExists tableName="modelo_ia"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_optimturnos_modelo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="optim_turnos" baseColumnNames="id_modelo"
+                                 referencedTableName="modelo_ia" referencedColumnNames="id_modelo"
+                                 constraintName="fk_optimturnos_modelo" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

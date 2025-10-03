@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="014-create-comprobante-contable" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="comprobante_contable"/>
+            </not>
+        </preConditions>
+        <createTable tableName="comprobante_contable">
+            <column name="id_comprobante" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_nomina" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="numero" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_debito" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_credito" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reversa_de" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint columnNames="numero" tableName="comprobante_contable" constraintName="uk_comprobante_numero"/>
+        <createIndex indexName="idx_comprobante_id_nomina" tableName="comprobante_contable">
+            <column name="id_nomina"/>
+        </createIndex>
+
+        <!-- moved FK declarations to separate changeSets with preConditions -->
+    </changeSet>
+
+    <changeSet id="014-add-fk-comprobante-nomina" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="comprobante_contable"/>
+                <tableExists tableName="nomina"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_comprobante_nomina"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_comprobante_nomina"
+                                 baseTableName="comprobante_contable" baseColumnNames="id_nomina"
+                                 referencedTableName="nomina" referencedColumnNames="id_nomina"/>
+    </changeSet>
+
+    <changeSet id="014-add-fk-comprobante-reversa" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="comprobante_contable"/>
+                <tableExists tableName="comprobante_contable"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_comprobante_reversa"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_comprobante_reversa"
+                                 baseTableName="comprobante_contable" baseColumnNames="reversa_de"
+                                 referencedTableName="comprobante_contable" referencedColumnNames="id_comprobante"/>
+    </changeSet>
+</databaseChangeLog>

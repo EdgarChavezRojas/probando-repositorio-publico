@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="026-create-empleados" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="empleados"/>
+            </not>
+        </preConditions>
+        <createTable tableName="empleados">
+            <column name="id_empleado" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_sucursal" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_departamento" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_puesto" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nro_doc" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tipo_doc" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_nac" type="DATE"/>
+            <column name="genero" type="VARCHAR(255)"/>
+            <column name="fecha_ingreso" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(255)"/>
+            <column name="id_usuario" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="uk_empleados_nrodoc" tableName="empleados" unique="true">
+            <column name="nro_doc"/>
+        </createIndex>
+
+        <!-- foreign keys moved to guarded changeSets below to avoid ALTER TABLE errors -->
+    </changeSet>
+
+    <changeSet id="026-add-fk-empleado-sucursal" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="empleados"/>
+                <tableExists tableName="sucursal"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_empleado_sucursal"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_empleado_sucursal"
+                                 baseTableName="empleados" baseColumnNames="id_sucursal"
+                                 referencedTableName="sucursal" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="026-add-fk-empleado-departamento" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="empleados"/>
+                <tableExists tableName="departamento"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_empleado_departamento"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_empleado_departamento"
+                                 baseTableName="empleados" baseColumnNames="id_departamento"
+                                 referencedTableName="departamento" referencedColumnNames="id_departamento"/>
+    </changeSet>
+
+    <changeSet id="026-add-fk-empleado-puesto" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="empleados"/>
+                <tableExists tableName="puesto"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_empleado_puesto"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_empleado_puesto"
+                                 baseTableName="empleados" baseColumnNames="id_puesto"
+                                 referencedTableName="puesto" referencedColumnNames="id_puesto"/>
+    </changeSet>
+
+    <changeSet id="026-add-fk-empleado-usuario" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="empleados"/>
+                <tableExists tableName="usuarios"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_empleado_usuario"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_empleado_usuario"
+                                 baseTableName="empleados" baseColumnNames="id_usuario"
+                                 referencedTableName="usuarios" referencedColumnNames="id_usuario"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="081-create-notificacion-auditoria" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="notificacion_auditoria"/>
+            </not>
+        </preConditions>
+        <createTable tableName="notificacion_auditoria">
+            <column name="id_auditoria" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_notificacion" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="accion" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="usuario_id" type="BIGINT"/>
+            <column name="usuario_email" type="VARCHAR(100)"/>
+            <column name="ip_origen" type="VARCHAR(45)"/>
+            <column name="user_agent" type="VARCHAR(500)"/>
+            <column name="detalles" type="VARCHAR(1000)"/>
+            <column name="estado_anterior" type="VARCHAR(20)"/>
+            <column name="estado_nuevo" type="VARCHAR(20)"/>
+            <column name="fecha_auditoria" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_modificacion" type="TIMESTAMP"/>
+            <column name="usuario_modificacion" type="VARCHAR(100)"/>
+            <column name="usuario_auditoria" type="VARCHAR(100)"/>
+        </createTable>
+
+        <createIndex indexName="idx_notif_aud_id_notif" tableName="notificacion_auditoria">
+            <column name="id_notificacion"/>
+        </createIndex>
+
+        <!-- FK moved to separate changeSet below to make it idempotent -->
+    </changeSet>
+
+    <changeSet id="081-add-fk-notif-aud-notif" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="notificacion_auditoria"/>
+                <tableExists tableName="notificacion"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_notif_aud_notif"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="notificacion_auditoria" baseColumnNames="id_notificacion"
+                                 referencedTableName="notificacion" referencedColumnNames="id_notificacion"
+                                 constraintName="fk_notif_aud_notif" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

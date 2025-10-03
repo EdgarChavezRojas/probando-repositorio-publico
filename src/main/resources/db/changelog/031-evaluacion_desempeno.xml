@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="031-create-evaluacion-desempeno" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="evaluacion_desempeno"/>
+            </not>
+        </preConditions>
+        <createTable tableName="evaluacion_desempeno">
+            <column name="id_evaluacion" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="puntaje_total" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="comentarios" type="VARCHAR(500)"/>
+        </createTable>
+
+        <createIndex indexName="idx_eval_id_empleado" tableName="evaluacion_desempeno">
+            <column name="id_empleado"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="031-add-fk-eval-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="evaluacion_desempeno"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_eval_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="evaluacion_desempeno" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_eval_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

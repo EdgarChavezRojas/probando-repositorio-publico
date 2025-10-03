@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="070-create-solicitud" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="solicitud"/>
+            </not>
+        </preConditions>
+        <createTable tableName="solicitud">
+            <column name="id_solicitud" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tipo" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_solicitud" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="desde" type="DATE"/>
+            <column name="hasta" type="DATE"/>
+            <column name="estado" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="motivo" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_sol_id_empleado" tableName="solicitud">
+            <column name="id_empleado"/>
+        </createIndex>
+        <createIndex indexName="idx_sol_estado" tableName="solicitud">
+            <column name="estado"/>
+        </createIndex>
+        <createIndex indexName="idx_sol_tipo" tableName="solicitud">
+            <column name="tipo"/>
+        </createIndex>
+        <createIndex indexName="idx_sol_fecha" tableName="solicitud">
+            <column name="fecha_solicitud"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="070-add-fk-solicitud-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="solicitud"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_solicitud_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="solicitud" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_solicitud_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

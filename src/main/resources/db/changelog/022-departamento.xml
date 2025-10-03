@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="022-create-departamento" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="departamento"/>
+            </not>
+        </preConditions>
+        <createTable tableName="departamento">
+            <column name="id_departamento" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nombre" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="descripcion" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_jefe" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="uk_departamento_nombre" tableName="departamento" unique="true">
+            <column name="nombre"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="022-add-fk-departamento-jefe" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="departamento"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_departamento_jefe"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_departamento_jefe"
+                                 baseTableName="departamento" baseColumnNames="id_jefe"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"/>
+    </changeSet>
+</databaseChangeLog>

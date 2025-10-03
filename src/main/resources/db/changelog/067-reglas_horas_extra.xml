@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="067-create-reglas-horas-extra" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="reglas_horas_extra"/>
+            </not>
+        </preConditions>
+        <createTable tableName="reglas_horas_extra">
+            <column name="id_regla_hex" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="dia_tipo" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="umbral_min" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="factor" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_min_diario" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="uk_reglash_hex_diatipo" tableName="reglas_horas_extra" unique="true">
+            <column name="dia_tipo"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
+

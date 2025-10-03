@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="018-create-curso" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="cursos"/>
+            </not>
+        </preConditions>
+        <createTable tableName="cursos">
+            <column name="id_curso" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="titulo" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="proveedor" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="categoria" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="duracion_h" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint columnNames="titulo,proveedor" tableName="cursos" constraintName="uk_curso_titulo_proveedor"/>
+    </changeSet>
+</databaseChangeLog>
+

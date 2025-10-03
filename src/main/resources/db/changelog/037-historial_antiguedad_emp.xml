@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="037-create-historial-antiguedad-emp" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="historial_antiguedad_emp"/>
+            </not>
+        </preConditions>
+        <createTable tableName="historial_antiguedad_emp">
+            <column name="id_hist" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="anios_calc" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="porcentaje_aplicado" type="DECIMAL(5,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_historial_id_empleado" tableName="historial_antiguedad_emp">
+            <column name="id_empleado"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="037-add-fk-historial-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="historial_antiguedad_emp"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="historial_antiguedad_emp" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_historial_empleado"/>
+    </changeSet>
+</databaseChangeLog>

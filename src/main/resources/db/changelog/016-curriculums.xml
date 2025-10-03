@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="016-create-curriculum-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="curriculum_empleado"/>
+            </not>
+        </preConditions>
+        <createTable tableName="curriculum_empleado">
+            <column name="id_cv_emp" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ruta_archivo" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="texto_extraido" type="TEXT"/>
+            <column name="fecha_carga" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="activo" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_size_bytes" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hash_sha256" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_cv_emp_empleado_activo" tableName="curriculum_empleado">
+            <column name="id_empleado"/>
+            <column name="activo"/>
+        </createIndex>
+        <createIndex indexName="idx_cv_emp_hash" tableName="curriculum_empleado">
+            <column name="id_empleado"/>
+            <column name="hash_sha256"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="016-add-fk-cvemp-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="curriculum_empleado"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_cv_emp_empleado"
+                                 baseTableName="curriculum_empleado" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"/>
+    </changeSet>
+</databaseChangeLog>

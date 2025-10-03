@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="061-create-politicas-vacaciones" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="politicas_vacaciones"/>
+            </not>
+        </preConditions>
+        <createTable tableName="politicas_vacaciones">
+            <column name="id_politica" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nombre" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dias_anuales" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reglas_json" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="uk_politica_nombre" tableName="politicas_vacaciones" unique="true">
+            <column name="nombre"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
+
+

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="038-create-horario-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="horario_empleado"/>
+            </not>
+        </preConditions>
+        <createTable tableName="horario_empleado">
+            <column name="id_horario_empleado" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_cal" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_regla" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dia_semana" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hora_inicio" type="TIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hora_fin" type="TIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tolerancia_min_override" type="INT"/>
+            <column name="obligatorio" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_horario_id_empleado" tableName="horario_empleado">
+            <column name="id_empleado"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="038-add-fk-horario-calendario" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="horario_empleado"/>
+                <tableExists tableName="calendario_laboral"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_horario_calendario"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+                baseTableName="horario_empleado" baseColumnNames="id_cal"
+                referencedTableName="calendario_laboral" referencedColumnNames="id_calendario"
+                constraintName="fk_horario_calendario" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="038-add-fk-horario-regla" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="horario_empleado"/>
+                <tableExists tableName="regla_asistencia"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_horario_regla"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+                baseTableName="horario_empleado" baseColumnNames="id_regla"
+                referencedTableName="regla_asistencia" referencedColumnNames="id"
+                constraintName="fk_horario_regla" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="038-add-fk-horario-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="horario_empleado"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_horario_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="horario_empleado" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_horario_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

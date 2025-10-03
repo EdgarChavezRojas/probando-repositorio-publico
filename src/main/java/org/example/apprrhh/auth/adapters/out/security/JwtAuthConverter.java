@@ -11,10 +11,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -28,8 +25,11 @@ private final JwtGrantedAuthoritiesConverter scopeConverter = new JwtGrantedAuth
         Set<GrantedAuthority> authorities = new HashSet<>(scopeConverter.convert(jwt));
 
         // 2. Añadir roles personalizados (para JWT tradicional)
+        // Soporte para both "roles" (lista) y "role" (singular)
         if (jwt.hasClaim("roles")) {
             authorities.addAll(extractRoles(jwt));
+        } else if (jwt.hasClaim("role")) {
+            authorities.addAll(extractSingleRole(jwt));
         }
 
         // 3. Determinar el principal (email para OAuth2, username para JWT)
@@ -45,5 +45,22 @@ private final JwtGrantedAuthoritiesConverter scopeConverter = new JwtGrantedAuth
         return roles.stream()
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                 .collect(Collectors.toSet());
+    }
+
+    // Nuevo: soportar claim singular "role" que puede venir como String o como lista de uno
+    private Collection<? extends GrantedAuthority> extractSingleRole(Jwt jwt) {
+        Object raw = jwt.getClaim("role");
+        return switch (raw) {
+            case null -> List.of();
+            case String s -> List.of(new SimpleGrantedAuthority("ROLE_" + s));
+            case List<?> list when !list.isEmpty() -> list.stream()
+                    .filter(Objects::nonNull)
+                    .map(Object::toString)
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                    .collect(Collectors.toSet());
+            default ->
+                // fallback
+                    List.of();
+        };
     }
 }

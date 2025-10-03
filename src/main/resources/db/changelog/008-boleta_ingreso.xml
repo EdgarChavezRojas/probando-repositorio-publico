@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="008-create-boleta-ingreso" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="boleta_ingreso"/>
+            </not>
+        </preConditions>
+        <createTable tableName="boleta_ingreso">
+            <column name="id_boleta" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_ingreso" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="monto" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="id_boleta,id_ingreso" constraintName="pk_boleta_ingreso" tableName="boleta_ingreso"/>
+
+        <createIndex indexName="idx_boleta_ingreso_id_boleta" tableName="boleta_ingreso">
+            <column name="id_boleta"/>
+        </createIndex>
+        <createIndex indexName="idx_boleta_ingreso_id_ingreso" tableName="boleta_ingreso">
+            <column name="id_ingreso"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- new changeSet: fk to boleta_pago -->
+    <changeSet id="008-add-fk-boleta-ingreso-boleta" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="boleta_ingreso"/>
+                <tableExists tableName="boleta_pago"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_boleta_ingreso_boleta"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_boleta_ingreso_boleta"
+                                 baseTableName="boleta_ingreso" baseColumnNames="id_boleta"
+                                 referencedTableName="boleta_pago" referencedColumnNames="id_boleta"
+                                 deferrable="false" initiallyDeferred="false"/>
+    </changeSet>
+
+    <!-- new changeSet: fk to ingreso_empleado -->
+    <changeSet id="008-add-fk-boleta-ingreso-ingreso" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="boleta_ingreso"/>
+                <tableExists tableName="ingreso_empleado"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_boleta_ingreso_ingreso"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_boleta_ingreso_ingreso"
+                                 baseTableName="boleta_ingreso" baseColumnNames="id_ingreso"
+                                 referencedTableName="ingreso_empleado" referencedColumnNames="id_ingreso"
+                                 deferrable="false" initiallyDeferred="false"/>
+    </changeSet>
+</databaseChangeLog>

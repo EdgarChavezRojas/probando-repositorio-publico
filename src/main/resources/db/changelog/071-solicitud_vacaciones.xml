@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="071-create-solicitud-vacaciones" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="solicitud_vacaciones"/>
+            </not>
+        </preConditions>
+        <createTable tableName="solicitud_vacaciones">
+            <column name="id_solicitud" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="desde" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hasta" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dias_habiles" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aprobado_por" type="BIGINT"/>
+            <column name="ts" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_solvac_id_empleado" tableName="solicitud_vacaciones">
+            <column name="id_empleado"/>
+        </createIndex>
+        <createIndex indexName="idx_solvac_estado" tableName="solicitud_vacaciones">
+            <column name="estado"/>
+        </createIndex>
+        <createIndex indexName="idx_solvac_desde_hasta" tableName="solicitud_vacaciones">
+            <column name="desde"/>
+            <column name="hasta"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="071-add-fk-solicitudvac-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="solicitud_vacaciones"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="solicitud_vacaciones" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_solvac_empleado"/>
+    </changeSet>
+</databaseChangeLog>

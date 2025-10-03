@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="041-create-job-description" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="job_description"/>
+            </not>
+        </preConditions>
+        <createTable tableName="job_description">
+            <column name="id_jd" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_vacante" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="texto" type="TEXT"/>
+            <column name="fecha" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="job_description" columnNames="id_vacante" constraintName="uk_jobdesc_vacante"/>
+
+        <!-- FK moved to separate changeSet below to avoid SQLException if referenced table missing or constraint exists -->
+    </changeSet>
+
+    <changeSet id="041-add-fks" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="job_description"/>
+                <tableExists tableName="vacante"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_jobdesc_vacante"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="job_description" baseColumnNames="id_vacante"
+                                 referencedTableName="vacante" referencedColumnNames="id"
+                                 constraintName="fk_jobdesc_vacante" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

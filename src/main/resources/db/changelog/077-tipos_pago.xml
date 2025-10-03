@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="077-create-tipos-pago" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="tipos_pago"/>
+            </not>
+        </preConditions>
+        <createTable tableName="tipos_pago">
+            <column name="id_tipo_pago" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nombre" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="descripcion" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="uk_tipos_pago_nombre" tableName="tipos_pago" unique="true">
+            <column name="nombre"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
+

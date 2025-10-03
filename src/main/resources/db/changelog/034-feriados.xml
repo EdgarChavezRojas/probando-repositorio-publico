@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="034-create-feriados" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="feriados"/>
+            </not>
+        </preConditions>
+        <createTable tableName="feriados">
+            <column name="id_feriado" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="pais" type="VARCHAR(100)"/>
+            <column name="fecha" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="descripcion" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_sucursal" type="BIGINT"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="feriados" columnNames="pais,fecha" constraintName="uk_feriados_pais_fecha"/>
+        <addUniqueConstraint tableName="feriados" columnNames="id_sucursal,fecha" constraintName="uk_feriados_sucursal_fecha"/>
+
+        <!-- FK moved to separate changeSet below to avoid SQLException when referenced table missing or FK already exists -->
+    </changeSet>
+
+    <changeSet id="034-add-fks" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="feriados"/>
+                <tableExists tableName="sucursal"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_feriado_sucursal"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="feriados" baseColumnNames="id_sucursal"
+                                 referencedTableName="sucursal" referencedColumnNames="id"
+                                 constraintName="fk_feriado_sucursal" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

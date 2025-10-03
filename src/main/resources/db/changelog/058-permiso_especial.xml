@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="058-create-permiso-especial" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="permiso_especial"/>
+            </not>
+        </preConditions>
+        <createTable tableName="permiso_especial">
+            <column name="id_perm_esp" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tipo" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="desde" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hasta" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ventana_inicio" type="TIME"/>
+            <column name="ventana_fin" type="TIME"/>
+            <column name="goce_haberes" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aprobado_por" type="BIGINT"/>
+        </createTable>
+
+        <createTable tableName="permiso_especial_dias">
+            <column name="id_perm_esp" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dia" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- FKs moved to separate changeSets below to make them idempotent -->
+    </changeSet>
+
+    <changeSet id="058-add-fk-permiso-aprobado-usuario" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="permiso_especial"/>
+                <tableExists tableName="usuarios"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_permisoempleado_aprobado_por"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="permiso_especial" baseColumnNames="aprobado_por"
+                                 referencedTableName="usuarios" referencedColumnNames="id_usuario"
+                                 constraintName="fk_permisoempleado_aprobado_por" onDelete="SET NULL" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="058-add-fk-permiso-dias" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="permiso_especial_dias"/>
+                <tableExists tableName="permiso_especial"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_permiso_dias_perm"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="permiso_especial_dias" baseColumnNames="id_perm_esp"
+                                 referencedTableName="permiso_especial" referencedColumnNames="id_perm_esp"
+                                 constraintName="fk_permiso_dias_perm" onDelete="CASCADE" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="058-add-fk-permiso-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="permiso_especial"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_permisoempleado_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="permiso_especial" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_permisoempleado_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

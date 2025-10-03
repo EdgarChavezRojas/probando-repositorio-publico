@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="049-create-mov-vacacional" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="mov_vacacional"/>
+            </not>
+        </preConditions>
+        <createTable tableName="mov_vacacional">
+            <column name="id_mov" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_politica" type="BIGINT"/>
+            <column name="tipo" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dias" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="origen" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_origen" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="idx_movvac_id_empleado" tableName="mov_vacacional">
+            <column name="id_empleado"/>
+        </createIndex>
+
+        <!-- FKs moved to safe changeSets below -->
+    </changeSet>
+
+    <changeSet id="049-add-fk-movvac-politica" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="mov_vacacional"/>
+                <tableExists tableName="politicas_vacaciones"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_movvac_politica"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_movvac_politica"
+                                 baseTableName="mov_vacacional" baseColumnNames="id_politica"
+                                 referencedTableName="politicas_vacaciones" referencedColumnNames="id_politica" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="049-add-fk-movvac-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="mov_vacacional"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_movvac_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="mov_vacacional" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_movvac_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

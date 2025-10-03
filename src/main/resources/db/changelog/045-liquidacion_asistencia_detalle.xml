@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="045-create-liquidacion-asistencia-detalle" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="liquidacion_asistencia_detalle"/>
+            </not>
+        </preConditions>
+        <createTable tableName="liquidacion_asistencia_detalle">
+            <column name="id_liquidacion_asistencia_detalle" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_liq" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tardanza_min" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="descuento_monto" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="extra_min" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="extra_monto" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tolerancia_aplicada" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_liqdet_id_liq" tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq"/>
+        </createIndex>
+
+        <!-- FKs moved to separate changeSets below to make them idempotent -->
+    </changeSet>
+
+    <changeSet id="045-add-fk-liqdet-liq" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="liquidacion_asistencia_detalle"/>
+                <tableExists tableName="liquidacion_asistencia"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_liqdet_liq"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+                baseTableName="liquidacion_asistencia_detalle" baseColumnNames="id_liq"
+                referencedTableName="liquidacion_asistencia" referencedColumnNames="id_liquidacion_asistencia"
+                constraintName="fk_liqdet_liq" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="045-add-fk-liqdet-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="liquidacion_asistencia_detalle"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_liqdet_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+                baseTableName="liquidacion_asistencia_detalle" baseColumnNames="id_empleado"
+                referencedTableName="empleados" referencedColumnNames="id_empleado"
+                constraintName="fk_liqdet_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

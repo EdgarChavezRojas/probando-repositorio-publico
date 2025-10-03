@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="013-create-chatbot-log" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="chatbot_log"/>
+            </not>
+        </preConditions>
+        <createTable tableName="chatbot_log">
+            <column name="id_chat" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_usuario" type="BIGINT"/>
+            <column name="pregunta" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="respuesta" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fuentes_citadas" type="TEXT"/>
+            <column name="ts" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_chatbot_id_usuario" tableName="chatbot_log">
+            <column name="id_usuario"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="013-add-fk-chatbot-usuario" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="chatbot_log"/>
+                <tableExists tableName="usuarios"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_chatbot_usuario"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_chatbot_usuario"
+                                 baseTableName="chatbot_log" baseColumnNames="id_usuario"
+                                 referencedTableName="usuarios" referencedColumnNames="id_usuario"/>
+    </changeSet>
+</databaseChangeLog>

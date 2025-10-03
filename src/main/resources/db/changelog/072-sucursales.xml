@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="072-create-sucursales" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="sucursales"/>
+            </not>
+        </preConditions>
+        <createTable tableName="sucursales">
+            <column name="id_sucursal" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nombre" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="direccion" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ciudad" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pais" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="uk_sucursal_nombre" tableName="sucursales" unique="true">
+            <column name="nombre"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
+

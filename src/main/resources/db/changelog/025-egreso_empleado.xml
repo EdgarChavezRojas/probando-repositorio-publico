@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="025-create-egreso-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="egreso_empleado"/>
+            </not>
+        </preConditions>
+        <createTable tableName="egreso_empleado">
+            <column name="id_egreso" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_tipo_eg" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="monto" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="motivo" type="VARCHAR(255)"/>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_egreso_id_empleado" tableName="egreso_empleado">
+            <column name="id_empleado"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="025-add-fk-egreso-tipo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="egreso_empleado"/>
+                <tableExists tableName="tipo_egreso"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_egreso_tipo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_egreso_tipo"
+                                 baseTableName="egreso_empleado" baseColumnNames="id_tipo_eg"
+                                 referencedTableName="tipo_egreso" referencedColumnNames="id_tipo_eg" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="025-add-fk-egreso-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="egreso_empleado"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="egreso_empleado" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_egreso_empleado"/>
+    </changeSet>
+</databaseChangeLog>

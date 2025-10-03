@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="055-create-pago-personal" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="pago"/>
+            </not>
+        </preConditions>
+        <createTable tableName="pago">
+            <column name="id_pago" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_nomina" type="BIGINT"/>
+            <column name="metodo_pago" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="monto" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_pago" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="referencia" type="VARCHAR(100)"/>
+            <column name="estado" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="055-add-fk-pago-nomina" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="pago"/>
+                <tableExists tableName="nomina"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_pago_nomina"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_pago_nomina"
+                                 baseTableName="pago" baseColumnNames="id_nomina"
+                                 referencedTableName="nomina" referencedColumnNames="id_nomina" onDelete="SET NULL" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="055-add-fk-pago-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="pago"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_pago_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="pago" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_pago_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

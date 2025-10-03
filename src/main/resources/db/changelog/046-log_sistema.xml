@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="046-create-log-sistema" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="log_sistema"/>
+            </not>
+        </preConditions>
+        <createTable tableName="log_sistema">
+            <column name="id_log" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="fecha" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nivel" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modulo" type="VARCHAR(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mensaje" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="stacktrace" type="TEXT"/>
+            <column name="usuario_afectado" type="VARCHAR(120)"/>
+            <column name="endpoint" type="VARCHAR(200)"/>
+            <column name="request_id" type="VARCHAR(100)"/>
+        </createTable>
+
+        <createIndex indexName="idx_log_fecha" tableName="log_sistema">
+            <column name="fecha"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

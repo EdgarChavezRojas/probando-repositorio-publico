@@ -67,6 +67,7 @@ public class Empleado {
     private Departamento departamentoJefatura;
 
     @OneToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "id_usuario")
     private Usuario usuario;
 
     @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="052-create-notificacion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="notificacion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="notificacion">
+            <column name="id_notificacion" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="canal" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="titulo" type="VARCHAR(120)"/>
+            <column name="mensaje" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="data_json" type="JSONB"/>
+            <column name="fecha_envio" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_notificacion_id_empleado" tableName="notificacion">
+            <column name="id_empleado"/>
+        </createIndex>
+
+        <!-- FK moved to safe changeSet below -->
+    </changeSet>
+
+    <changeSet id="052-add-fk-notificacion-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="notificacion"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_notificacion_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="notificacion" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_notificacion_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

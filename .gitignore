@@ -18,7 +18,6 @@ service-account*.json
 !.env.production.example
 config/secrets/
 src/main/resources/application.properties
-src/main/resources/application-dev.properties
 src/main/resources/Certs/
 
 # ===== CREDENCIALES Y TOKENS =====

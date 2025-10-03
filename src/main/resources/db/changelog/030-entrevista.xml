@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="030-create-entrevista" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="entrevista"/>
+            </not>
+        </preConditions>
+        <createTable tableName="entrevista">
+            <column name="id_entrevista" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_proceso" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entrevistador" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="puntaje" type="INT"/>
+            <column name="comentarios" type="VARCHAR(500)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="030-add-fks" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="entrevista"/>
+                <tableExists tableName="proceso_seleccion"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_entrevista_proceso"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="entrevista" baseColumnNames="id_proceso"
+                                 referencedTableName="proceso_seleccion" referencedColumnNames="id"
+                                 constraintName="fk_entrevista_proceso" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

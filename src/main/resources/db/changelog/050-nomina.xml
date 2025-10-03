@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="050-create-nomina" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="nomina"/>
+            </not>
+        </preConditions>
+        <createTable tableName="nomina">
+            <column name="id_nomina" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_grupo" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_tipo_pago" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_plantillaPlanilla" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_proceso" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_flujo_aprobacion" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="idx_nomina_id_grupo" tableName="nomina">
+            <column name="id_grupo"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="050-add-fk-nomina-grupo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina"/>
+                <tableExists tableName="grupo_planilla"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nomina_grupo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina" baseColumnNames="id_grupo"
+                                 referencedTableName="grupo_planilla" referencedColumnNames="id_grupo_planilla"
+                                 constraintName="fk_nomina_grupo" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="050-add-fk-nomina-tipopago" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina"/>
+                <tableExists tableName="tipo_pago"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nomina_tipopago"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina" baseColumnNames="id_tipo_pago"
+                                 referencedTableName="tipo_pago" referencedColumnNames="id"
+                                 constraintName="fk_nomina_tipopago" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="050-add-fk-nomina-plantilla" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina"/>
+                <tableExists tableName="plantilla_planilla"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nomina_plantilla"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina" baseColumnNames="id_plantillaPlanilla"
+                                 referencedTableName="plantilla_planilla" referencedColumnNames="id_plantilla_planilla"
+                                 constraintName="fk_nomina_plantilla" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="050-add-fk-nomina-flujo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina"/>
+                <tableExists tableName="flujo_aprobacion"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nomina_flujo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina" baseColumnNames="id_flujo_aprobacion"
+                                 referencedTableName="flujo_aprobacion" referencedColumnNames="id_flujo"
+                                 constraintName="fk_nomina_flujo" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="004-create-auth-usuario" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="usuarios"/>
+            </not>
+        </preConditions>
+        <createTable tableName="usuarios">
+            <column name="id_usuario" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="password" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="activo" type="BOOLEAN"/>
+            <column name="provider" type="VARCHAR(50)"/>
+            <column name="creado_en" type="TIMESTAMP"/>
+            <column name="role" type="VARCHAR(50)"/>
+        </createTable>
+
+        <createIndex indexName="uk_usuarios_username" tableName="usuarios" unique="false">
+            <column name="username"/>
+        </createIndex>
+        <createIndex indexName="uk_usuarios_email" tableName="usuarios" unique="true">
+            <column name="email"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

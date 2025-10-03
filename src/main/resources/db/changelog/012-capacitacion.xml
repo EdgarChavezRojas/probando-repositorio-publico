@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="012-create-capacitacion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="capacitacion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="capacitacion">
+            <column name="id_capacitacion" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT"/>
+            <column name="id_curso" type="BIGINT"/>
+            <column name="fecha" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="resultado" type="DOUBLE"/>
+            <column name="certificado" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_capacitacion_id_empleado" tableName="capacitacion">
+            <column name="id_empleado"/>
+        </createIndex>
+        <createIndex indexName="idx_capacitacion_id_curso" tableName="capacitacion">
+            <column name="id_curso"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="012-add-fk-capacitacion-curso" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="capacitacion"/>
+                <tableExists tableName="curso"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_capacitacion_curso"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_capacitacion_curso"
+                                 baseTableName="capacitacion" baseColumnNames="id_curso"
+                                 referencedTableName="curso" referencedColumnNames="id_curso"/>
+    </changeSet>
+
+    <changeSet id="012-add-fk-capacitacion-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="capacitacion"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_capacitacion_empleado"
+                                 baseTableName="capacitacion" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"/>
+    </changeSet>
+</databaseChangeLog>

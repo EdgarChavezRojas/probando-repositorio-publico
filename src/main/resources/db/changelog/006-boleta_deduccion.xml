@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="006-create-boleta-deduccion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="boleta_deduccion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="boleta_deduccion">
+            <column name="id_boleta" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_deduccion" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="monto" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- primary key compuesto -->
+        <addPrimaryKey columnNames="id_boleta,id_deduccion" constraintName="pk_boleta_deduccion" tableName="boleta_deduccion"/>
+
+        <createIndex indexName="idx_boleta_deduccion_id_boleta" tableName="boleta_deduccion">
+            <column name="id_boleta"/>
+        </createIndex>
+        <createIndex indexName="idx_boleta_deduccion_id_deduccion" tableName="boleta_deduccion">
+            <column name="id_deduccion"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="006-add-fk-boleta-boletaPago" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="boleta_deduccion"/>
+                <tableExists tableName="boleta_pago"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_boleta_deduccion_boleta"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_boleta_deduccion_boleta"
+                                 baseTableName="boleta_deduccion" baseColumnNames="id_boleta"
+                                 referencedTableName="boleta_pago" referencedColumnNames="id_boleta"
+                                 deferrable="false" initiallyDeferred="false"/>
+    </changeSet>
+
+    <changeSet id="006-add-fk-boleta-deduccion-deduccion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="boleta_deduccion"/>
+                <tableExists tableName="deducciones"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_boleta_deduccion_deduccion"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_boleta_deduccion_deduccion"
+                                 baseTableName="boleta_deduccion" baseColumnNames="id_deduccion"
+                                 referencedTableName="deducciones" referencedColumnNames="id_deduccion"
+                                 deferrable="false" initiallyDeferred="false"/>
+    </changeSet>
+</databaseChangeLog>

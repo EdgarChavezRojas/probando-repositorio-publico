@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="015-create-contrato" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="contrato"/>
+            </not>
+        </preConditions>
+        <createTable tableName="contrato">
+            <column name="id_contrato" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_tipo_contrato" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_inicio" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_fin" type="DATE"/>
+            <column name="salario" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_contrato_id_empleado" tableName="contrato">
+            <column name="id_empleado"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="015-add-fk-contrato-tipo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="contrato"/>
+                <tableExists tableName="tipo_contrato"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_contrato_tipo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_contrato_tipo"
+                                 baseTableName="contrato" baseColumnNames="id_tipo_contrato"
+                                 referencedTableName="tipo_contrato" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="015-add-fk-contrato-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="contrato"/>
+                <tableExists tableName="empleados"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_contrato_empleado"
+                                 baseTableName="contrato" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"/>
+    </changeSet>
+</databaseChangeLog>

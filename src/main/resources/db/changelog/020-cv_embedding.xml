@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="020-create-cv-embedding" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="cv_embedding"/>
+            </not>
+        </preConditions>
+        <createTable tableName="cv_embedding">
+            <column name="id_embedding" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_cv" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="vector" type="VECTOR(768)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dim" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modelo" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cv_hash_sha256" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_cvembed_modelo" tableName="cv_embedding">
+            <column name="modelo"/>
+        </createIndex>
+        <createIndex indexName="uk_cvembed_cv_model" tableName="cv_embedding" unique="true">
+            <column name="id_cv"/>
+            <column name="modelo"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="020-add-fk-cvembed-cv" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="cv_embedding"/>
+                <tableExists tableName="cv"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_cvembed_cv"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="cv_embedding" baseColumnNames="id_cv"
+                                 referencedTableName="cv" referencedColumnNames="id_cv"
+                                 constraintName="fk_cvembed_cv"/>
+    </changeSet>
+</databaseChangeLog>

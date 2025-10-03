@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="017-create-curriculum-empleado-embedding" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="curriculum_empleado_embedding"/>
+            </not>
+        </preConditions>
+        <createTable tableName="curriculum_empleado_embedding">
+            <column name="id_curriculum_empleado_embedding" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_cv_emp" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="vector" type="VECTOR(768)"/>
+            <column name="dim" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modelo" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cv_hash_sha256" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_cv_embed_modelo" tableName="curriculum_empleado_embedding">
+            <column name="modelo"/>
+        </createIndex>
+        <createIndex indexName="uk_cv_embed_cv_model" tableName="curriculum_empleado_embedding" unique="true">
+            <column name="id_cv_emp"/>
+            <column name="modelo"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="017-add-fk-cvembed-cv" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="curriculum_empleado_embedding"/>
+                <tableExists tableName="curriculum_empleado"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_cvembed_cv"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_cvembed_cv"
+                                 baseTableName="curriculum_empleado_embedding" baseColumnNames="id_cv_emp"
+                                 referencedTableName="curriculum_empleado" referencedColumnNames="id_cv_emp"/>
+    </changeSet>
+</databaseChangeLog>

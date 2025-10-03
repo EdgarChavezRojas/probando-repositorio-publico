@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="068-create-saldo-vacaciones" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="saldo_vacaciones"/>
+            </not>
+        </preConditions>
+        <createTable tableName="saldo_vacaciones">
+            <column name="id_saldo_vacaciones" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_politica" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="anio" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dias_asignados" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dias_tomados" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="068-add-fk-saldo-politica" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="saldo_vacaciones"/>
+                <tableExists tableName="politicas_vacaciones"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_saldo_politica"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_saldo_politica"
+                                 baseTableName="saldo_vacaciones" baseColumnNames="id_politica"
+                                 referencedTableName="politicas_vacaciones" referencedColumnNames="id_politica" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="068-add-fk-saldo-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="saldo_vacaciones"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_saldo_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="saldo_vacaciones" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_saldo_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

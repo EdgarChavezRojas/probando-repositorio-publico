@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="082-create-nomina-auditoria" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="nomina_auditoria"/>
+            </not>
+        </preConditions>
+        <createTable tableName="nomina_auditoria">
+            <column name="id_auditoria" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="accion" type="VARCHAR(50)"/>
+            <column name="campo_modificado" type="VARCHAR(100)"/>
+            <column name="estado_anterior" type="TEXT"/>
+            <column name="estado_actual" type="TEXT"/>
+            <column name="fecha_auditoria" type="TIMESTAMP"/>
+            <column name="usuario_auditoria" type="VARCHAR(100)"/>
+            <column name="fecha_modificacion" type="TIMESTAMP"/>
+            <column name="usuario_modificacion" type="VARCHAR(100)"/>
+            <column name="id_nomina" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="periodo" type="VARCHAR(20)"/>
+            <column name="fecha_proceso" type="VARCHAR(50)"/>
+            <column name="estado" type="VARCHAR(50)"/>
+            <column name="id_grupo_planilla" type="BIGINT"/>
+            <column name="id_tipo_pago" type="BIGINT"/>
+            <column name="id_plantilla_planilla" type="BIGINT"/>
+            <column name="id_flujo_aprobacion" type="BIGINT"/>
+        </createTable>
+
+        <createIndex indexName="idx_nomina_aud_nomina" tableName="nomina_auditoria">
+            <column name="id_nomina"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="082-add-fk-nominaaud-nomina" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina_auditoria"/>
+                <tableExists tableName="nomina"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nomina_aud_nomina"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina_auditoria" baseColumnNames="id_nomina"
+                                 referencedTableName="nomina" referencedColumnNames="id_nomina"
+                                 constraintName="fk_nomina_aud_nomina" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

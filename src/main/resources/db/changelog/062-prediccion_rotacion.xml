@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="062-create-prediccion-rotacion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="prediccion_rotacion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="prediccion_rotacion">
+            <column name="id_pred" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_modelo" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="probabilidad" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_pred" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="explicabilidad_json" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_pred_id_empleado" tableName="prediccion_rotacion">
+            <column name="id_empleado"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="062-add-fk-pred-modelo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="prediccion_rotacion"/>
+                <tableExists tableName="modelo_ia"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_pred_modelo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_pred_modelo"
+                                 baseTableName="prediccion_rotacion" baseColumnNames="id_modelo"
+                                 referencedTableName="modelo_ia" referencedColumnNames="id_modelo" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="062-add-fk-pred-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="prediccion_rotacion"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_pred_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="prediccion_rotacion" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_pred_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="051-create-nomina-aprobacion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="nomina_aprobacion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="nomina_aprobacion">
+            <column name="id_aprob" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_nomina" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_paso" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_usuario" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="decision" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="comentario" type="VARCHAR(500)"/>
+        </createTable>
+
+        <addUniqueConstraint tableName="nomina_aprobacion" columnNames="id_nomina,id_paso" constraintName="uk_nomina_aprobacion_nomina_paso"/>
+
+        <!-- FKs moved to separate changeSets below to avoid SQLException on existing constraints -->
+    </changeSet>
+
+    <changeSet id="051-add-fk-nominaaprob-nomina" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina_aprobacion"/>
+                <tableExists tableName="nomina"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nominaaprob_nomina"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina_aprobacion" baseColumnNames="id_nomina"
+                                 referencedTableName="nomina" referencedColumnNames="id_nomina"
+                                 constraintName="fk_nominaaprob_nomina" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="051-add-fk-nominaaprob-paso" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina_aprobacion"/>
+                <tableExists tableName="paso_flujo"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nominaaprob_paso"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina_aprobacion" baseColumnNames="id_paso"
+                                 referencedTableName="paso_flujo" referencedColumnNames="id_paso"
+                                 constraintName="fk_nominaaprob_paso" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="051-add-fk-nominaaprob-usuario" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="nomina_aprobacion"/>
+                <tableExists tableName="usuarios"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_nominaaprob_usuario"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="nomina_aprobacion" baseColumnNames="id_usuario"
+                                 referencedTableName="usuarios" referencedColumnNames="id_usuario"
+                                 constraintName="fk_nominaaprob_usuario" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

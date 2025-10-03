@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="063-create-proceso-seleccion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="proceso_seleccion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="proceso_seleccion">
+            <column name="id_proceso" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_vacante" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_candidato" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="puntaje_total" type="DOUBLE"/>
+            <column name="observaciones" type="VARCHAR(500)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="063-add-fk-proceso-vacante" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="proceso_seleccion"/>
+                <tableExists tableName="vacante"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_proceso_vacante"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="proceso_seleccion" baseColumnNames="id_vacante"
+                                 referencedTableName="vacante" referencedColumnNames="id"
+                                 constraintName="fk_proceso_vacante" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="063-add-fk-proceso-candidato" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="proceso_seleccion"/>
+                <tableExists tableName="candidatos"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_proceso_candidato"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="proceso_seleccion" baseColumnNames="id_candidato"
+                                 referencedTableName="candidatos" referencedColumnNames="id_candidato"
+                                 constraintName="fk_proceso_candidato" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

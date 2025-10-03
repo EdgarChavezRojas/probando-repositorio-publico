@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="043-create-justificacion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="justificacion"/>
+            </not>
+        </preConditions>
+        <createTable tableName="justificacion">
+            <column name="id_just" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_marc" type="BIGINT"/>
+            <column name="id_jornada" type="BIGINT"/>
+            <column name="tipo" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="motivo" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aprobado_por" type="BIGINT"/>
+        </createTable>
+
+        <!-- FKs moved to separate changeSets below to make them idempotent -->
+    </changeSet>
+
+    <changeSet id="043-add-fk-justificacion-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="justificacion"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_justificacion_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="justificacion" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_justificacion_empleado" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="043-add-fk-justificacion-marcacion" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="justificacion"/>
+                <tableExists tableName="marcacion"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_justificacion_marcacion"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="justificacion" baseColumnNames="id_marc"
+                                 referencedTableName="marcacion" referencedColumnNames="id"
+                                 constraintName="fk_justificacion_marcacion" onDelete="SET NULL" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="043-add-fk-justificacion-jornada" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="justificacion"/>
+                <tableExists tableName="jornada_diaria"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_justificacion_jornada"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="justificacion" baseColumnNames="id_jornada"
+                                 referencedTableName="jornada_diaria" referencedColumnNames="id_jornada"
+                                 constraintName="fk_justificacion_jornada" onDelete="SET NULL" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="057-create-paso-flujo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="paso_flujo"/>
+            </not>
+        </preConditions>
+        <createTable tableName="paso_flujo">
+            <column name="id_paso" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_flujo" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="orden" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rol_aprobador" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="057-add-fk-paso-flujo-flujo" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="paso_flujo"/>
+                <tableExists tableName="flujo_aprobacion"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_paso_flujo_flujo"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="paso_flujo" baseColumnNames="id_flujo"
+                                 referencedTableName="flujo_aprobacion" referencedColumnNames="id_flujo"
+                                 constraintName="fk_paso_flujo_flujo" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="003-create-asiento-contable" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="asiento_contable"/>
+            </not>
+        </preConditions>
+        <createTable tableName="asiento_contable">
+            <column name="id_asiento" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_comprobante" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cuenta" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="debe" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="haber" type="DECIMAL(15,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="glosa" type="VARCHAR(255)"/>
+        </createTable>
+
+        <createIndex indexName="idx_asiento_id_comprobante" tableName="asiento_contable">
+            <column name="id_comprobante"/>
+        </createIndex>
+
+    </changeSet>
+
+    <changeSet id="003-add-fk-asiento-comprobante" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="asiento_contable"/>
+                <tableExists tableName="comprobante_contable"/>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_asiento_comprobante"
+                                 baseTableName="asiento_contable" baseColumnNames="id_comprobante"
+                                 referencedTableName="comprobante_contable" referencedColumnNames="id_comprobante"
+                                 deferrable="false" initiallyDeferred="false"/>
+    </changeSet>
+</databaseChangeLog>

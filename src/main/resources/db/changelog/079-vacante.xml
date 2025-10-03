@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="079-create-vacante" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="vacante"/>
+            </not>
+        </preConditions>
+        <createTable tableName="vacante">
+            <column name="id_vacante" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_departamento" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_puesto" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="titulo" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="descripcion" type="VARCHAR(500)"/>
+            <column name="estado" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_vacante_departamento" tableName="vacante">
+            <column name="id_departamento"/>
+        </createIndex>
+        <createIndex indexName="idx_vacante_puesto" tableName="vacante">
+            <column name="id_puesto"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="079-add-fk-vacante-departamento" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="vacante"/>
+                <tableExists tableName="departamento"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_vacante_departamento"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_vacante_departamento"
+                                 baseTableName="vacante" baseColumnNames="id_departamento"
+                                 referencedTableName="departamento" referencedColumnNames="id_departamento"/>
+    </changeSet>
+
+    <changeSet id="079-add-fk-vacante-puesto" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="vacante"/>
+                <tableExists tableName="puesto"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_vacante_puesto"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_vacante_puesto"
+                                 baseTableName="vacante" baseColumnNames="id_puesto"
+                                 referencedTableName="puesto" referencedColumnNames="id_puesto"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="036-create-grupo-planilla" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="grupo_planilla"/>
+            </not>
+        </preConditions>
+        <createTable tableName="grupo_planilla">
+            <column name="id_grupo_planilla" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_sucursal" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nombre" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="descripcion" type="VARCHAR(500)"/>
+            <column name="tipo_ciclo" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reglas_json" type="TEXT"/>
+            <column name="moneda" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_grupoplanilla_sucursal" tableName="grupo_planilla">
+            <column name="id_sucursal"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="036-add-fks" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="grupo_planilla"/>
+                <tableExists tableName="sucursal"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_grupoplanilla_sucursal"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="grupo_planilla" baseColumnNames="id_sucursal"
+                                 referencedTableName="sucursal" referencedColumnNames="id"
+                                 constraintName="fk_grupoplanilla_sucursal" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

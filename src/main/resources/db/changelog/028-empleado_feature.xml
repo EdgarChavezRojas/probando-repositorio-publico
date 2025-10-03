@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="028-create-empleado-feature" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="empleado_feature"/>
+            </not>
+        </preConditions>
+        <createTable tableName="empleado_feature">
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_feature" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="valor_json" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ts" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="id_empleado,id_feature" tableName="empleado_feature" constraintName="pk_empleado_feature"/>
+
+        <!-- FK to feature moved to guarded changeSet below to avoid ALTER TABLE failures -->
+    </changeSet>
+
+    <changeSet id="028-add-fk-empfeature-feature" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="empleado_feature"/>
+                <tableExists tableName="feature"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_empfeature_feature"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint constraintName="fk_empfeature_feature"
+                                 baseTableName="empleado_feature" baseColumnNames="id_feature"
+                                 referencedTableName="feature" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="028-add-fk-empleado-feature-empleado" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="empleado_feature"/>
+                <tableExists tableName="empleados"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_empfeature_empleado"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="empleado_feature" baseColumnNames="id_empleado"
+                                 referencedTableName="empleados" referencedColumnNames="id_empleado"
+                                 constraintName="fk_empfeature_empleado"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="040-create-jd-embedding" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="jd_embedding"/>
+            </not>
+        </preConditions>
+        <createTable tableName="jd_embedding">
+            <column name="id_embedding" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_jd" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="vector" type="VECTOR(768)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dim" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="modelo" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_jdembed_modelo" tableName="jd_embedding">
+            <column name="modelo"/>
+        </createIndex>
+
+        <!-- FK moved to safe changeSet below -->
+    </changeSet>
+
+    <changeSet id="040-add-fks" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="jd_embedding"/>
+                <tableExists tableName="job_description"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_jdembed_jd"/>
+                </not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="jd_embedding" baseColumnNames="id_jd"
+                                 referencedTableName="job_description" referencedColumnNames="id_jd"
+                                 constraintName="fk_jdembed_jd" onDelete="RESTRICT" onUpdate="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>
