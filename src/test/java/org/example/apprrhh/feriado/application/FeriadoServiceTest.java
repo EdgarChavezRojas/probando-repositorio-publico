@@ -72,9 +72,9 @@ class FeriadoServiceTest {
         when(request.sucursalId()).thenReturn(null);
         Feriado feriado = mock(Feriado.class);
         FeriadoDTO dto = mock(FeriadoDTO.class);
-        when(feriadoMapper.toEntity(request)).thenReturn(feriado);
+        when(feriadoMapper.toEntity(any(FeriadoRequest.class))).thenReturn(feriado);
         when(feriadoRepository.existsByPaisAndFecha("PE", LocalDate.of(2025, 9, 12))).thenReturn(false);
-        when(feriadoRepository.save(feriado)).thenReturn(feriado);
+        when(feriadoRepository.save(any(Feriado.class))).thenReturn(feriado);
         when(feriadoMapper.toDto(feriado)).thenReturn(dto);
         FeriadoDTO result = feriadoService.create(request);
         verify(feriadoRepository).save(feriado);
@@ -90,10 +90,10 @@ class FeriadoServiceTest {
         Feriado feriado = mock(Feriado.class);
         FeriadoDTO dto = mock(FeriadoDTO.class);
         Sucursal sucursal = mock(Sucursal.class);
-        when(feriadoMapper.toEntity(request)).thenReturn(feriado);
+        when(feriadoMapper.toEntity(any(FeriadoRequest.class))).thenReturn(feriado);
         when(feriadoRepository.existsBySucursalIdAndFecha(2L, LocalDate.of(2025, 9, 12))).thenReturn(false);
         when(sucursalRepository.findById(2L)).thenReturn(Optional.of(sucursal));
-        when(feriadoRepository.save(feriado)).thenReturn(feriado);
+        when(feriadoRepository.save(any(Feriado.class))).thenReturn(feriado);
         when(feriadoMapper.toDto(feriado)).thenReturn(dto);
         FeriadoDTO result = feriadoService.create(request);
         verify(feriado).setSucursal(sucursal);
@@ -249,4 +249,3 @@ class FeriadoServiceTest {
         assertEquals(dto, result.getContent().getFirst());
     }
 }
-

@@ -1,10 +1,7 @@
 package org.example.apprrhh.documento.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.example.apprrhh.shared.domain.BaseAuditEntity;
 
 /**
@@ -12,6 +9,7 @@ import org.example.apprrhh.shared.domain.BaseAuditEntity;
  * Registra todos los cambios realizados en la entidad Documento
  * Hereda campos base de auditoría de BaseAuditEntity
  */
+@EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "documento_auditoria")
 @Data

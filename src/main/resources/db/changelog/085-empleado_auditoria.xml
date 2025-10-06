@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2025-10-04-01-empleado-auditoria" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="empleado_auditoria"/>
+            </not>
+        </preConditions>
+        <createTable tableName="empleado_auditoria">
+            <column name="id_auditoria" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="accion" type="VARCHAR(50)"/>
+            <column name="campo_modificado" type="VARCHAR(100)"/>
+            <column name="estado" type="VARCHAR(50)"/>
+            <column name="estado_actual" type="TEXT"/>
+            <column name="estado_anterior" type="TEXT"/>
+            <column name="fecha_auditoria" type="TIMESTAMP"/>
+            <column name="fecha_ingreso" type="VARCHAR(50)"/>
+            <column name="fecha_modificacion" type="TIMESTAMP"/>
+            <column name="genero" type="VARCHAR(20)"/>
+            <column name="numero_telefono" type="VARCHAR(40)"/>
+            <column name="id_departamento" type="BIGINT"/>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_puesto" type="BIGINT"/>
+            <column name="id_sucursal" type="BIGINT"/>
+            <column name="nro_doc" type="VARCHAR(50)"/>
+            <column name="tipo_doc" type="VARCHAR(20)"/>
+            <column name="usuario_auditoria" type="VARCHAR(100)"/>
+            <column name="usuario_modificacion" type="VARCHAR(100)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="empleado_auditoria" baseColumnNames="id_empleado"
+            referencedTableName="empleados" referencedColumnNames="id_empleado"
+            constraintName="fk_empleado_auditoria_empleado"/>
+        <createIndex indexName="idx_empleado_auditoria_empleado" tableName="empleado_auditoria">
+            <column name="id_empleado"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

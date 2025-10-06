@@ -70,9 +70,9 @@ class TipoPagoServiceTest {
         TipoPago entity = mock(TipoPago.class);
         TipoPago saved = mock(TipoPago.class);
         TipoPagoDTO dto = mock(TipoPagoDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
-        when(repository.save(entity)).thenReturn(saved);
-        when(mapper.toDto(saved)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(repository.save(any())).thenReturn(saved);
+        when(mapper.toDto(any())).thenReturn(dto);
         TipoPagoDTO result = service.create(request);
         assertEquals(dto, result);
     }
@@ -107,4 +107,3 @@ class TipoPagoServiceTest {
         verify(repository).deleteById(1L);
     }
 }
-

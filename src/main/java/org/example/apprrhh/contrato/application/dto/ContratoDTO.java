@@ -11,5 +11,6 @@ public record ContratoDTO(Long idContrato,
                           LocalDate fechaInicio,
                           LocalDate fechaFin,
                           BigDecimal salario,
-                          EstadoContrato estado) {
+                          EstadoContrato estado,
+                          String pdfContrato) {
 }

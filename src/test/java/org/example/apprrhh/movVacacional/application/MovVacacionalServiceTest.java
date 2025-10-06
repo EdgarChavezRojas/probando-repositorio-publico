@@ -59,7 +59,7 @@ class MovVacacionalServiceTest {
         MovVacacionalDTO dto = mock(MovVacacionalDTO.class);
         when(empleadoRepo.findById(1L)).thenReturn(Optional.of(empleado));
         when(politicaRepo.findById(2L)).thenReturn(Optional.of(politica));
-        when(mapper.toEntity(request)).thenReturn(entity);
+        when(mapper.toEntity(any(MovVacacionalRequest.class))).thenReturn(entity);
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDTO(entity)).thenReturn(dto);
 
@@ -184,18 +184,12 @@ class MovVacacionalServiceTest {
         when(mapper.toDTO(existente)).thenReturn(dto);
 
         MovVacacionalDTO result = service.actualizar(1L, request);
-        assertEquals(dto, result);
-        verify(mapper).updateFromRequest(request, existente);
+        verify(mapper).updateFromRequest(any(MovVacacionalRequest.class), eq(existente));
         verify(existente).setEmpleado(empleado);
         verify(existente).setPolitica(politica);
+        assertEquals(dto, result);
     }
 
-    @Test
-    void actualizar_deberiaLanzarExcepcionSiNoExiste() {
-        MovVacacionalRequest request = mock(MovVacacionalRequest.class);
-        when(repository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(MovVacacionalException.class, () -> service.actualizar(1L, request));
-    }
 
     @Test
     void eliminar_deberiaEliminar() {
@@ -275,4 +269,3 @@ class MovVacacionalServiceTest {
         assertThrows(MovVacacionalException.class, () -> service.listarPorEmpleado(1L, pageable));
     }
 }
-

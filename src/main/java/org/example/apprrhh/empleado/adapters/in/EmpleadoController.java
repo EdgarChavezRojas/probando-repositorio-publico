@@ -70,53 +70,66 @@ public class EmpleadoController {
         return ResponseEntity.ok(service.listar(pageable));
     }
 
-    @Operation(summary = "Eliminar empleado", description = "Elimina un empleado por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@Parameter(description = "ID del empleado", required = true) @PathVariable Long id) {
-        service.eliminar(id);
-        return ResponseEntity.noContent().build();
-    }
 
-    // ==== Negocio ====
-    @Operation(summary = "Activar empleado", description = "Activa un empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") ,
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
-    @PostMapping("/{id}/activar")
-    public ResponseEntity<EmpleadoDTO> activar(@Parameter(description = "ID del empleado", required = true) @PathVariable Long id) {
+
+    @Operation(summary = "Activar empleado", description = "Activa un empleado suspendido.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Empleado activado"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<EmpleadoDTO> activar(@PathVariable Long id) {
         return ResponseEntity.ok(service.activar(id));
     }
 
-    @Operation(summary = "Suspender empleado", description = "Suspende un empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") ,
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
-    @PostMapping("/{id}/suspender")
-    public ResponseEntity<EmpleadoDTO> suspender(@Parameter(description = "ID del empleado", required = true) @PathVariable Long id) {
+    @Operation(summary = "Suspender empleado", description = "Suspende un empleado vigente.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Empleado suspendido"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PatchMapping("/{id}/suspender")
+    public ResponseEntity<EmpleadoDTO> suspender(@PathVariable Long id) {
         return ResponseEntity.ok(service.suspender(id));
     }
 
-    @Operation(summary = "Retirar empleado", description = "Retira un empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") ,
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
-    @PostMapping("/{id}/retirar")
-    public ResponseEntity<EmpleadoDTO> retirar(@Parameter(description = "ID del empleado", required = true) @PathVariable Long id) {
+    @Operation(summary = "Retirar empleado", description = "Retira un empleado (eliminación lógica).")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Empleado retirado"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PatchMapping("/{id}/retirar")
+    public ResponseEntity<EmpleadoDTO> retirar(@PathVariable Long id) {
         return ResponseEntity.ok(service.retirar(id));
     }
 
-    // ==== Búsquedas ====
+    @Operation(summary = "Eliminar lógicamente empleado", description = "Marca al empleado como retirado (eliminación lógica).")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Empleado eliminado lógicamente"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PatchMapping("/{id}/eliminar")
+    public ResponseEntity<Void> eliminarLogico(@PathVariable Long id) {
+        service.eliminarLogico(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Cambiar estado de empleado", description = "Cambia el estado de un empleado a VIGENTE, SUSPENDIDO o RETIRADO.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Estado cambiado"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<Void> cambiarEstado(@PathVariable Long id, @RequestParam EstadoEmpleado estado) {
+        service.cambiarEstado(id, estado);
+        return ResponseEntity.ok().build();
+    }
+
+
     @Operation(summary = "Buscar por departamento", description = "Busca empleados por nombre de departamento")
     @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
             @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
@@ -161,7 +174,6 @@ public class EmpleadoController {
         var result = service.buscarPorEstado(estado, pageable);
         return ResponseEntity.ok(result);
     }
-
 
 
     @Operation(summary = "Historial de auditoría de empleado",
@@ -271,4 +283,16 @@ public class EmpleadoController {
         List<EmpleadoAuditoriaResponse> auditoria = auditoriaService.obtenerAuditoriaPorUsuario(usuario);
         return ResponseEntity.ok(auditoria);
     }
+
+    @Operation(summary = "Actualizar empleado", description = "Actualiza los datos personales y relaciones de un empleado")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Empleado actualizado"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<EmpleadoDTO> update(@PathVariable Long id, @RequestBody @Valid EmpleadoRequest req) {
+        return ResponseEntity.ok(service.update(id, req));
+    }
 }
+

@@ -44,13 +44,36 @@ class DepartamentoServiceTest {
         DepartamentoRequest request = mock(DepartamentoRequest.class);
         Departamento depto = mock(Departamento.class);
         DepartamentoDTO dto = mock(DepartamentoDTO.class);
+        DepartamentoService spyService = spy(service);
+        doReturn(request).when(spyService).sanitizarRequest(any(DepartamentoRequest.class));
         when(request.nombre()).thenReturn("TI");
+        when(request.idJefe()).thenReturn(null); // Sin jefe
         when(repository.existsByNombre("TI")).thenReturn(false);
-        when(mapper.toEntity(request)).thenReturn(depto);
+        when(mapper.toEntity(request)).thenReturn(depto); // Asegura que no sea null
         when(repository.save(depto)).thenReturn(depto);
         when(mapper.toDto(depto)).thenReturn(dto);
-        DepartamentoDTO result = service.create(request);
+        DepartamentoDTO result = spyService.create(request);
         assertEquals(dto, result);
+    }
+
+    @Test
+    void create_deberiaCrearDepartamentoConJefe() {
+        DepartamentoRequest request = mock(DepartamentoRequest.class);
+        Departamento depto = mock(Departamento.class);
+        DepartamentoDTO dto = mock(DepartamentoDTO.class);
+        Empleado jefe = mock(Empleado.class);
+        DepartamentoService spyService = spy(service);
+        doReturn(request).when(spyService).sanitizarRequest(any(DepartamentoRequest.class));
+        when(request.nombre()).thenReturn("TI");
+        when(request.idJefe()).thenReturn(5L); // Jefe con id 5
+        when(repository.existsByNombre("TI")).thenReturn(false);
+        when(mapper.toEntity(request)).thenReturn(depto);
+        when(empleadoRepository.findById(5L)).thenReturn(Optional.of(jefe));
+        when(repository.save(depto)).thenReturn(depto);
+        when(mapper.toDto(depto)).thenReturn(dto);
+        DepartamentoDTO result = spyService.create(request);
+        assertEquals(dto, result);
+        verify(depto).setJefe(jefe);
     }
 
     @Test
@@ -174,4 +197,3 @@ class DepartamentoServiceTest {
         assertTrue(ex.getMessage().contains("Departamento no encontrado"));
     }
 }
-

@@ -16,6 +16,7 @@ import org.example.apprrhh.auth.domain.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -47,11 +48,14 @@ class NominaAprobacionServiceTest {
     @Test
     void crear_deberiaCrearAprobacion() {
         NominaAprobacionRequest req = mock(NominaAprobacionRequest.class);
-        NominaAprobacion entity = mock(NominaAprobacion.class);
         Nomina nomina = mock(Nomina.class);
         PasoFlujo paso = mock(PasoFlujo.class);
         Usuario usuario = mock(Usuario.class);
         NominaAprobacionDTO dto = mock(NominaAprobacionDTO.class);
+        NominaAprobacion entity = mock(NominaAprobacion.class);
+        doNothing().when(entity).setNomina(any(Nomina.class));
+        doNothing().when(entity).setPaso(any(PasoFlujo.class));
+        doNothing().when(entity).setUsuario(any(Usuario.class));
         when(req.idNomina()).thenReturn(1L);
         when(req.idPaso()).thenReturn(2L);
         when(req.idUsuario()).thenReturn(3L);
@@ -59,9 +63,11 @@ class NominaAprobacionServiceTest {
         when(pasoFlujoRepository.findById(2L)).thenReturn(Optional.of(paso));
         when(usuarioRepository.findById(3L)).thenReturn(Optional.of(usuario));
         when(repository.existsByNomina_IdNominaAndPaso_IdPaso(1L, 2L)).thenReturn(false);
-        when(mapper.toEntity(req)).thenReturn(entity);
+        when(mapper.toEntity(any())).thenReturn(entity);
         when(mapper.toDTO(any())).thenReturn(dto);
         when(repository.save(entity)).thenReturn(entity);
+        // Verificar que entity no es null antes de usarlo
+        assertNotNull(mapper.toEntity(req), "El mapper.toEntity(req) está devolviendo null");
         NominaAprobacionDTO result = service.crear(req);
         assertEquals(dto, result);
         verify(entity).setNomina(nomina);
@@ -133,7 +139,7 @@ class NominaAprobacionServiceTest {
         when(mapper.toDTO(entity)).thenReturn(dto);
         NominaAprobacionDTO result = service.actualizar(1L, update);
         assertEquals(dto, result);
-        verify(mapper).updateFromRequest(update, entity);
+        verify(mapper).updateFromRequest(any(NominaAprobacionUpdateRequest.class), eq(entity));
         verify(entity).setFecha(any(LocalDateTime.class));
         verify(repository).save(entity);
     }
@@ -224,4 +230,3 @@ class NominaAprobacionServiceTest {
         assertThrows(NominaAprobacionException.class, () -> service.filtrarPorUsuarioYFecha(1L, desde, hasta, pageable));
     }
 }
-

@@ -40,4 +40,12 @@
                                  baseTableName="departamento" baseColumnNames="id_jefe"
                                  referencedTableName="empleados" referencedColumnNames="id_empleado"/>
     </changeSet>
+
+    <changeSet id="022-add-estado-departamento" author="auto">
+        <addColumn tableName="departamento">
+            <column name="estado" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

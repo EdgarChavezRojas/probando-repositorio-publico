@@ -4,5 +4,6 @@ public record PuestoDTO(Long idPuesto,
                         String titulo,
                         String nivel,
                         Double salarioBase,
-                        String descripcion) {
+                        String descripcion,
+                        Boolean estado) {
 }

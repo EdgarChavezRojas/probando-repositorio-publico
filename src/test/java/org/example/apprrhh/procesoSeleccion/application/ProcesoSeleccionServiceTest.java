@@ -14,6 +14,7 @@ import org.example.apprrhh.procesoSeleccion.domain.EstadoProceso;
 import org.example.apprrhh.procesoSeleccion.domain.ProcesoSeleccion;
 import org.example.apprrhh.procesoSeleccion.domain.ProcesoSeleccionRepository;
 import org.example.apprrhh.procesoSeleccion.infrastructure.ProcesoSeleccionException;
+import org.example.apprrhh.shared.config.PaginationProperties;
 import org.example.apprrhh.vacante.domain.Vacante;
 import org.example.apprrhh.vacante.domain.VacanteRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,12 +47,15 @@ class ProcesoSeleccionServiceTest {
     private ApplicationEventPublisher publisher;
     @Mock
     private EmpleadoRepository empleadoRepository;
+    @Mock
+    private PaginationProperties paginationProperties;
     @InjectMocks
     private ProcesoSeleccionService service;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        when(paginationProperties.getPageSizeEvents()).thenReturn(10);
     }
 
     @Test

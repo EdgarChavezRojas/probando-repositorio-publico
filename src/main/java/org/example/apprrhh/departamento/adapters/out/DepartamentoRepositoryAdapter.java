@@ -44,4 +44,9 @@ public class DepartamentoRepositoryAdapter implements DepartamentoRepository {
     public List<Departamento> findByNombre(String nombre) {
         return jpa.findByNombreContainingIgnoreCase(nombre);
     }
+
+    @Override
+    public Page<Departamento> findByEstado(Boolean estado, Pageable pageable) {
+        return jpa.findByEstado(estado, pageable);
+    }
 }

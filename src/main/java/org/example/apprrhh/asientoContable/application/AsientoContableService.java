@@ -154,11 +154,6 @@ public class AsientoContableService {
                         y = page.getMediaBox().getHeight() - margin;
 
 
-                        try (PDPageContentStream cs2 = new PDPageContentStream(doc, page)) {
-                            // reimprime header simple si quieres (omitido por brevedad)
-                        }
-                        // reabrimos el stream principal
-                        // (Para simplificar, no partimos la tabla; en producción, abstrae en helpers)
                         break; // corta; para tablas largas, implementa paginación real de PDF
                     }
                     cs.beginText();

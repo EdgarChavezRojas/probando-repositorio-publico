@@ -33,7 +33,7 @@ public class OKRController {
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PostMapping
-    public ResponseEntity<OKRDTO> crear(@RequestBody OKRDTO request) {
+    public ResponseEntity<OKRDTO> crear(@RequestBody OKRRequest request) {
         return ResponseEntity.ok(service.crear(request));
     }
 
@@ -72,7 +72,7 @@ public class OKRController {
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PutMapping("/{id}")
-    public ResponseEntity<OKRDTO> actualizar(@PathVariable Long id, @RequestBody OKRDTO request) {
+    public ResponseEntity<OKRDTO> actualizar(@PathVariable Long id, @RequestBody OKRRequest request) {
         return ResponseEntity.ok(service.actualizar(id, request));
     }
 

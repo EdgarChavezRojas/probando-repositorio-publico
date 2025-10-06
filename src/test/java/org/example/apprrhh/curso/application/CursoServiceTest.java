@@ -74,9 +74,9 @@ class CursoServiceTest {
         when(request.proveedor()).thenReturn("Udemy");
         when(request.categoria()).thenReturn("TECNOLOGIA");
         when(cursoRepository.existsByTituloAndProveedor("Java", "Udemy")).thenReturn(false);
-        when(cursoMapper.toEntity(request)).thenReturn(curso);
-        when(cursoRepository.save(curso)).thenReturn(curso);
-        when(cursoMapper.toDto(curso)).thenReturn(dto);
+        when(cursoMapper.toEntity(any(CursoRequest.class))).thenReturn(curso);
+        when(cursoRepository.save(any(Curso.class))).thenReturn(curso);
+        when(cursoMapper.toDto(any(Curso.class))).thenReturn(dto);
         CursoDTO result = cursoService.create(request);
         assertEquals(dto, result);
     }
@@ -201,4 +201,3 @@ class CursoServiceTest {
         assertEquals(dto, result.getContent().getFirst());
     }
 }
-

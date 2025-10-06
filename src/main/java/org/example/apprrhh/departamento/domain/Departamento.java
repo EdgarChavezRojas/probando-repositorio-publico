@@ -32,4 +32,7 @@ public class Departamento {
 
     @OneToMany(mappedBy = "departamento", fetch = FetchType.LAZY)
     private List<Empleado> empleados = new ArrayList<>();
+
+    @Column(nullable = false)
+    private Boolean estado = true;
 }

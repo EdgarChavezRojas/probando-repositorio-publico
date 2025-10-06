@@ -46,7 +46,7 @@ class ReglaAsistenciaServiceTest {
         ReglaAsistencia entity = mock(ReglaAsistencia.class);
         ReglaAsistencia saved = mock(ReglaAsistencia.class);
         ReglaAsistenciaDTO dto = mock(ReglaAsistenciaDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
+        when(mapper.toEntity(any(ReglaAsistenciaRequest.class))).thenReturn(entity);
         when(repository.save(entity)).thenReturn(saved);
         when(mapper.toDto(saved)).thenReturn(dto);
         ReglaAsistenciaDTO result = service.create(request);
@@ -220,4 +220,3 @@ class ReglaAsistenciaServiceTest {
         assertThrows(ReglaAsistenciaException.class, () -> service.calcularMinutosTardanza(1L, LocalTime.now(), LocalTime.now()));
     }
 }
-

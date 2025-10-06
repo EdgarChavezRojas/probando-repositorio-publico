@@ -70,10 +70,11 @@ class TipoContratoServiceTest {
         TipoContrato entity = mock(TipoContrato.class);
         TipoContrato saved = mock(TipoContrato.class);
         TipoContratoDTO dto = mock(TipoContratoDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
-        when(repository.save(entity)).thenReturn(saved);
-        when(mapper.toDto(saved)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(repository.save(any())).thenReturn(saved);
+        when(mapper.toDto(any())).thenReturn(dto);
         TipoContratoDTO result = service.create(request);
+        assertNotNull(result, "El resultado no debe ser null");
         assertEquals(dto, result);
     }
 
@@ -107,4 +108,3 @@ class TipoContratoServiceTest {
         verify(repository).deleteById(1L);
     }
 }
-

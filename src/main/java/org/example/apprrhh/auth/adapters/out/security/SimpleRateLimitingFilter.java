@@ -55,7 +55,7 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
                 redisTemplate.hasKey("test");
                 log.info("Rate limiting habilitado con Redis");
             } catch (Exception e) {
-                log.warn("Redis no disponible, usando fallback en memoria: {}", e.getMessage());
+                logRedisFallback(e);
                 this.redisAvailable = false;
             }
         } else {
@@ -111,7 +111,7 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
                 return checkRateLimitInMemory(clientIP, type, maxRequests, windowMinutes);
             }
         } catch (Exception e) {
-            log.warn("Redis no disponible, usando fallback en memoria: {}", e.getMessage());
+            logRedisFallback(e);
             redisAvailable = false;
             return checkRateLimitInMemory(clientIP, type, maxRequests, windowMinutes);
         }
@@ -212,5 +212,9 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
                path.equals("/actuator/info") ||
                path.startsWith("/swagger-ui/") ||
                path.startsWith("/v3/api-docs");
+    }
+
+    private void logRedisFallback(Exception e) {
+        log.warn("Redis no disponible, usando fallback en memoria: {}", e.getMessage());
     }
 }

@@ -167,7 +167,7 @@ public class CvService {
         try (InputStream in = Files.newInputStream(filePath);
              DigestInputStream dis = new DigestInputStream(in, MessageDigest.getInstance("SHA-256"))) {
             byte[] buffer = new byte[8192];
-            while (dis.read(buffer) != -1) { }
+//            while (dis.read(buffer) != -1) { }
             byte[] digest = dis.getMessageDigest().digest();
             StringBuilder sb = new StringBuilder();
             for (byte b : digest) sb.append(String.format("%02x", b));

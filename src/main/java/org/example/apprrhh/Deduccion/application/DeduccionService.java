@@ -84,7 +84,7 @@ public class DeduccionService {
             throw new DeduccionBusinessException("El monto fijo no puede ser negativo");
         }
     }
-    private DeduccionRequest sanitizarRequest(DeduccionRequest request) {
+    DeduccionRequest sanitizarRequest(DeduccionRequest request) {
         String nombreSanitizado = ValidationUtils.sanitizeXSS(request.nombre());
         String tipoSanitizado = ValidationUtils.sanitizeXSS(request.tipo());
         return new DeduccionRequest(

@@ -73,10 +73,12 @@ class DeduccionServiceTest {
         when(request.porcentaje()).thenReturn(10.0);
         when(request.montoFijo()).thenReturn(null);
         when(request.nombre()).thenReturn("Salud");
-        when(deduccionMapper.toEntity(request)).thenReturn(deduccion);
-        when(deduccionRepository.save(deduccion)).thenReturn(deduccion);
-        when(deduccionMapper.toDto(deduccion)).thenReturn(dto);
-        DeduccionDTO result = deduccionService.create(request);
+        DeduccionService spyService = spy(deduccionService);
+        doReturn(request).when(spyService).sanitizarRequest(any(DeduccionRequest.class));
+        when(deduccionMapper.toEntity(any(DeduccionRequest.class))).thenReturn(deduccion);
+        when(deduccionRepository.save(any(Deduccion.class))).thenReturn(deduccion);
+        when(deduccionMapper.toDto(any(Deduccion.class))).thenReturn(dto);
+        DeduccionDTO result = spyService.create(request);
         assertEquals(dto, result);
     }
 

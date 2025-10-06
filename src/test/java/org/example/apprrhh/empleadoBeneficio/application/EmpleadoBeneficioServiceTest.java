@@ -44,9 +44,9 @@ class EmpleadoBeneficioServiceTest {
         EmpleadoBeneficioDTO dto = mock(EmpleadoBeneficioDTO.class);
         when(req.fechaInicio()).thenReturn(LocalDate.of(2023, 1, 1));
         when(req.fechaFin()).thenReturn(LocalDate.of(2023, 12, 31));
-        when(mapper.toEntity(req)).thenReturn(entity);
-        when(repository.save(entity)).thenReturn(saved);
-        when(mapper.toDTO(saved)).thenReturn(dto);
+        when(mapper.toEntity(any(EmpleadoBeneficioRequest.class))).thenReturn(entity);
+        when(repository.save(any(EmpleadoBeneficio.class))).thenReturn(saved);
+        when(mapper.toDTO(any(EmpleadoBeneficio.class))).thenReturn(dto);
         EmpleadoBeneficioDTO result = service.crear(req);
         assertEquals(dto, result);
     }
@@ -134,4 +134,3 @@ class EmpleadoBeneficioServiceTest {
         verify(repository).deleteById(new EmpleadoBeneficioId(1L, 2L));
     }
 }
-

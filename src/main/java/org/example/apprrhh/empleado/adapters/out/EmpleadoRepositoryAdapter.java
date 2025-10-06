@@ -60,4 +60,14 @@ public class EmpleadoRepositoryAdapter implements EmpleadoRepository {
     public boolean existsById(Long id) {
         return jpa.existsById(id);
     }
+
+    @Override
+    public boolean existsByNroDocAndTipoDoc(String nroDoc, String tipoDoc) {
+        return jpa.existsByNroDocAndTipoDoc(nroDoc, tipoDoc);
+    }
+
+    @Override
+    public Optional<Empleado> findByNroDocAndTipoDoc(String nroDoc, String tipoDoc) {
+        return jpa.findByNroDocAndTipoDoc(nroDoc, tipoDoc);
+    }
 }

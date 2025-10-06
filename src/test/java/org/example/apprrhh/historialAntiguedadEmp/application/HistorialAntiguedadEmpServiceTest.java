@@ -46,17 +46,14 @@ class HistorialAntiguedadEmpServiceTest {
     @Test
     void crear_deberiaCrearHistorial() {
         HistorialAntiguedadEmpRequest request = mock(HistorialAntiguedadEmpRequest.class);
-        when(request.idEmpleado()).thenReturn(1L);
-        when(request.aniosCalc()).thenReturn(5);
-        when(request.porcentajeAplicado()).thenReturn(BigDecimal.valueOf(10));
-        when(request.periodo()).thenReturn("2024");
-        when(repository.existsByEmpleado_IdEmpleadoAndPeriodo(1L, "2024")).thenReturn(false);
-        Empleado empleado = mock(Empleado.class);
         HistorialAntiguedadEmp entity = mock(HistorialAntiguedadEmp.class);
+        Empleado empleado = mock(Empleado.class);
         HistorialAntiguedadEmpDTO dto = mock(HistorialAntiguedadEmpDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
-        when(empleadoRepository.findById(1L)).thenReturn(Optional.of(empleado));
-        when(repository.save(entity)).thenReturn(entity);
+        when(request.idEmpleado()).thenReturn(10L);
+        when(request.porcentajeAplicado()).thenReturn(java.math.BigDecimal.valueOf(10));
+        when(mapper.toEntity(any(HistorialAntiguedadEmpRequest.class))).thenReturn(entity);
+        when(empleadoRepository.findById(10L)).thenReturn(Optional.of(empleado));
+        when(repository.save(any(HistorialAntiguedadEmp.class))).thenReturn(entity);
         when(mapper.toDTO(entity)).thenReturn(dto);
         HistorialAntiguedadEmpDTO result = service.crear(request);
         verify(entity).setEmpleado(empleado);
@@ -160,7 +157,7 @@ class HistorialAntiguedadEmpServiceTest {
         when(repository.save(existente)).thenReturn(existente);
         when(mapper.toDTO(existente)).thenReturn(dto);
         HistorialAntiguedadEmpDTO result = service.actualizar(1L, request);
-        verify(mapper).updateFromRequest(request, existente);
+        verify(mapper).updateFromRequest(any(HistorialAntiguedadEmpRequest.class), eq(existente));
         verify(existente).setEmpleado(empleado);
         verify(repository).save(existente);
         assertEquals(dto, result);
@@ -212,10 +209,15 @@ class HistorialAntiguedadEmpServiceTest {
 
     @Test
     void obtenerResumenEmpleado_deberiaRetornarResumen() {
-        ResumenAntiguedadDTO resumen = mock(ResumenAntiguedadDTO.class);
+        ResumenAntiguedadDTO resumen = new ResumenAntiguedadDTO(1L, 3L, 10, 5.5, BigDecimal.valueOf(10));
         when(repository.obtenerResumenPorEmpleado(1L)).thenReturn(Optional.of(resumen));
+        when(repository.findUltimoPorcentajeByEmpleado(1L)).thenReturn(List.of(BigDecimal.valueOf(10)));
         ResumenAntiguedadDTO result = service.obtenerResumenEmpleado(1L);
-        assertEquals(resumen, result);
+        assertEquals(resumen.idEmpleado(), result.idEmpleado());
+        assertEquals(resumen.totalPeriodos(), result.totalPeriodos());
+        assertEquals(resumen.maxAniosCalculados(), result.maxAniosCalculados());
+        assertEquals(resumen.promedioPorcentaje(), result.promedioPorcentaje());
+        assertEquals(resumen.ultimoPorcentaje(), result.ultimoPorcentaje());
     }
 
     @Test

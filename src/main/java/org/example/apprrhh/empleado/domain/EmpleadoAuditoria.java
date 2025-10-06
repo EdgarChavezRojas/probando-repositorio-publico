@@ -44,4 +44,7 @@ public class EmpleadoAuditoria extends BaseAuditEntity {
 
     @Column(name = "genero")
     private String genero;
+
+    @Column(name = "numeroTelefono")
+    private String numeroTelefono;
 }

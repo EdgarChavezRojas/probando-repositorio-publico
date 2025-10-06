@@ -17,4 +17,6 @@ public interface EmpleadoRepository {
     Page<Empleado> findBySucursalNombreContainingIgnoreCase(String nombre, Pageable pageable);
     List<Empleado> findByIdEmpleadoList(List<Long> ids) ;
     boolean existsById(Long id);
+    boolean existsByNroDocAndTipoDoc(String nroDoc, String tipoDoc);
+    Optional<Empleado> findByNroDocAndTipoDoc(String nroDoc, String tipoDoc);
 }

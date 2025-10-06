@@ -41,9 +41,9 @@ class TipoSalidaServiceTest {
         TipoSalida entity = mock(TipoSalida.class);
         TipoSalida saved = mock(TipoSalida.class);
         TipoSalidaDTO dto = mock(TipoSalidaDTO.class);
-        when(mapper.toEntity(req)).thenReturn(entity);
-        when(repo.save(entity)).thenReturn(saved);
-        when(mapper.toResponse(saved)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(repo.save(any())).thenReturn(saved);
+        when(mapper.toResponse(any())).thenReturn(dto);
         TipoSalidaDTO result = service.create(req);
         assertEquals(dto, result);
     }
@@ -144,4 +144,3 @@ class TipoSalidaServiceTest {
         assertThrows(TipoSalidaException.class, () -> service.delete(1L));
     }
 }
-

@@ -25,18 +25,19 @@ public class OKRService {
 
 
     @Transactional
-    public OKRDTO crear(OKRDTO request) {
+    public OKRDTO crear(OKRRequest request) {
         validarRequest(request, true);
-
+        String kpi = String.valueOf(calcularKpi(request));
         EvaluacionDesempeno eval = evaluacionRepo.findById(request.idEvaluacion())
                 .orElseThrow(() -> new OkrException("La evaluación no existe: " + request.idEvaluacion()));
 
-        if (repository.existsByEvaluacionAndKpi(request.idEvaluacion(), request.kpi())) {
-            throw new OkrException("El KPI ya existe para esta evaluación: " + request.kpi());
+        if (repository.existsByEvaluacionAndKpi(request.idEvaluacion(), kpi)) {
+            throw new OkrException("El KPI ya existe para esta evaluación: " + kpi);
         }
 
         OKR entity = mapper.toEntity(request);
         entity.setEvaluacion(eval);
+        entity.setKpi(kpi);
         return mapper.toDTO(repository.save(entity));
     }
 
@@ -53,29 +54,26 @@ public class OKRService {
     }
 
     @Transactional
-    public OKRDTO actualizar(Long idOkr, OKRDTO request) {
-        validarRequest(request, false);
+    public OKRDTO actualizar(Long idOkr, OKRRequest request) {
+            validarRequest(request, false);
 
-        OKR existente = repository.findById(idOkr)
+            OKR existente = repository.findById(idOkr)
                 .orElseThrow(() -> new OkrException("OKR no encontrado: " + idOkr));
 
-        if (request.idEvaluacion() != null && !request.idEvaluacion().equals(existente.getEvaluacion().getIdEvaluacion())) {
+            if (request.idEvaluacion() != null && !request.idEvaluacion().equals(existente.getEvaluacion().getIdEvaluacion())) {
 
             EvaluacionDesempeno nuevaEval = evaluacionRepo.findById(request.idEvaluacion())
                     .orElseThrow(() -> new OkrException("La evaluación no existe: " + request.idEvaluacion()));
-            if (request.kpi() != null &&
-                    repository.existsByEvaluacionAndKpi(request.idEvaluacion(), request.kpi())) {
+            String kpi = String.valueOf(calcularKpi(request));
+            existente.setKpi(kpi);
+            if (repository.existsByEvaluacionAndKpi(request.idEvaluacion(), kpi)) {
                 throw new OkrException("El KPI ya existe para la evaluación destino");
             }
             existente.setEvaluacion(nuevaEval);
-        } else if (request.kpi() != null &&
-                repository.existsByEvaluacionAndKpi(existente.getEvaluacion().getIdEvaluacion(), request.kpi()) &&
-                !request.kpi().equalsIgnoreCase(existente.getKpi())) {
-            throw new OkrException("El KPI ya existe para esta evaluación");
-        }
+            }
 
-        mapper.updateFromDto(request, existente);
-        return mapper.toDTO(repository.save(existente));
+            mapper.updateFromDto(request, existente);
+            return mapper.toDTO(repository.save(existente));
     }
 
     @Transactional
@@ -113,9 +111,8 @@ public class OKRService {
 
 
 
-    private void validarRequest(OKRDTO r, boolean crear) {
+    private void validarRequest(OKRRequest r, boolean crear) {
         try {
-            ValidationUtils.notBlank(r.kpi(), "KPI es obligatorio");
             ValidationUtils.notBlank(r.objetivo(), "Objetivo es obligatorio");
             if (crear) {
                 ValidationUtils.notNull(r.idEvaluacion(), "idEvaluacion es obligatorio");
@@ -129,5 +126,9 @@ public class OKRService {
         } catch (IllegalArgumentException e) {
             throw new OkrException(e.getMessage());
         }
+    }
+    private double calcularKpi(OKRRequest okr) {
+        if (okr.meta() == null || okr.meta() == 0 || okr.resultado() == null) return 0;
+        return (okr.resultado() / okr.meta()) * 100;
     }
 }

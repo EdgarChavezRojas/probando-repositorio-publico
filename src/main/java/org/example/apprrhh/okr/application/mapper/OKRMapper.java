@@ -13,9 +13,9 @@ public interface OKRMapper {
 
     @Mapping(target = "idOkr", ignore = true)
     @Mapping(target = "evaluacion.idEvaluacion", source = "idEvaluacion")
-    OKR toEntity(OKRDTO dto);
+    OKR toEntity(OKRRequest dto);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "evaluacion.idEvaluacion", source = "idEvaluacion")
-    void updateFromDto(OKRDTO dto, @MappingTarget OKR entity);
+    void updateFromDto(OKRRequest dto, @MappingTarget OKR entity);
 }

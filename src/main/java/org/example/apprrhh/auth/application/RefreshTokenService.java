@@ -67,20 +67,34 @@ public class RefreshTokenService {
         log.debug("Todos los tokens desactivados para usuario: {}", userId);
     }
 
+    private Optional<RefreshToken> findValidToken(String jwtToken) {
+        return refreshTokenRepository.findByJwtToken(jwtToken)
+                .filter(token -> Boolean.TRUE.equals(token.getActivo()) && token.getExpiracion().isAfter(Instant.now()));
+    }
+
+    private void logTokenInfo(RefreshToken token, String jwtToken) {
+        log.info("Token encontrado: ID={}, activo={}, expiracion={}", token.getId(), token.getActivo(), token.getExpiracion());
+        boolean activo = Boolean.TRUE.equals(token.getActivo());
+        boolean noExpirado = token.getExpiracion().isAfter(Instant.now());
+        log.info("¿Activo?: {} | ¿No expirado?: {}", activo, noExpirado);
+        boolean isExpired = token.getExpiracion().isBefore(Instant.now());
+        log.info("- Está expirado (BD): {}", isExpired);
+        try {
+            Claims claims = jwtService.parse(jwtToken);
+            log.info("Claims del JWT:");
+            log.info("- Subject: {}", claims.getSubject());
+            log.info("- Issued At: {}", claims.getIssuedAt());
+            log.info("- Expires At (JWT): {}", claims.getExpiration());
+            log.info("- Es diferente la expiración BD vs JWT: {}",
+                !token.getExpiracion().equals(claims.getExpiration().toInstant()));
+        } catch (Exception e) {
+            log.error("Error al parsear JWT: ", e);
+        }
+    }
+
     public boolean isTokenValid(String jwtToken) {
         log.info("Validando token en BD: {}", jwtToken != null ? jwtToken.substring(0, Math.min(jwtToken.length(), 50)) : "null");
-        return refreshTokenRepository.findByJwtToken(jwtToken)
-                .map(token -> {
-                    log.info("Token encontrado: ID={}, activo={}, expiracion={}", token.getId(), token.getActivo(), token.getExpiracion());
-                    boolean activo = Boolean.TRUE.equals(token.getActivo());
-                    boolean noExpirado = token.getExpiracion().isAfter(Instant.now());
-                    log.info("¿Activo?: {} | ¿No expirado?: {}", activo, noExpirado);
-                    return activo && noExpirado;
-                })
-                .orElseGet(() -> {
-                    log.warn("Token NO encontrado en BD");
-                    return false;
-                });
+        return findValidToken(jwtToken).isPresent();
     }
 
     @Transactional
@@ -92,42 +106,16 @@ public class RefreshTokenService {
                     log.debug("Token desactivado: {}", token.getId());
                 });
     }
+
     @Transactional
-    public java.util.Optional<RefreshToken> getByToken(String jwtToken) {
+    public Optional<RefreshToken> getByToken(String jwtToken) {
         log.info("=== BUSCANDO TOKEN EN BD ===");
-        log.info("Token a buscar: {}", jwtToken.substring(0, 50) + "...");
-
+        log.info("Token a buscar: {}", jwtToken.substring(0, Math.min(jwtToken.length(), 50)));
         Optional<RefreshToken> result = refreshTokenRepository.findByJwtToken(jwtToken);
-
-        if (result.isPresent()) {
-            RefreshToken token = result.get();
-            log.info("Token encontrado en BD:");
-            log.info("- ID: {}", token.getId());
-            log.info("- Usuario ID: {}", token.getUsuarioId());
-            log.info("- Activo: {}", token.getActivo());
-            log.info("- Expiración BD: {}", token.getExpiracion());
-            log.info("- Creado en: {}", token.getCreadoEn());
-
-            // Verificar si está expirado
-            boolean isExpired = token.getExpiracion().isBefore(Instant.now());
-            log.info("- Está expirado (BD): {}", isExpired);
-
-            // Intentar parsear el JWT para ver su expiración
-            try {
-                Claims claims = jwtService.parse(jwtToken);
-                log.info("Claims del JWT:");
-                log.info("- Subject: {}", claims.getSubject());
-                log.info("- Issued At: {}", claims.getIssuedAt());
-                log.info("- Expires At (JWT): {}", claims.getExpiration());
-                log.info("- Es diferente la expiración BD vs JWT: {}",
-                    !token.getExpiracion().equals(claims.getExpiration().toInstant()));
-            } catch (Exception e) {
-                log.error("Error al parsear JWT: ", e);
-            }
-        } else {
+        result.ifPresent(token -> logTokenInfo(token, jwtToken));
+        if (result.isEmpty()) {
             log.warn("Token NO encontrado en BD");
         }
-
         log.info("=== FIN BÚSQUEDA TOKEN EN BD ===");
         return result;
     }

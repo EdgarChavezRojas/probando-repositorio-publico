@@ -94,19 +94,30 @@ public class SucursalController {
         return ResponseEntity.ok(service.obtenerPorId(id));
     }
 
-    @Operation(summary = "Eliminar sucursal", description = "Elimina una sucursal por su identificador.")
+    @Operation(summary = "Activar sucursal", description = "Activa una sucursal inactiva.")
     @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Eliminado exitosamente"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "200", description = "Sucursal activada"),
         @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
     })
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(
-            @Parameter(description = "Identificador de la sucursal a eliminar", required = true, example = "1")
-            @PathVariable Long id) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<Void> activarSucursal(@PathVariable Long id) {
+        service.activarSucursal(id);
+        return ResponseEntity.ok().build();
+    }
+
+
+    @Operation(summary = "Eliminar sucursal", description = "Elimina lógicamente una sucursal (la marca como inactiva).")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Sucursal eliminada lógicamente"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         service.eliminar(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().build();
     }
 }

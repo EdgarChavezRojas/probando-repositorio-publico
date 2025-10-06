@@ -77,9 +77,9 @@ class CandidatoServiceTest {
         when(request.nombre()).thenReturn("Juan");
         when(request.apellido()).thenReturn("Pérez");
         when(candidatoRepository.existsByEmail(anyString())).thenReturn(false);
-        when(candidatoMapper.toEntity(request)).thenReturn(candidato);
-        when(candidatoRepository.save(candidato)).thenReturn(candidato);
-        when(candidatoMapper.toDto(candidato)).thenReturn(dto);
+        when(candidatoMapper.toEntity(any(CandidatoRequest.class))).thenReturn(candidato);
+        when(candidatoRepository.save(any(Candidato.class))).thenReturn(candidato);
+        when(candidatoMapper.toDto(any(Candidato.class))).thenReturn(dto);
         CandidatoDTO result = candidatoService.create(request);
         assertEquals(dto, result);
     }
@@ -148,7 +148,7 @@ class CandidatoServiceTest {
         Optional<CandidatoDTO> result = candidatoService.update(1L, request);
         assertTrue(result.isPresent());
         assertEquals(dto, result.get());
-        verify(candidatoMapper).updateEntityFromRequest(request, candidato);
+        verify(candidatoMapper).updateEntityFromRequest(any(CandidatoRequest.class), eq(candidato));
     }
 
     @Test
@@ -218,4 +218,3 @@ class CandidatoServiceTest {
         verify(candidatoRepository).deleteById(1L);
     }
 }
-

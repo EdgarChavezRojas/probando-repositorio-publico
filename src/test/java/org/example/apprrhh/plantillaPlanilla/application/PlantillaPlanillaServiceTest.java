@@ -42,9 +42,10 @@ class PlantillaPlanillaServiceTest {
         PlantillaPlanilla entity = new PlantillaPlanilla();
         PlantillaPlanilla saved = new PlantillaPlanilla();
         PlantillaPlanillaDTO dto = new PlantillaPlanillaDTO(1L, "nombre", "desc", "{}\n");
-        when(mapper.toEntity(request)).thenReturn(entity);
+        // El mapper puede recibir una copia del request, así que debe aceptar cualquier argumento
+        when(mapper.toEntity(any())).thenReturn(entity);
         when(repository.save(entity)).thenReturn(saved);
-        when(mapper.toResponse(saved)).thenReturn(dto);
+        when(mapper.toResponse(any())).thenReturn(dto);
         PlantillaPlanillaDTO result = service.create(request);
         assertEquals(dto, result);
     }

@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.Date;
 
 
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -35,6 +36,7 @@ public class JwtService {
         log.info("Fecha de expiración recibida: {}", expiration);
 
         String token = Jwts.builder()
+                .header().add("typ", "JWT").and()
                 .subject(email)
                 .issuedAt(Date.from(now))
                 .claim("role", role)

@@ -13,4 +13,5 @@ public interface DepartamentoRepository {
     void deleteById(Long id);
     boolean existsByNombre(String nombre);
     List<Departamento> findByNombre(String nombre);
+    Page<Departamento> findByEstado(Boolean estado, Pageable pageable);
 }

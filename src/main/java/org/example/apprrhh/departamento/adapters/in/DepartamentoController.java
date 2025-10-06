@@ -88,18 +88,43 @@ public class DepartamentoController {
         return ResponseEntity.ok(service.update(id, request));
     }
 
-    @Operation(summary = "Eliminar departamento", description = "Elimina un departamento por ID")
+    @Operation(summary = "Activar departamento", description = "Activa un departamento inactivo.")
     @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Eliminado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "200", description = "Departamento activado"),
         @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
     })
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@Parameter(description = "ID del departamento", required = true) @PathVariable Long id) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<Void> activar(@PathVariable Long id) {
+        service.activar(id);
+        return ResponseEntity.ok().build();
+    }
+
+
+    @Operation(summary = "Eliminar departamento", description = "Elimina lógicamente un departamento (lo marca como inactivo).")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Departamento eliminado lógicamente"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         service.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "Asignar jefe", description = "Asigna o cambia el jefe de un departamento.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Jefe asignado"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PatchMapping("/{id}/jefe/{idJefe}")
+    public ResponseEntity<Void> asignarJefe(@PathVariable Long id, @PathVariable Long idJefe) {
+        service.asignarJefe(id, idJefe);
+        return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "Buscar por nombre", description = "Busca departamentos por nombre")

@@ -91,9 +91,10 @@ class PoliticaVacacionesServiceTest {
         PoliticaVacaciones saved = mock(PoliticaVacaciones.class);
         PoliticaVacacionesDTO dto = mock(PoliticaVacacionesDTO.class);
         doNothing().when(repository).deleteById(anyLong());
-        when(mapper.toEntity(request)).thenReturn(entity);
+        // El mapper puede recibir una copia del request, así que debe aceptar cualquier argumento
+        when(mapper.toEntity(any())).thenReturn(entity);
         when(repository.save(entity)).thenReturn(saved);
-        when(mapper.toDto(saved)).thenReturn(dto);
+        when(mapper.toDto(any())).thenReturn(dto);
         when(request.nombre()).thenReturn("Test");
         when(request.reglasJson()).thenReturn("{\"prorrateo\":true,\"carryOver\":{\"maxDias\":5}}");
         when(request.diasAnuales()).thenReturn(10);

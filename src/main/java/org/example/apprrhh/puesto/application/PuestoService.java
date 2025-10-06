@@ -26,7 +26,6 @@ public class PuestoService {
     @Transactional(readOnly = true)
     public Page<PuestoDTO> findAll(Pageable pageable) {
         return puestoRepository.findAll(pageable)
-
                 .map(puestoMapper::toDto)
                 ;
     }
@@ -37,49 +36,64 @@ public class PuestoService {
                 .map(puestoMapper::toDto);
     }
 
-    private PuestoRequest sanitizeRequest(PuestoRequest request) {
-        String titulo = ValidationUtils.sanitizeXSS(request.titulo());
-        String nivel = ValidationUtils.sanitizeXSS(request.nivel());
-        String descripcion = ValidationUtils.sanitizeXSS(request.descripcion());
-        return new PuestoRequest(
-                titulo,
-                nivel,
-                request.salarioBase(),
-                descripcion
-        );
-    }
-
+    @Transactional
     public PuestoDTO create(PuestoRequest request) {
         PuestoRequest safeRequest = sanitizeRequest(request);
         validatePuestoBusinessRules(safeRequest);
+        if (puestoRepository.existsByTituloAndNivel(safeRequest.titulo(), safeRequest.nivel())) {
+            throw new PuestoBusinessException("Ya existe un puesto con ese título y nivel");
+        }
         Puesto puesto = puestoMapper.toEntity(safeRequest);
+        puesto.setEstado(true); // Siempre activo al crear
         puesto = puestoRepository.save(puesto);
         return puestoMapper.toDto(puesto);
     }
-
+    @Transactional
     public Optional<PuestoDTO> update(Long id, PuestoRequest request) {
         PuestoRequest safeRequest = sanitizeRequest(request);
         validatePuestoBusinessRules(safeRequest);
-        return puestoRepository.findById(id).map(puesto -> {
-                    puestoMapper.updateEntityFromRequest(safeRequest, puesto);
-                    Puesto updatedPuesto = puestoRepository.save(puesto);
-                    return puestoMapper.toDto(updatedPuesto);
-                });
+        Puesto puesto = puestoRepository.findById(id)
+                .orElseThrow(() -> new PuestoBusinessException("Puesto no encontrado"));
+        Puesto otro = puestoRepository.findByTituloAndNivel(safeRequest.titulo(), safeRequest.nivel());
+        if (otro != null && !otro.getIdPuesto().equals(id)) {
+            throw new PuestoBusinessException("Ya existe otro puesto con ese título y nivel");
+        }
+        puesto.setTitulo(safeRequest.titulo());
+        puesto.setNivel(safeRequest.nivel());
+        puesto.setSalarioBase(safeRequest.salarioBase());
+        puesto.setDescripcion(safeRequest.descripcion());
+        puesto.setEstado(true);
+        puesto = puestoRepository.save(puesto);
+        return Optional.of(puestoMapper.toDto(puesto));
+    }
+    @Transactional
+    public void eliminar(Long id) {
+        Puesto puesto = puestoRepository.findById(id)
+                .orElseThrow(() -> new PuestoBusinessException("Puesto no encontrado"));
+        if (Boolean.FALSE.equals(puesto.getEstado())) {
+            throw new PuestoBusinessException("El puesto ya está inactivo");
+        }
+        puesto.setEstado(false);
+        puestoRepository.save(puesto);
+    }
+    @Transactional
+    public void activar(Long id) {
+        Puesto puesto = puestoRepository.findById(id)
+                .orElseThrow(() -> new PuestoBusinessException("Puesto no encontrado"));
+        if (Boolean.TRUE.equals(puesto.getEstado())) {
+            throw new PuestoBusinessException("El puesto ya está activo");
+        }
+        puesto.setEstado(true);
+        puestoRepository.save(puesto);
     }
 
-    public void deleteById(Long id) {
-        puestoRepository.deleteById(id);
-    }
     private void validatePuestoBusinessRules(PuestoRequest request) {
-
-        if (request.salarioBase() < 1000) {
-            throw new PuestoBusinessException(
-                    String.format("El salario base no puede ser menor a %.2f", 1000.00)
-            );
+        if (request.salarioBase() == null || request.salarioBase() <= 0) {
+            throw new PuestoBusinessException("El salario base debe ser positivo");
         }
 
 
-        if (!List.of("JR", "SSR", "SR", "Lead", "Manager").contains(request.nivel().toUpperCase())) {
+        if (!List.of("JR", "SSR", "SR", "LEAD", "MANAGER").contains(request.nivel().toUpperCase())) {
             throw new PuestoBusinessException(
                     "Nivel inválido. Valores permitidos: JR, SSR, SR, Lead, Manager"
             );
@@ -97,5 +111,16 @@ public class PuestoService {
         List<String> palabrasProhibidas = List.of("temporal", "provisional", "sin beneficios");
         return palabrasProhibidas.stream()
                 .anyMatch(palabra -> descripcion.toLowerCase().contains(palabra));
+    }
+    private PuestoRequest sanitizeRequest(PuestoRequest request) {
+        String titulo = ValidationUtils.sanitizeXSS(request.titulo());
+        String nivel = ValidationUtils.sanitizeXSS(request.nivel());
+        String descripcion = ValidationUtils.sanitizeXSS(request.descripcion());
+        return new PuestoRequest(
+                titulo,
+                nivel,
+                request.salarioBase(),
+                descripcion
+        );
     }
 }

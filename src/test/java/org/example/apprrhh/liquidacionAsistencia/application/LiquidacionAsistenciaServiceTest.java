@@ -37,12 +37,16 @@ class LiquidacionAsistenciaServiceTest {
     private ApplicationEventPublisher publisher;
     @Mock
     private LiquidacionAsistenciaDetalleRepository detalleRepo;
+    @Mock
+    private org.example.apprrhh.shared.config.PaginationProperties paginationProperties;
     @InjectMocks
     private LiquidacionAsistenciaService service;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        when(paginationProperties.getPageSizeEvents()).thenReturn(10);
+        service = new LiquidacionAsistenciaService(repository, mapper, publisher, detalleRepo, paginationProperties);
     }
 
     @Test

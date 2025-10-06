@@ -20,5 +20,7 @@ public class Puesto {
     private String nivel;
     private Double salarioBase;
     private String descripcion;
+    @Column(nullable = false)
+    private Boolean estado = true; // true=activo, false=inactivo
 
 }

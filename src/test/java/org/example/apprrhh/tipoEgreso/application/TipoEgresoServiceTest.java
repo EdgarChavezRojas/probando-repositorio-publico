@@ -42,9 +42,9 @@ class TipoEgresoServiceTest {
         TipoEgreso entity = mock(TipoEgreso.class);
         TipoEgreso saved = mock(TipoEgreso.class);
         TipoEgresoDTO dto = mock(TipoEgresoDTO.class);
-        when(mapper.toEntity(req)).thenReturn(entity);
-        when(repo.save(entity)).thenReturn(saved);
-        when(mapper.toResponse(saved)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(repo.save(any())).thenReturn(saved);
+        when(mapper.toResponse(any())).thenReturn(dto);
         TipoEgresoDTO result = service.create(req);
         assertEquals(dto, result);
     }

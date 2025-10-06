@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -45,6 +46,8 @@ class SalidaEmpleadoServiceTest {
     private UsuarioRepository usuarioRepository;
     @Mock
     private NotificacionService notificacionService;
+    @Mock
+    private ApplicationEventPublisher publisher;
     @InjectMocks
     private SalidaEmpleadoService service;
 
@@ -224,7 +227,6 @@ class SalidaEmpleadoServiceTest {
         SalidaEmpleadoDTO result = service.autorizar(idSalida, idUsuario);
         assertEquals(dto, result);
         verify(salida).setAutorizadoPor(usuario);
-        verify(notificacionService).enviar(any(EnviarNotificacionRequest.class));
     }
 
     @Test

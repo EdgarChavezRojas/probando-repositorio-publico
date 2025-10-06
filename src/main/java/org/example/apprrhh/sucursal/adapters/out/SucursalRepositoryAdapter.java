@@ -6,8 +6,6 @@ import org.example.apprrhh.sucursal.domain.SucursalRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -33,5 +31,15 @@ public class SucursalRepositoryAdapter implements SucursalRepository {
     @Override
     public void deleteById(Long id) {
         jpa.deleteById(id);
+    }
+
+    @Override
+    public Optional<Sucursal> findByNombreAndDireccionAndCiudadAndPais(String nombre, String direccion, String ciudad, String pais) {
+        return jpa.findByNombreAndDireccionAndCiudadAndPais(nombre, direccion, ciudad, pais);
+    }
+
+    @Override
+    public Page<Sucursal> findByEstado(Boolean estado, Pageable pageable) {
+        return jpa.findByEstado(estado, pageable);
     }
 }

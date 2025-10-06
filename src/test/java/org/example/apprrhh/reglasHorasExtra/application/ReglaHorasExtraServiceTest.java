@@ -78,7 +78,7 @@ class ReglaHorasExtraServiceTest {
         ReglaHorasExtra entity = mock(ReglaHorasExtra.class);
         ReglaHorasExtra saved = mock(ReglaHorasExtra.class);
         ReglaHorasExtraDTO dto = mock(ReglaHorasExtraDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
+        when(mapper.toEntity(any(ReglaHorasExtraRequest.class))).thenReturn(entity);
         when(repository.save(entity)).thenReturn(saved);
         when(mapper.toDto(saved)).thenReturn(dto);
         when(repository.existsByDiaTipoIgnoreCase("laboral")).thenReturn(false);
@@ -235,4 +235,3 @@ class ReglaHorasExtraServiceTest {
         assertThrows(ReglaHorasExtraBusinessException.class, () -> service.obtenerMinutosExtra(80, 1L));
     }
 }
-

@@ -39,8 +39,9 @@ class PlantillaBoletaServiceTest {
         PlantillaBoleta entity = mock(PlantillaBoleta.class);
         PlantillaBoletaDTO dto = mock(PlantillaBoletaDTO.class);
         when(req.estructuraJson()).thenReturn("{\"key\":\"value\"}");
-        when(mapper.toEntity(req)).thenReturn(entity);
-        when(mapper.toResponse(entity)).thenReturn(dto);
+        // El mapper puede recibir una copia del request, así que debe aceptar cualquier argumento
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(mapper.toResponse(any())).thenReturn(dto);
         when(repository.save(entity)).thenReturn(entity);
         PlantillaBoletaDTO result = service.create(req);
         assertEquals(dto, result);
@@ -101,7 +102,7 @@ class PlantillaBoletaServiceTest {
         when(mapper.toResponse(entity)).thenReturn(dto);
         PlantillaBoletaDTO result = service.update(1L, req);
         assertEquals(dto, result);
-        verify(mapper).updateEntityFromRequest(req, entity);
+        verify(mapper).updateEntityFromRequest(any(PlantillaBoletaRequest.class), eq(entity));
         verify(repository).save(entity);
     }
 

@@ -45,8 +45,8 @@ class FeatureServiceTest {
         Feature entity = mock(Feature.class);
         FeatureDTO dto = mock(FeatureDTO.class);
         when(repository.existsByNombre("TestFeature")).thenReturn(false);
-        when(mapper.toEntity(request)).thenReturn(entity);
-        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toEntity(any(FeatureRequest.class))).thenReturn(entity);
+        when(repository.save(any(Feature.class))).thenReturn(entity);
         when(mapper.toDto(entity)).thenReturn(dto);
         FeatureDTO result = service.create(request);
         verify(repository).existsByNombre("TestFeature");
@@ -142,4 +142,3 @@ class FeatureServiceTest {
         assertThrows(FeatureException.class, () -> service.delete(1L));
     }
 }
-

@@ -11,4 +11,7 @@ public interface PuestoRepository {
     Optional<Puesto> findById(Long id);
     Puesto save(Puesto puesto);
     void deleteById(Long id);
+    boolean existsByTituloAndNivel(String titulo, String nivel);
+    Puesto findByTituloAndNivel(String titulo, String nivel);
+    Page<Puesto> findByEstado(Boolean estado, Pageable pageable);
 }

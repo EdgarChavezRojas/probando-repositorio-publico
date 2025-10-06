@@ -12,6 +12,7 @@ import org.example.apprrhh.evaluacionDesempeno.application.dto.EvaluacionDesempe
 import org.example.apprrhh.evaluacionDesempeno.application.mapper.EvaluacionDesempenoMapper;
 import org.example.apprrhh.evaluacionDesempeno.domain.EvaluacionDesempenoRepository;
 import org.example.apprrhh.evaluacionDesempeno.infrastructure.EvaluacionDesempenoException;
+import org.example.apprrhh.notificacion.application.event.EvaluacionDesempenoCreadaEvent;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -37,7 +38,7 @@ public class EvaluacionDesempenoService {
         repository.save(eval);
 
         // Publicar evento en lugar de enviar notificación directa
-        publisher.publishEvent(new org.example.apprrhh.notificacion.application.event.EvaluacionDesempenoCreadaEvent(
+        publisher.publishEvent(new EvaluacionDesempenoCreadaEvent(
                 eval.getEmpleado().getIdEmpleado(),
                 eval.getPeriodo()
         ));

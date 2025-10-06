@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+
 import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
 
 @Service
@@ -26,23 +28,7 @@ public class EmpleadoService {
 
     @Transactional
     public EmpleadoDTO crear(EmpleadoRequest req) {
-
-        String safeNroDoc = sanitizeXSS(req.nroDoc());
-        String safeTipoDoc = sanitizeXSS(req.tipoDoc());
-        String safeGenero = req.genero() != null ? sanitizeXSS(req.genero()) : null;
-
-        EmpleadoRequest safeReq = new EmpleadoRequest(
-            req.idSucursal(),
-            req.idDepartamento(),
-            req.idPuesto(),
-            safeNroDoc,
-            safeTipoDoc,
-            req.fechaNac(),
-            safeGenero,
-            req.fechaIngreso()
-        );
-        validarDocUnico(safeReq.nroDoc(), Pageable.unpaged());
-        var empleado = mapper.toEntity(safeReq);
+        Empleado empleado = buildAndValidateEmpleado(null, req);
         empleado.setEstado(EstadoEmpleado.VIGENTE);
         empleado = repository.save(empleado);
         publisher.publishEvent(new EmpleadoEstadoEvent(empleado.getIdEmpleado(), empleado.getEstado()));
@@ -56,14 +42,7 @@ public class EmpleadoService {
     public Page<EmpleadoDTO> listar(Pageable pageable) {
         return repository.findAll(pageable).map(mapper::toDto);
     }
-    @Transactional
-    public void eliminar(Long id) {
-        var empleado = getById(id);
-        if (empleado.getEstado() == EstadoEmpleado.VIGENTE) {
-            throw new EmpleadoException("No se puede eliminar un empleado vigente");
-        }
-        repository.deleteById(id);
-    }
+
 
     @Transactional
     public EmpleadoDTO activar(Long id) {
@@ -131,9 +110,107 @@ public class EmpleadoService {
     }
 
 
-    private void validarDocUnico(String nroDoc, Pageable pageable) {
-        if (!repository.findByNroDoc(nroDoc, pageable).isEmpty()) {
-            throw new EmpleadoException("Ya existe un empleado con documento " + ": " + nroDoc);
+    @Transactional
+    public void cambiarEstado(Long id, EstadoEmpleado nuevoEstado) {
+        Empleado empleado = repository.findById(id)
+            .orElseThrow(() -> new EmpleadoException("Empleado no encontrado"));
+        if (empleado.getEstado() == nuevoEstado) {
+            throw new EmpleadoException("El empleado ya está en estado " + nuevoEstado);
+        }
+        empleado.setEstado(nuevoEstado);
+        repository.save(empleado);
+        publisher.publishEvent(new EmpleadoEstadoEvent(empleado.getIdEmpleado(), nuevoEstado));
+    }
+
+    @Transactional
+    public void eliminarLogico(Long id) {
+        Empleado empleado = repository.findById(id)
+            .orElseThrow(() -> new EmpleadoException("Empleado no encontrado"));
+        if (empleado.getEstado() == EstadoEmpleado.RETIRADO) {
+            throw new EmpleadoException("El empleado ya está retirado");
+        }
+        empleado.setEstado(EstadoEmpleado.RETIRADO);
+        repository.save(empleado);
+        publisher.publishEvent(new EmpleadoEstadoEvent(empleado.getIdEmpleado(), EstadoEmpleado.RETIRADO));
+    }
+
+    @Transactional
+    public EmpleadoDTO update(Long id, EmpleadoRequest req) {
+        Empleado empleadoExistente = getById(id);
+        Empleado empleadoActualizado = buildAndValidateEmpleado(empleadoExistente, req);
+        empleadoActualizado.setIdEmpleado(id); // Mantener el mismo id
+        empleadoActualizado.setEstado(empleadoExistente.getEstado()); // Mantener el estado actual
+        empleadoActualizado = repository.save(empleadoActualizado);
+        return mapper.toDto(empleadoActualizado);
+    }
+
+
+    private Empleado buildAndValidateEmpleado(Empleado empleadoExistente, EmpleadoRequest req) {
+        String safeNroDoc = sanitizeXSS(req.nroDoc());
+        String safeTipoDoc = sanitizeXSS(req.tipoDoc());
+        String safeGenero = req.genero() != null ? sanitizeXSS(req.genero()) : null;
+        String safeTelefono = req.numeroTelefono() != null ? sanitizeXSS(req.numeroTelefono()) : null;
+        EmpleadoRequest safeReq = new EmpleadoRequest(
+            req.idSucursal(),
+            req.idDepartamento(),
+            req.idPuesto(),
+            safeNroDoc,
+            safeTipoDoc,
+            req.fechaNac(),
+            safeGenero,
+            safeTelefono,
+            req.fechaIngreso()
+        );
+        if (empleadoExistente == null ||
+            !empleadoExistente.getNroDoc().equals(safeNroDoc) ||
+            !empleadoExistente.getTipoDoc().equals(safeTipoDoc)) {
+            validarDocUnico(safeNroDoc, safeTipoDoc);
+        }
+        validarFechas(safeReq.fechaNac(), safeReq.fechaIngreso());
+        validarFormatoDocumento(safeReq.tipoDoc(), safeReq.nroDoc());
+        Empleado empleado = empleadoExistente != null ? empleadoExistente : new Empleado();
+        Empleado datosMapeados = mapper.toEntity(safeReq);
+        empleado.setSucursal(datosMapeados.getSucursal());
+        empleado.setDepartamento(datosMapeados.getDepartamento());
+        empleado.setPuesto(datosMapeados.getPuesto());
+        empleado.setNroDoc(safeNroDoc);
+        empleado.setTipoDoc(safeTipoDoc);
+        empleado.setFechaNac(safeReq.fechaNac());
+        empleado.setGenero(safeGenero);
+        empleado.setNumeroTelefono(safeTelefono);
+        empleado.setFechaIngreso(safeReq.fechaIngreso());
+        return empleado;
+    }
+
+    private void validarDocUnico(String nroDoc, String tipoDoc) {
+        if (repository.existsByNroDocAndTipoDoc(nroDoc, tipoDoc)) {
+            throw new EmpleadoException("Ya existe un empleado con ese tipo y número de documento");
+        }
+    }
+
+    private void validarFechas(LocalDate fechaNac, LocalDate fechaIngreso) {
+        if (fechaNac == null || fechaIngreso == null) {
+            throw new EmpleadoException("Las fechas de nacimiento e ingreso son obligatorias");
+        }
+        if (fechaNac.isAfter(fechaIngreso)) {
+            throw new EmpleadoException("La fecha de nacimiento no puede ser posterior a la fecha de ingreso");
+        }
+        if (fechaNac.isAfter(LocalDate.now().minusYears(18))) {
+            throw new EmpleadoException("El empleado debe ser mayor de edad");
+        }
+        if (fechaIngreso.isAfter(LocalDate.now())) {
+            throw new EmpleadoException("La fecha de ingreso no puede ser futura");
+        }
+    }
+
+
+    private void validarFormatoDocumento(String tipoDoc, String nroDoc) {
+        // Ejemplo de validación simple, puedes expandir según país/tipo
+        if (tipoDoc.equalsIgnoreCase("CI") && !nroDoc.matches("\\d{7,8}")) {
+            throw new EmpleadoException("El número de CI debe tener 7 u 8 dígitos");
+        }
+        if (tipoDoc.equalsIgnoreCase("PASAPORTE") && nroDoc.length() < 6) {
+            throw new EmpleadoException("El número de pasaporte es demasiado corto");
         }
     }
 

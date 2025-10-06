@@ -1,13 +1,11 @@
 package org.example.apprrhh.solicitud.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.example.apprrhh.shared.domain.BaseAuditEntity;
 
 
+@EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "solicitud_auditoria")
 @Data

@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface EmpleadoJpaRepository extends JpaRepository<Empleado,Long> {
     Page<Empleado> findByNroDoc(String nroDoc, Pageable pageable) ;
@@ -15,4 +16,8 @@ public interface EmpleadoJpaRepository extends JpaRepository<Empleado,Long> {
     Page<Empleado> findByDepartamentoNombreContainingIgnoreCase(String nombre, Pageable pageable) ;
     Page<Empleado> findBySucursalNombreContainingIgnoreCase(String nombre, Pageable pageable) ;
     List<Empleado> findByIdEmpleadoIn(Collection<Long> ids) ;
+
+    boolean existsByNroDocAndTipoDoc(String nroDoc, String tipoDoc);
+
+    Optional<Empleado> findByNroDocAndTipoDoc(String nroDoc, String tipoDoc);
 }

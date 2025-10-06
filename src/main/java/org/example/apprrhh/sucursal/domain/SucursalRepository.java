@@ -11,4 +11,6 @@ public interface SucursalRepository {
     Optional<Sucursal> findById(Long id);
     Page<Sucursal> findAll(Pageable pageable);
     void deleteById(Long id);
+    Optional<Sucursal> findByNombreAndDireccionAndCiudadAndPais(String nombre, String direccion, String ciudad, String pais);
+    Page<Sucursal> findByEstado(Boolean estado, Pageable pageable);
 }

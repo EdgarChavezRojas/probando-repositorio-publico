@@ -10,5 +10,6 @@ public record ContratoRequest(@NotNull Long idEmpleado,
                               @NotNull Long idTipoContrato,
                               @NotNull LocalDate fechaInicio,
                               LocalDate fechaFin,
-                              @NotNull @Positive BigDecimal salario) {
+                              @NotNull @Positive BigDecimal salario,
+                              String pdfContrato) { // Campo opcional para adjuntar PDF
 }

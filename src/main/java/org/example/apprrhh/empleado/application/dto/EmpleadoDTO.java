@@ -12,6 +12,7 @@ public record EmpleadoDTO(Long idEmpleado,
                           String tipoDoc,
                           LocalDate fechaNac,
                           String genero,
+                          String numeroTelefono,
                           LocalDate fechaIngreso,
                           EstadoEmpleado estado
                          ) {

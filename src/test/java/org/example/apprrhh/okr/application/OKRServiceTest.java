@@ -37,12 +37,11 @@ class OKRServiceTest {
 
     @Test
     void crear_deberiaCrearOKR() {
-        OKRDTO req = mock(OKRDTO.class);
+        OKRRequest req = mock(OKRRequest.class);
         EvaluacionDesempeno eval = mock(EvaluacionDesempeno.class);
         OKR entity = mock(OKR.class);
         OKRDTO dto = mock(OKRDTO.class);
         when(req.idEvaluacion()).thenReturn(1L);
-        when(req.kpi()).thenReturn("KPI1");
         when(req.objetivo()).thenReturn("Obj");
         when(req.meta()).thenReturn(10.0);
         when(req.resultado()).thenReturn(5.0);
@@ -59,24 +58,11 @@ class OKRServiceTest {
 
     @Test
     void crear_deberiaLanzarExcepcionSiEvaluacionNoExiste() {
-        OKRDTO req = mock(OKRDTO.class);
+        OKRRequest req = mock(OKRRequest.class);
         when(req.idEvaluacion()).thenReturn(1L);
-        when(req.kpi()).thenReturn("KPI1");
         when(req.objetivo()).thenReturn("Obj");
         when(req.meta()).thenReturn(10.0);
         when(evaluacionRepo.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(OkrException.class, () -> service.crear(req));
-    }
-
-    @Test
-    void crear_deberiaLanzarExcepcionSiKPIYaExiste() {
-        OKRDTO req = mock(OKRDTO.class);
-        when(req.idEvaluacion()).thenReturn(1L);
-        when(req.kpi()).thenReturn("KPI1");
-        when(req.objetivo()).thenReturn("Obj");
-        when(req.meta()).thenReturn(10.0);
-        when(evaluacionRepo.findById(1L)).thenReturn(Optional.of(mock(EvaluacionDesempeno.class)));
-        when(repository.existsByEvaluacionAndKpi(1L, "KPI1")).thenReturn(true);
         assertThrows(OkrException.class, () -> service.crear(req));
     }
 
@@ -110,13 +96,12 @@ class OKRServiceTest {
 
     @Test
     void actualizar_deberiaActualizarOKR() {
-        OKRDTO req = mock(OKRDTO.class);
+        OKRRequest req = mock(OKRRequest.class);
         OKR existente = mock(OKR.class);
         EvaluacionDesempeno nuevaEval = mock(EvaluacionDesempeno.class);
         OKRDTO dto = mock(OKRDTO.class);
         when(repository.findById(1L)).thenReturn(Optional.of(existente));
         when(req.idEvaluacion()).thenReturn(2L);
-        when(req.kpi()).thenReturn("KPI2");
         when(req.objetivo()).thenReturn("Obj2");
         when(req.meta()).thenReturn(20.0);
         when(evaluacionRepo.findById(2L)).thenReturn(Optional.of(nuevaEval));
@@ -134,7 +119,7 @@ class OKRServiceTest {
 
     @Test
     void actualizar_deberiaLanzarExcepcionSiNoExiste() {
-        OKRDTO req = mock(OKRDTO.class);
+        OKRRequest req = mock(OKRRequest.class);
         when(repository.findById(1L)).thenReturn(Optional.empty());
         assertThrows(OkrException.class, () -> service.actualizar(1L, req));
     }

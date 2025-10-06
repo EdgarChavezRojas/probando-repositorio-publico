@@ -53,14 +53,19 @@ public class Empleado {
     @Column(nullable = false)
     private String tipoDoc;
 
+    @Column(nullable = false)
     private LocalDate fechaNac;
 
     private String genero;
 
     @Column(nullable = false)
+    private String numeroTelefono;
+
+    @Column(nullable = false)
     private LocalDate fechaIngreso;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EstadoEmpleado estado;
 
     @OneToOne(mappedBy = "jefe")

@@ -8,6 +8,7 @@ import org.example.apprrhh.empleado.domain.EstadoEmpleado;
 import org.example.apprrhh.notificacion.application.event.VacanteEstadoEvent;
 import org.example.apprrhh.puesto.domain.Puesto;
 import org.example.apprrhh.puesto.domain.PuestoRepository;
+import org.example.apprrhh.shared.config.PaginationProperties;
 import org.example.apprrhh.vacante.application.dto.VacanteDTO;
 import org.example.apprrhh.vacante.application.dto.VacanteRequest;
 import org.example.apprrhh.vacante.application.mapper.VacanteMapper;
@@ -46,12 +47,15 @@ class VacanteServiceTest {
     private ApplicationEventPublisher publisher;
     @Mock
     private EmpleadoRepository empleadoRepository;
+    @Mock
+    private PaginationProperties paginationProperties;
     @InjectMocks
     private VacanteService service;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+        when(paginationProperties.getPageSizeEvents()).thenReturn(10); // Valor por defecto para evitar el NPE
     }
 
     @Test

@@ -43,9 +43,9 @@ class TipoDependienteServiceTest {
         TipoDependiente entity = mock(TipoDependiente.class);
         TipoDependiente saved = mock(TipoDependiente.class);
         TipoDependienteDTO dto = mock(TipoDependienteDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
-        when(repo.save(entity)).thenReturn(saved);
-        when(mapper.toDto(saved)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(repo.save(any())).thenReturn(saved);
+        when(mapper.toDto(any())).thenReturn(dto);
         TipoDependienteDTO result = service.create(request);
         assertEquals(dto, result);
     }
@@ -121,4 +121,3 @@ class TipoDependienteServiceTest {
         assertThrows(TipoDependienteException.class, () -> service.delete(1L));
     }
 }
-

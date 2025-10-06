@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.notificacion.application.channel.EmailNotificationChannel;
 import org.example.apprrhh.notificacion.application.channel.InAppNotificationChannel;
-import org.example.apprrhh.notificacion.application.channel.NotificacionChannel;
 import org.example.apprrhh.notificacion.application.channel.PushNotificationChannel;
 import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
 import org.example.apprrhh.notificacion.application.dto.NotificacionDTO;
@@ -42,9 +41,6 @@ public class NotificacionService {
     private final NotificacionMapper mapper;
     private final NotificacionAuditoriaService auditoriaService;
 
-    private final PushNotificationChannel pushChannel;
-    private final EmailNotificationChannel emailChannel;
-    private final InAppNotificationChannel inAppChannel;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
@@ -165,14 +161,6 @@ public class NotificacionService {
             // Registrar auditoría de token desactivado
             auditoriaService.registrarTokenDesactivado(dt.getIdDeviceToken(), token);
         });
-    }
-
-    private NotificacionChannel resolveChannel(CanalNotificacion canal) {
-        return switch (canal) {
-            case PUSH -> pushChannel;
-            case EMAIL -> emailChannel;
-            case INAPP -> inAppChannel;
-        };
     }
 
     private UserInfo getCurrentUserInfo() {

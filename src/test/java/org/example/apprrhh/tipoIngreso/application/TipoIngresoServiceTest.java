@@ -42,9 +42,9 @@ class TipoIngresoServiceTest {
         TipoIngreso entity = mock(TipoIngreso.class);
         TipoIngreso saved = mock(TipoIngreso.class);
         TipoIngresoDTO dto = mock(TipoIngresoDTO.class);
-        when(mapper.toEntity(req)).thenReturn(entity);
-        when(repo.save(entity)).thenReturn(saved);
-        when(mapper.toResponse(saved)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(repo.save(any())).thenReturn(saved);
+        when(mapper.toResponse(any())).thenReturn(dto);
         TipoIngresoDTO result = service.create(req);
         assertEquals(dto, result);
     }
@@ -146,4 +146,3 @@ class TipoIngresoServiceTest {
         assertThrows(TipoIngresoException.class, () -> service.delete(1L));
     }
 }
-

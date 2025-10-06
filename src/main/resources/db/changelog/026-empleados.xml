@@ -22,17 +22,25 @@
                 <constraints nullable="false"/>
             </column>
             <column name="nro_doc" type="VARCHAR(255)">
-                <constraints nullable="false"/>
+                <constraints nullable="false" unique="true"/>
             </column>
             <column name="tipo_doc" type="VARCHAR(255)">
                 <constraints nullable="false"/>
             </column>
-            <column name="fecha_nac" type="DATE"/>
+            <column name="fecha_nac" type="DATE">
+            <constraints nullable="false"/>
+            </column>
             <column name="genero" type="VARCHAR(255)"/>
+            <column name="numero_telefono" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
             <column name="fecha_ingreso" type="DATE">
                 <constraints nullable="false"/>
             </column>
-            <column name="estado" type="VARCHAR(255)"/>
+            <column name="estado" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="id_usuario" type="BIGINT"/>
         </createTable>
 
@@ -40,7 +48,7 @@
             <column name="nro_doc"/>
         </createIndex>
 
-        <!-- foreign keys moved to guarded changeSets below to avoid ALTER TABLE errors -->
+
     </changeSet>
 
     <changeSet id="026-add-fk-empleado-sucursal" author="auto">

@@ -24,14 +24,18 @@
             <column name="pais" type="VARCHAR(100)">
                 <constraints nullable="false"/>
             </column>
-            <column name="estado" type="BOOLEAN">
-                <constraints nullable="false"/>
-            </column>
         </createTable>
 
         <createIndex indexName="uk_sucursal_nombre" tableName="sucursales" unique="true">
             <column name="nombre"/>
         </createIndex>
+    </changeSet>
+    <changeSet id="072-add-estado-sucursales" author="auto">
+        <addColumn tableName="sucursales">
+            <column name="estado" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
     </changeSet>
 </databaseChangeLog>
 

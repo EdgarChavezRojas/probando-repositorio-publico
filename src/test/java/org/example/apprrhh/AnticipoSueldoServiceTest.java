@@ -88,7 +88,7 @@ class AnticipoSueldoServiceTest {
 
         when(empleadoRepository.findById(request.idEmpleado())).thenReturn(Optional.of(empleado));
         when(repository.existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(anyLong(), anyList())).thenReturn(false);
-        when(mapper.toEntity(request)).thenReturn(anticipo);
+        when(mapper.toEntity(any(AnticipoSueldoRequest.class))).thenReturn(anticipo);
         when(repository.save(any(AnticipoSueldo.class))).thenReturn(anticipo);
 
         service.crear(request);

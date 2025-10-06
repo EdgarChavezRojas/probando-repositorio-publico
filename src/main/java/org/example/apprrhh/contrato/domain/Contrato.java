@@ -46,4 +46,7 @@ public class Contrato {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoContrato estado;
+
+    @Column(name = "pdf_contrato")
+    private String pdfContrato; // Ruta/URL del PDF firmado, opcional
 }

@@ -61,4 +61,16 @@
                                  baseTableName="contrato" baseColumnNames="id_empleado"
                                  referencedTableName="empleados" referencedColumnNames="id_empleado"/>
     </changeSet>
+
+    <changeSet id="015-add-pdf-contrato" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="contrato"/>
+            <not>
+                <columnExists tableName="contrato" columnName="pdf_contrato"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="contrato">
+            <column name="pdf_contrato" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

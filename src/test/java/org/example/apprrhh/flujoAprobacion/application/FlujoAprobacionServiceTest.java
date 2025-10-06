@@ -43,8 +43,8 @@ class FlujoAprobacionServiceTest {
         when(request.activo()).thenReturn(true);
         FlujoAprobacion entity = mock(FlujoAprobacion.class);
         FlujoAprobacionDTO dto = mock(FlujoAprobacionDTO.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
-        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toEntity(any(FlujoAprobacionRequest.class))).thenReturn(entity);
+        when(repository.save(any(FlujoAprobacion.class))).thenReturn(entity);
         when(mapper.toResponse(entity)).thenReturn(dto);
         FlujoAprobacionDTO result = service.create(request);
         verify(repository).save(entity);
@@ -106,4 +106,3 @@ class FlujoAprobacionServiceTest {
         assertThrows(FlujoAprobacionException.class, () -> service.cambiarEstado(1L, true));
     }
 }
-

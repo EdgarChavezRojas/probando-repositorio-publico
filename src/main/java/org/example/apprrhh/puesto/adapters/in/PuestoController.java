@@ -63,11 +63,30 @@ public class PuestoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @Operation(summary = "Eliminar puesto", description = "Elimina un puesto por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminado") })
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@Parameter(description = "ID del puesto a eliminar", required = true) @PathVariable Long id) {
-        puestoService.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @Operation(summary = "Activar puesto", description = "Activa un puesto inactivo.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Puesto activado"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<Void> activar(@PathVariable Long id) {
+        puestoService.activar(id);
+        return ResponseEntity.ok().build();
     }
+
+    @Operation(summary = "Eliminar puesto", description = "Elimina lógicamente un puesto (lo marca como inactivo).")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Puesto eliminado lógicamente"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    })
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/eliminar")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        puestoService.eliminar(id);
+        return ResponseEntity.ok().build();
+    }
+
 }

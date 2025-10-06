@@ -53,7 +53,7 @@ class ModeloIAServiceTest {
         when(request.metricas()).thenReturn(Map.of("accuracy", 0.95));
         when(repository.existsByNombreAndVersion(anyString(), anyString())).thenReturn(false);
         ModeloIA entity = mock(ModeloIA.class);
-        when(mapper.toEntity(request)).thenReturn(entity);
+        when(mapper.toEntity(any(ModeloIARequest.class))).thenReturn(entity);
         when(objectMapper.writeValueAsString(any())).thenReturn("{\"accuracy\":0.95}");
         ModeloIA saved = mock(ModeloIA.class);
         when(repository.save(entity)).thenReturn(saved);

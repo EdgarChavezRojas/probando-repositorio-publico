@@ -47,7 +47,8 @@ class OptimTurnosServiceTest {
         when(req.parametrosJson()).thenReturn("{}");
         when(req.resultadoJson()).thenReturn("{}");
         when(repository.existsByPeriodoAndModelo("2024-01", 1L)).thenReturn(false);
-        when(mapper.toEntity(req)).thenReturn(entity);
+        // El mapper puede recibir una copia del request, así que debe aceptar cualquier argumento
+        when(mapper.toEntity(any())).thenReturn(entity);
         when(mapper.toDTO(any())).thenReturn(dto);
         when(repository.save(entity)).thenReturn(entity);
         OptimTurnosDTO result = service.crear(req);
@@ -111,7 +112,7 @@ class OptimTurnosServiceTest {
         OptimTurnosDTO result = service.actualizar(1L, req);
         assertEquals(dto, result);
         verify(existente).setModelo(modelo);
-        verify(mapper).updateFromRequest(req, existente);
+        verify(mapper).updateFromRequest(any(OptimTurnosRequest.class), eq(existente));
         verify(repository).save(existente);
     }
 

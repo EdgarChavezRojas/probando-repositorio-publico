@@ -34,4 +34,19 @@ public class PuestoRepositoryAdapter implements PuestoRepository {
     public void deleteById(Long id) {
         puestoJpaRepository.deleteById(id);
     }
+
+    @Override
+    public boolean existsByTituloAndNivel(String titulo, String nivel) {
+        return puestoJpaRepository.existsByTituloAndNivel(titulo, nivel);
+    }
+
+    @Override
+    public Puesto findByTituloAndNivel(String titulo, String nivel) {
+        return puestoJpaRepository.findByTituloAndNivel(titulo, nivel);
+    }
+
+    @Override
+    public Page<Puesto> findByEstado(Boolean estado, Pageable pageable) {
+        return puestoJpaRepository.findByEstado(estado, pageable);
+    }
 }

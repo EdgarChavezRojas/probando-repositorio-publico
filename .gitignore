@@ -14,8 +14,6 @@ service-account*.json
 # Variables de entorno y configuraciones locales
 .env
 .env.*
-!.env.example
-!.env.production.example
 config/secrets/
 src/main/resources/application.properties
 src/main/resources/Certs/

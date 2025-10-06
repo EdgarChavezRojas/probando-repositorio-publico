@@ -28,6 +28,13 @@ public class DepartamentoService {
         DepartamentoRequest requestSanitizado = sanitizarRequest(request);
         validarNombreUnico(requestSanitizado.nombre());
         Departamento depto = mapper.toEntity(requestSanitizado);
+
+        if (requestSanitizado.idJefe() != null) {
+            depto.setJefe(empleadoRepository.findById(requestSanitizado.idJefe())
+                .orElseThrow(() -> new DepartamentoException("Jefe no encontrado: " + requestSanitizado.idJefe())));
+        } else {
+            depto.setJefe(null);
+        }
         return mapper.toDto(repository.save(depto));
     }
 
@@ -56,10 +63,13 @@ public class DepartamentoService {
         }
         depto.setNombre(requestSanitizado.nombre());
         depto.setDescripcion(requestSanitizado.descripcion());
-        depto.setJefe(empleadoRepository.findById(requestSanitizado.idJefe()).orElseThrow(
-                () -> new DepartamentoException("Jefe no encontrado" + requestSanitizado.idJefe()
-        )));
-
+        // Asignar jefe solo si se envía idJefe
+        if (requestSanitizado.idJefe() != null) {
+            depto.setJefe(empleadoRepository.findById(requestSanitizado.idJefe())
+                .orElseThrow(() -> new DepartamentoException("Jefe no encontrado: " + requestSanitizado.idJefe())));
+        } else {
+            depto.setJefe(null);
+        }
         return mapper.toDto(repository.save(depto));
     }
     @Transactional(readOnly = true)
@@ -70,11 +80,40 @@ public class DepartamentoService {
                 .toList();
     }
     @Transactional
-    public void delete(Long id) {
-        if (repository.findById(id).isEmpty()) {
-            throw new DepartamentoException("Departamento no encontrado");
+    public void activar(Long id) {
+        Departamento depto = repository.findById(id)
+            .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+        if (Boolean.TRUE.equals(depto.getEstado())) {
+            throw new DepartamentoException("El departamento ya está activo");
         }
-        repository.deleteById(id);
+        depto.setEstado(true);
+        repository.save(depto);
+    }
+
+
+    @Transactional
+    public void delete(Long id) {
+        Departamento depto = repository.findById(id)
+            .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+        if (Boolean.FALSE.equals(depto.getEstado())) {
+            throw new DepartamentoException("No se puede eliminar un departamento inactivo");
+        }
+        depto.setEstado(false); // Eliminación lógica
+        repository.save(depto);
+    }
+
+    @Transactional
+    public void asignarJefe(Long idDepartamento, Long idJefe) {
+        Departamento depto = repository.findById(idDepartamento)
+            .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+        var jefe = empleadoRepository.findById(idJefe)
+            .orElseThrow(() -> new DepartamentoException("Jefe no encontrado"));
+        // Validación opcional: jefe debe estar en el departamento
+        if (depto.getEmpleados() != null && !depto.getEmpleados().contains(jefe)) {
+            throw new DepartamentoException("El jefe debe pertenecer al departamento");
+        }
+        depto.setJefe(jefe);
+        repository.save(depto);
     }
 
 
@@ -84,7 +123,7 @@ public class DepartamentoService {
         }
     }
 
-    private DepartamentoRequest sanitizarRequest(DepartamentoRequest request) {
+    DepartamentoRequest sanitizarRequest(DepartamentoRequest request) {
         String nombreSanitizado = ValidationUtils.sanitizeXSS(request.nombre());
         String descripcionSanitizada = ValidationUtils.sanitizeXSS(request.descripcion());
         return new DepartamentoRequest(

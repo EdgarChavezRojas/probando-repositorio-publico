@@ -47,7 +47,7 @@ class EmpleadoServiceTest {
         EmpleadoDTO dto = mock(EmpleadoDTO.class);
         when(req.nroDoc()).thenReturn("123");
         when(repository.findByNroDoc(eq("123"), any(Pageable.class))).thenReturn(Page.empty());
-        when(mapper.toEntity(req)).thenReturn(empleado);
+        when(mapper.toEntity(any(EmpleadoRequest.class))).thenReturn(empleado); // Cambio aquí
         when(repository.save(empleado)).thenReturn(saved);
         when(saved.getIdEmpleado()).thenReturn(1L);
         when(saved.getEstado()).thenReturn(EstadoEmpleado.VIGENTE);
@@ -241,4 +241,3 @@ class EmpleadoServiceTest {
         assertEquals(dto, result.getContent().getFirst());
     }
 }
-

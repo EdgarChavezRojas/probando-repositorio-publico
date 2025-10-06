@@ -2,12 +2,10 @@ package org.example.apprrhh.notificacion.application;
 
 import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
-import org.example.apprrhh.notificacion.application.channel.EmailNotificationChannel;
-import org.example.apprrhh.notificacion.application.channel.InAppNotificationChannel;
-import org.example.apprrhh.notificacion.application.channel.PushNotificationChannel;
 import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
 import org.example.apprrhh.notificacion.application.dto.NotificacionDTO;
 import org.example.apprrhh.notificacion.application.dto.RegistrarTokenRequest;
+import org.example.apprrhh.notificacion.application.event.NotificacionCreadaEvent;
 import org.example.apprrhh.notificacion.application.mapper.NotificacionMapper;
 import org.example.apprrhh.notificacion.domain.*;
 import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
@@ -15,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -32,15 +31,14 @@ class NotificacionServiceTest {
     @Mock DeviceTokenRepository tokenRepo;
     @Mock EmpleadoRepository empleadoRepo;
     @Mock NotificacionMapper mapper;
-    @Mock PushNotificationChannel pushChannel;
-    @Mock EmailNotificationChannel emailChannel;
-    @Mock InAppNotificationChannel inAppChannel;
+    @Mock NotificacionAuditoriaService auditoriaService;
+    @Mock ApplicationEventPublisher eventPublisher;
     NotificacionService service;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        service = new NotificacionService(notiRepo, tokenRepo, empleadoRepo, mapper, pushChannel, emailChannel, inAppChannel);
+        service = new NotificacionService(notiRepo, tokenRepo, empleadoRepo, mapper, auditoriaService, eventPublisher);
     }
 
     @Test
@@ -53,13 +51,16 @@ class NotificacionServiceTest {
         when(req.mensaje()).thenReturn("Mensaje");
         when(req.canal()).thenReturn(CanalNotificacion.PUSH);
         when(empleadoRepo.findById(1L)).thenReturn(Optional.of(emp));
-        when(mapper.toDTO(any())).thenReturn(dto);
         when(notiRepo.save(any())).thenReturn(n);
+        when(mapper.toDTO(n)).thenReturn(dto);
         when(n.getIdNotificacion()).thenReturn(10L);
-        doNothing().when(pushChannel).enviar(any());
+        doNothing().when(auditoriaService).registrarCreacion(anyLong(), any(), any(), any(), any());
+        doNothing().when(eventPublisher).publishEvent(any());
         NotificacionDTO result = service.enviar(req);
         assertEquals(dto, result);
         verify(notiRepo).save(any());
+        verify(auditoriaService).registrarCreacion(anyLong(), any(), any(), any(), any());
+        verify(eventPublisher).publishEvent(any(NotificacionCreadaEvent.class));
     }
 
     @Test
@@ -70,38 +71,39 @@ class NotificacionServiceTest {
         assertThrows(NotificacionException.class, () -> service.enviar(req));
     }
 
+
     @Test
-    void dispatchAsync_deberiaEnviarYActualizarEstado() {
+    void enviar_deberiaSerializarDataJson() {
+        Empleado emp = mock(Empleado.class);
+        EnviarNotificacionRequest req = mock(EnviarNotificacionRequest.class);
         Notificacion n = mock(Notificacion.class);
-        when(notiRepo.findById(1L)).thenReturn(Optional.of(n));
-        when(n.getCanal()).thenReturn(CanalNotificacion.PUSH);
-        doNothing().when(pushChannel).enviar(n);
-        when(notiRepo.save(n)).thenReturn(n);
-        service.dispatchAsync(1L);
-        verify(n).setEstado(EstadoNotificacion.ENVIADO);
-        verify(notiRepo).save(n);
+        NotificacionDTO dto = mock(NotificacionDTO.class);
+        Map<String, Object> data = Map.of("key", "value");
+        when(req.idEmpleado()).thenReturn(1L);
+        when(req.mensaje()).thenReturn("Mensaje");
+        when(req.canal()).thenReturn(CanalNotificacion.PUSH);
+        when(req.dataJson()).thenReturn(data.toString());
+        when(empleadoRepo.findById(1L)).thenReturn(Optional.of(emp));
+        when(notiRepo.save(any())).thenReturn(n);
+        when(mapper.toDTO(n)).thenReturn(dto);
+        when(n.getIdNotificacion()).thenReturn(10L);
+        doNothing().when(auditoriaService).registrarCreacion(anyLong(), any(), any(), any(), any());
+        doNothing().when(eventPublisher).publishEvent(any());
+        NotificacionDTO result = service.enviar(req);
+        assertEquals(dto, result);
+        verify(notiRepo).save(any());
     }
 
     @Test
-    void dispatchAsync_deberiaMarcarFallidoSiExcepcion() {
-        Notificacion n = mock(Notificacion.class);
-        when(notiRepo.findById(1L)).thenReturn(Optional.of(n));
-        when(n.getCanal()).thenReturn(CanalNotificacion.PUSH);
-        doThrow(new RuntimeException()).when(pushChannel).enviar(n);
-        when(notiRepo.save(n)).thenReturn(n);
-        service.dispatchAsync(1L);
-        verify(n).setEstado(EstadoNotificacion.FALLIDO);
-        verify(notiRepo).save(n);
-    }
-
-    @Test
-    void marcarLeida_deberiaActualizarEstado() {
+    void marcarLeida_deberiaActualizarEstadoYRegistrarAuditoria() {
         Notificacion n = mock(Notificacion.class);
         when(notiRepo.findById(1L)).thenReturn(Optional.of(n));
         when(notiRepo.save(n)).thenReturn(n);
+        doNothing().when(auditoriaService).registrarMarcadoLeido(anyLong(), any(), any(), any(), any());
         service.marcarLeida(1L);
         verify(n).setEstado(EstadoNotificacion.LEIDO);
         verify(notiRepo).save(n);
+        verify(auditoriaService).registrarMarcadoLeido(anyLong(), any(), any(), any(), any());
     }
 
     @Test
@@ -138,6 +140,8 @@ class NotificacionServiceTest {
         assertEquals(dto, result.getContent().getFirst());
     }
 
+
+
     @Test
     void analyticsPorEstado_deberiaRetornarMapa() {
         Object[] row1 = new Object[]{EstadoNotificacion.ENVIADO, 5L};
@@ -150,16 +154,20 @@ class NotificacionServiceTest {
     }
 
     @Test
-    void registrarToken_deberiaRegistrarToken() {
+    void registrarToken_deberiaRegistrarTokenYAuditoria() {
         RegistrarTokenRequest req = mock(RegistrarTokenRequest.class);
         Empleado emp = mock(Empleado.class);
+        DeviceToken token = mock(DeviceToken.class);
         when(req.idEmpleado()).thenReturn(1L);
         when(req.token()).thenReturn("token");
         when(req.plataforma()).thenReturn("android");
         when(empleadoRepo.findById(1L)).thenReturn(Optional.of(emp));
         when(tokenRepo.existsByToken("token")).thenReturn(false);
+        when(tokenRepo.save(any())).thenReturn(token);
+        doNothing().when(auditoriaService).registrarTokenRegistrado(any(), any(), any(), any(), any(), any());
         service.registrarToken(req);
         verify(tokenRepo).save(any());
+        verify(auditoriaService).registrarTokenRegistrado(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -173,24 +181,28 @@ class NotificacionServiceTest {
         when(tokenRepo.existsByToken("token")).thenReturn(true);
         service.registrarToken(req);
         verify(tokenRepo, never()).save(any());
+        verify(auditoriaService, never()).registrarTokenRegistrado(any(), any(), any(), any(), any(), any());
     }
 
     @Test
     void registrarToken_deberiaLanzarExcepcionSiEmpleadoNoExiste() {
         RegistrarTokenRequest req = mock(RegistrarTokenRequest.class);
         when(req.idEmpleado()).thenReturn(1L);
+        when(tokenRepo.existsByToken(any())).thenReturn(false);
         when(empleadoRepo.findById(1L)).thenReturn(Optional.empty());
         assertThrows(NotificacionException.class, () -> service.registrarToken(req));
     }
 
     @Test
-    void desactivarToken_deberiaDesactivarToken() {
+    void desactivarToken_deberiaDesactivarTokenYRegistrarAuditoria() {
         DeviceToken token = mock(DeviceToken.class);
         when(tokenRepo.findByToken("token")).thenReturn(Optional.of(token));
         when(tokenRepo.save(token)).thenReturn(token);
+        doNothing().when(auditoriaService).registrarTokenDesactivado(any(), any());
         service.desactivarToken("token");
         verify(token).setActivo(false);
         verify(tokenRepo).save(token);
+        verify(auditoriaService).registrarTokenDesactivado(any(), any());
     }
 
     @Test
@@ -198,6 +210,6 @@ class NotificacionServiceTest {
         when(tokenRepo.findByToken("token")).thenReturn(Optional.empty());
         service.desactivarToken("token");
         verify(tokenRepo, never()).save(any());
+        verify(auditoriaService, never()).registrarTokenDesactivado(any(), any());
     }
 }
-

@@ -76,7 +76,8 @@ class PuestoServiceTest {
         Puesto entity = mock(Puesto.class);
         Puesto saved = mock(Puesto.class);
         PuestoDTO dto = mock(PuestoDTO.class);
-        when(puestoMapper.toEntity(request)).thenReturn(entity);
+        // El mapper puede recibir una copia del request, así que debe aceptar cualquier argumento
+        when(puestoMapper.toEntity(any())).thenReturn(entity);
         when(puestoRepository.save(entity)).thenReturn(saved);
         when(puestoMapper.toDto(saved)).thenReturn(dto);
         PuestoDTO result = puestoService.create(request);
@@ -148,4 +149,3 @@ class PuestoServiceTest {
         verify(puestoRepository).deleteById(1L);
     }
 }
-

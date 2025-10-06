@@ -44,8 +44,8 @@ class ParametroAntiguedadServiceTest {
         when(req.aniosDesde()).thenReturn(1);
         when(req.aniosHasta()).thenReturn(5);
         when(req.porcentaje()).thenReturn(10.0);
-        when(mapper.toEntity(req)).thenReturn(entity);
-        when(mapper.toDto(entity)).thenReturn(dto);
+        when(mapper.toEntity(any())).thenReturn(entity);
+        when(mapper.toDto(any())).thenReturn(dto);
         when(repo.save(entity)).thenReturn(entity);
         ParametroAntiguedadDTO result = service.create(req);
         assertEquals(dto, result);
@@ -158,4 +158,3 @@ class ParametroAntiguedadServiceTest {
         assertThrows(ParametroAntiguedadException.class, () -> service.findByRangoVigencia(LocalDate.of(2024,12,31), LocalDate.of(2024,1,1), pageable));
     }
 }
-
