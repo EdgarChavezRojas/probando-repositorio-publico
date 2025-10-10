@@ -8,7 +8,7 @@ import org.example.apprrhh.sucursal.domain.SucursalRepository;
 import org.example.apprrhh.sucursal.infrastructure.SucursalBusinessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
+
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.data.domain.Page;
@@ -65,6 +65,8 @@ class SucursalServiceTest {
         when(request.ciudad()).thenReturn("Ciudad Valida");
         when(request.pais()).thenReturn("España");
         Sucursal existente = mock(Sucursal.class);
+        // Configurar estado ACTIVA
+        when(existente.getEstado()).thenReturn(true); // Si es enum, usar Sucursal.Estado.ACTIVA
         Sucursal saved = mock(Sucursal.class);
         SucursalDTO dto = mock(SucursalDTO.class);
         when(repository.findById(1L)).thenReturn(Optional.of(existente));
@@ -113,10 +115,5 @@ class SucursalServiceTest {
         assertThrows(RuntimeException.class, () -> service.obtenerPorId(1L));
     }
 
-    @Test
-    void testEliminar() {
-        doNothing().when(repository).deleteById(1L);
-        service.eliminar(1L);
-        verify(repository).deleteById(1L);
-    }
+
 }

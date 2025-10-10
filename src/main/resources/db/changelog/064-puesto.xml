@@ -18,5 +18,11 @@
             <column name="descripcion" type="VARCHAR(255)"/>
         </createTable>
     </changeSet>
+    <changeSet id="065-add-estado-puesto" author="auto">
+        <addColumn tableName="puesto">
+            <column name="estado" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
-

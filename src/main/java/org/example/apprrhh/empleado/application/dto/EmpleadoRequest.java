@@ -10,7 +10,7 @@ public record EmpleadoRequest(@NotNull Long idSucursal,
                               @NotNull Long idPuesto,
                               @NotBlank String nroDoc,
                               @NotBlank String tipoDoc,
-                              @NotBlank LocalDate fechaNac,
+                              @NotNull LocalDate fechaNac,
                               @NotBlank String genero,
                               @NotNull String numeroTelefono,
                               @NotNull LocalDate fechaIngreso) {

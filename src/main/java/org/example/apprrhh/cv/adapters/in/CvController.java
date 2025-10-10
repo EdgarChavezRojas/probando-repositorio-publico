@@ -160,4 +160,20 @@ public class CvController {
         service.eliminar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Actualizar un CV", description = "Actualiza el CV por ID con el archivo PDF proporcionado.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "CV actualizado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
+        @ApiResponse(responseCode = "401", description = "No autorizado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "404", description = "CV no encontrado"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @PutMapping(value = "/{idCv}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public CvDTO actualizarCv(
+            @PathVariable Long idCv,
+            @RequestPart("file") MultipartFile file) {
+        return service.actualizarConArchivo(idCv, file);
+    }
 }

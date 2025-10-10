@@ -14,7 +14,7 @@ public record SignupRequest(
 
         @NotBlank
         @Size(min = 4, max = 30)
-        @Pattern(regexp = "^[a-zA-Z0-9._-]+$")
+        @Pattern(regexp = "^[a-zA-Z0-9._\\- ]+$")
         String username
 ) {
 }

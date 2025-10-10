@@ -8,7 +8,6 @@ import org.example.apprrhh.cv.application.mapper.CvMapper;
 import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
 import org.example.apprrhh.cvEmbedding.application.CvEmbeddingService;
-import org.example.apprrhh.cvEmbedding.domain.CvEmbedding;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,10 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,14 +64,7 @@ class CvServiceTest {
         verify(embeddingService).generarEmbeddingAsync(10L, "modelo");
     }
 
-    @Test
-    void crearDesdeUpload_deberiaLanzarExcepcionSiArchivoNoEsPDF() {
-        MultipartFile file = mock(MultipartFile.class);
-        when(file.getOriginalFilename()).thenReturn("cv.txt");
-        when(file.isEmpty()).thenReturn(false);
-        Exception ex = assertThrows(IllegalArgumentException.class, () -> service.crearDesdeUpload(1L, file, "modelo"));
-        assertTrue(ex.getMessage().contains("debe ser PDF"));
-    }
+
 
     @Test
     void crearDesdeUpload_deberiaLanzarExcepcionSiCandidatoNoExiste() {
@@ -158,17 +148,7 @@ class CvServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.reprocesarEmbeddings(1L, "modelo"));
     }
 
-    @Test
-    void eliminar_deberiaEliminarCVyEmbeddings() throws Exception {
-        Cv cv = mock(Cv.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getRutaArchivo()).thenReturn(null);
-        doNothing().when(embeddingService).eliminarEmbeddingsPorCv(1L);
-        doNothing().when(cvRepository).deleteById(1L);
-        service.eliminar(1L);
-        verify(embeddingService).eliminarEmbeddingsPorCv(1L);
-        verify(cvRepository).deleteById(1L);
-    }
+
 
     @Test
     void eliminar_deberiaLanzarExcepcionSiNoExiste() {

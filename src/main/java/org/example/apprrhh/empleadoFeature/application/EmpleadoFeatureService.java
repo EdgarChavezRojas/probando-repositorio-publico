@@ -13,7 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -68,6 +67,17 @@ public class EmpleadoFeatureService {
             throw new EmpleadoFeatureException("El idFeature debe ser válido");
         }
         return repository.findById_IdFeature(idFeature, pageable).map(mapper::toDTO);
+    }
+    @Transactional
+    public EmpleadoFeatureDTO actualizar(Long idEmpleado, Long idFeature, EmpleadoFeatureRequest request) {
+        validarRequest(request);
+        EmpleadoFeatureId id = new EmpleadoFeatureId(idEmpleado, idFeature);
+        repository.findById(id)
+                .orElseThrow(() -> new EmpleadoFeatureException("Feature no encontrada"));
+        EmpleadoFeature actualizado = mapper.toEntity(request);
+        actualizado.setIdEmpleadoFeature(id);
+        actualizado = repository.save(actualizado);
+        return mapper.toDTO(actualizado);
     }
     private void validarRequest(EmpleadoFeatureRequest request) {
         if (request.ts().isAfter(LocalDateTime.now())) {

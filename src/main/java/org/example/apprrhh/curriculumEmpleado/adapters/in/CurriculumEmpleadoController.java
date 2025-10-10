@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.curriculumEmpleado.application.CurriculumEmpleadoService;
 import org.example.apprrhh.curriculumEmpleado.application.dto.CurriculumEmpleadoDTO;
+
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -136,5 +137,20 @@ public class CurriculumEmpleadoController {
         }
     }
 
+    @Operation(summary = "Actualizar curriculum", description = "Actualiza un curriculum existente y opcionalmente reemplaza el PDF.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Curriculum actualizado", content = @Content(schema = @Schema(implementation = CurriculumEmpleadoDTO.class))),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
+        @ApiResponse(responseCode = "401", description = "No autenticado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @PutMapping(value = "/{idCvEmp}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public CurriculumEmpleadoDTO actualizar(
+            @PathVariable Long idCvEmp,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        return service.actualizarConArchivo(idCvEmp, file);
+    }
 
 }

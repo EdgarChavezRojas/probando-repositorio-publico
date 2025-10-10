@@ -23,7 +23,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
@@ -142,14 +141,83 @@ public class JwtSecurityConfig {
     public JwtDecoder jwtDecoderLocal(RSAPublicKey publicKey) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(publicKey).build();
 
-        // Default validator de expiración, issuer, etc.
-        OAuth2TokenValidator<Jwt> defaultValidator = JwtValidators.createDefault();
+        // NO usar el validador por defecto que causa el error de conversión URL
+        // OAuth2TokenValidator<Jwt> defaultValidator = JwtValidators.createDefault();
 
-        // Validador personalizado que verifica si el token está activo en la BD
+        // Validador personalizado que maneja TODOS los claims correctamente
         OAuth2TokenValidator<Jwt> customValidator = jwt -> {
             try {
                 String tokenValue = jwt.getTokenValue();
                 log.info("Validando token JWT: {}", tokenValue != null ? tokenValue.substring(0, Math.min(tokenValue.length(), 50)) : "null");
+
+                // Obtener el leeway configurado
+                long leewaySeconds = Long.parseLong(env.getProperty("security.jwt.leeway-seconds", "10"));
+                Instant now = Instant.now();
+
+                // Validar audience (aud)
+                String expectedAudience = env.getProperty("security.jwt.audience", "APPRRHH-Client");
+                if (jwt.getAudience() == null || !jwt.getAudience().contains(expectedAudience)) {
+                    log.warn("Token con audience inválido: expected={}, actual={}", expectedAudience, jwt.getAudience());
+                    return OAuth2TokenValidatorResult.failure(
+                            new OAuth2Error("invalid_token", "Audience inválido", null)
+                    );
+                }
+
+                // Validar issuer (iss) - acceder directamente al claim como string
+                String expectedIssuer = env.getProperty("security.jwt.issuer", "APPRRHH-System");
+                String actualIssuer = jwt.getClaimAsString("iss");
+                if (!expectedIssuer.equals(actualIssuer)) {
+                    log.warn("Token con issuer inválido: expected={}, actual={}", expectedIssuer, actualIssuer);
+                    return OAuth2TokenValidatorResult.failure(
+                            new OAuth2Error("invalid_token", "Issuer inválido", null)
+                    );
+                }
+
+                // Validar expiración (exp) con leeway
+                if (jwt.getExpiresAt() != null) {
+                    Instant expirationWithLeeway = jwt.getExpiresAt().plusSeconds(leewaySeconds);
+                    if (now.isAfter(expirationWithLeeway)) {
+                        log.warn("El token ha expirado (con leeway): expiresAt={}, now={}, leeway={}s",
+                                jwt.getExpiresAt(), now, leewaySeconds);
+                        return OAuth2TokenValidatorResult.failure(
+                                new OAuth2Error("invalid_token", "El token ha expirado", null)
+                        );
+                    }
+                }
+
+                // Validar not before (nbf) con leeway
+                if (jwt.getNotBefore() != null) {
+                    Instant notBeforeWithLeeway = jwt.getNotBefore().minusSeconds(leewaySeconds);
+                    if (now.isBefore(notBeforeWithLeeway)) {
+                        log.warn("Token no válido aún (nbf con leeway): notBefore={}, now={}, leeway={}s",
+                                jwt.getNotBefore(), now, leewaySeconds);
+                        return OAuth2TokenValidatorResult.failure(
+                                new OAuth2Error("invalid_token", "Token no válido aún", null)
+                        );
+                    }
+                }
+
+                // Validar issued at (iat) con leeway para evitar tokens del futuro
+                if (jwt.getIssuedAt() != null) {
+                    Instant issuedAtWithLeeway = jwt.getIssuedAt().minusSeconds(leewaySeconds);
+                    if (now.isBefore(issuedAtWithLeeway)) {
+                        log.warn("Token emitido en el futuro (iat con leeway): issuedAt={}, now={}, leeway={}s",
+                                jwt.getIssuedAt(), now, leewaySeconds);
+                        return OAuth2TokenValidatorResult.failure(
+                                new OAuth2Error("invalid_token", "Token emitido en el futuro", null)
+                        );
+                    }
+                }
+
+                // Validar subject (sub) - obligatorio
+                if (jwt.getSubject() == null || jwt.getSubject().trim().isEmpty()) {
+                    log.warn("Token sin subject válido");
+                    return OAuth2TokenValidatorResult.failure(
+                            new OAuth2Error("invalid_token", "Subject requerido", null)
+                    );
+                }
+
+                // Validar si el token está activo en la BD
                 if (!refreshTokenService.isTokenValid(tokenValue)) {
                     log.warn("Token inactivo o no encontrado en la base de datos");
                     return OAuth2TokenValidatorResult.failure(
@@ -165,26 +233,20 @@ public class JwtSecurityConfig {
                             new OAuth2Error("invalid_token", "Token emitido antes del último login/logout", null)
                     );
                 }
-                if (jwt.getExpiresAt() != null && Instant.now().isAfter(jwt.getExpiresAt())) {
-                    log.warn("El token ha expirado. expiresAt={}, now={}", jwt.getExpiresAt(), Instant.now());
-                    return OAuth2TokenValidatorResult.failure(
-                            new OAuth2Error("invalid_token", "El token ha expirado", null)
-                    );
-                }
+
             } catch (Exception e) {
                 log.error("Error al validar token: {}", e.getMessage());
                 return OAuth2TokenValidatorResult.failure(
                         new OAuth2Error("invalid_token", "Error al validar token: " + e.getMessage(), null)
                 );
             }
-            log.info("Token JWT válido");
+            log.info("Token JWT válido con todos los claims verificados (con leeway de {}s aplicado)",
+                    Long.parseLong(env.getProperty("security.jwt.leeway-seconds", "30")));
             return OAuth2TokenValidatorResult.success();
         };
 
-        OAuth2TokenValidator<Jwt> validator =
-                new DelegatingOAuth2TokenValidator<>(defaultValidator, customValidator);
-
-        decoder.setJwtValidator(validator);
+        // Usar SOLO el validador personalizado para evitar conflictos
+        decoder.setJwtValidator(customValidator);
         return decoder;
     }
 

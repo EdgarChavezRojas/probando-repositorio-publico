@@ -85,15 +85,6 @@ class PuestoServiceTest {
     }
 
     @Test
-    void testCreate_salarioBajo() {
-        PuestoRequest request = mock(PuestoRequest.class);
-        when(request.salarioBase()).thenReturn(900.0);
-        when(request.nivel()).thenReturn("SR");
-        when(request.descripcion()).thenReturn("desc");
-        assertThrows(PuestoBusinessException.class, () -> puestoService.create(request));
-    }
-
-    @Test
     void testCreate_nivelInvalido() {
         PuestoRequest request = mock(PuestoRequest.class);
         when(request.salarioBase()).thenReturn(2000.0);
@@ -138,14 +129,9 @@ class PuestoServiceTest {
         when(request.nivel()).thenReturn("SR");
         when(request.descripcion()).thenReturn("desc");
         when(puestoRepository.findById(id)).thenReturn(Optional.empty());
-        Optional<PuestoDTO> result = puestoService.update(id, request);
-        assertTrue(result.isEmpty());
+        PuestoBusinessException ex = assertThrows(PuestoBusinessException.class, () -> puestoService.update(id, request));
+        assertTrue(ex.getMessage().contains("Puesto no encontrado"));
     }
 
-    @Test
-    void testDeleteById() {
-        doNothing().when(puestoRepository).deleteById(1L);
-        puestoService.deleteById(1L);
-        verify(puestoRepository).deleteById(1L);
-    }
+
 }

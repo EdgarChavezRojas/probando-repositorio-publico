@@ -284,15 +284,17 @@ public class EmpleadoController {
         return ResponseEntity.ok(auditoria);
     }
 
-    @Operation(summary = "Actualizar empleado", description = "Actualiza los datos personales y relaciones de un empleado")
+    @Operation(summary = "Actualizar empleado", description = "Actualiza los datos de un empleado existente")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Empleado actualizado"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
+        @ApiResponse(responseCode = "401", description = "No autorizado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "404", description = "Empleado no encontrado"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     @PutMapping("/{id}")
     public ResponseEntity<EmpleadoDTO> update(@PathVariable Long id, @RequestBody @Valid EmpleadoRequest req) {
         return ResponseEntity.ok(service.update(id, req));
     }
 }
-

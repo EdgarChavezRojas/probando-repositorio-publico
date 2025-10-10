@@ -48,6 +48,25 @@ public class FlujoAprobacionService {
         return mapper.toResponse(repository.save(flujo));
     }
 
+    @Transactional(readOnly = true)
+    public FlujoAprobacionDTO obtenerPorId(Long id) {
+        FlujoAprobacion flujo = repository.findById(id)
+                .orElseThrow(() -> new FlujoAprobacionException("Flujo no encontrado"));
+        return mapper.toResponse(flujo);
+    }
+
+    @Transactional
+    public FlujoAprobacionDTO actualizar(Long id, FlujoAprobacionRequest req) {
+        FlujoAprobacion flujo = repository.findById(id)
+                .orElseThrow(() -> new FlujoAprobacionException("Flujo no encontrado"));
+        FlujoAprobacionRequest safeReq = sanitizeRequest(req);
+        validarFlujo(safeReq);
+        flujo.setNombre(safeReq.nombre());
+        flujo.setDescripcion(safeReq.descripcion());
+        flujo.setActivo(safeReq.activo());
+        return mapper.toResponse(repository.save(flujo));
+    }
+
     private void validarFlujo(FlujoAprobacionRequest req) {
         try {
             ValidationUtils.notBlank(req.nombre(), "El nombre del flujo es obligatorio");

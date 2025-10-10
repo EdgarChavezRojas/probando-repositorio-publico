@@ -89,4 +89,36 @@ public class FlujoAprobacionController {
             @Parameter(description = "Estado activo/inactivo", required = true) @RequestParam boolean activo) {
         return ResponseEntity.ok(service.cambiarEstado(id, activo));
     }
+
+    @Operation(summary = "Obtener flujo por ID", description = "Obtiene un flujo de aprobación por su ID")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "OK"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "401", description = "No autenticado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @GetMapping("/{id}")
+    public ResponseEntity<FlujoAprobacionDTO> obtenerPorId(@Parameter(description = "ID del flujo", required = true) @PathVariable Long id) {
+        return ResponseEntity.ok(service.obtenerPorId(id));
+    }
+
+    @Operation(summary = "Actualizar flujo", description = "Actualiza los datos de un flujo de aprobación")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Actualizado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "401", description = "No autenticado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<FlujoAprobacionDTO> actualizar(
+            @Parameter(description = "ID del flujo", required = true) @PathVariable Long id,
+            @RequestBody(description = "Datos actualizados del flujo",
+                required = true,
+                content = @Content(schema = @Schema(implementation = FlujoAprobacionRequest.class)))
+            @org.springframework.web.bind.annotation.RequestBody FlujoAprobacionRequest req) {
+        return ResponseEntity.ok(service.actualizar(id, req));
+    }
 }

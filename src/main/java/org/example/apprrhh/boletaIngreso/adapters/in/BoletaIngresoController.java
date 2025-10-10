@@ -217,4 +217,22 @@ public class BoletaIngresoController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(service.exportarBoletaIngresosPdf(idBoleta));
     }
+
+    @Operation(summary = "Actualizar boleta ingreso", description = "Actualiza una boleta ingreso existente.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Boleta ingreso actualizada", content = @Content(schema = @Schema(implementation = BoletaIngresoDTO.class))),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
+        @ApiResponse(responseCode = "401", description = "No autenticado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @PutMapping("/{boletaId}/{ingresoId}")
+    public ResponseEntity<BoletaIngresoDTO> actualizar(
+            @PathVariable Long boletaId,
+            @PathVariable Long ingresoId,
+            @Valid @RequestBody BoletaIngresoRequest request) {
+        return ResponseEntity.ok(service.update(new BoletaIngresoId(boletaId, ingresoId), request));
+    }
 }
+

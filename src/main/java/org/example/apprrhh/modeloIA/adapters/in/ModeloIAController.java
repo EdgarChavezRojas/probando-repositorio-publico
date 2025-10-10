@@ -132,7 +132,7 @@ public class ModeloIAController {
             @ApiResponse(responseCode = "401", description = "No autorizado"),
             @ApiResponse(responseCode = "403", description = "Prohibido"),
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
-    @GetMapping("/{tipo}")
+    @GetMapping("/tipo/{tipo}")
     public ResponseEntity<Page<ModeloIADTO>> buscarporTipo(
             @Parameter(description = "Tipo de modelo", example = "CLASIFICACION") @PathVariable String tipo, @Parameter(description = "Parámetros de paginación") Pageable pageable) {
         TipoModelo tipoModelo = TipoModelo.valueOf(tipo.toUpperCase());

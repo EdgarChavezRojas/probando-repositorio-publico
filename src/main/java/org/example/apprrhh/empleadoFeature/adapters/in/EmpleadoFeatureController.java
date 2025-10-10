@@ -139,4 +139,21 @@ public class EmpleadoFeatureController {
     ) {
         return ResponseEntity.ok(service.listarPorFeature(idFeature, pageable));
     }
+
+    @Operation(summary = "Actualizar feature de empleado", description = "Actualiza el valor de un feature para un empleado")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Feature actualizado"),
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
+        @ApiResponse(responseCode = "401", description = "No autenticado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "404", description = "No encontrado"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @PutMapping("/{idEmpleado}/{idFeature}")
+    public ResponseEntity<EmpleadoFeatureDTO> actualizar(
+            @PathVariable Long idEmpleado,
+            @PathVariable Long idFeature,
+            @Valid @RequestBody EmpleadoFeatureRequest request) {
+        return ResponseEntity.ok(service.actualizar(idEmpleado, idFeature, request));
+    }
 }

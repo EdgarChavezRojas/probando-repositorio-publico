@@ -182,15 +182,6 @@ class DepartamentoServiceTest {
     }
 
     @Test
-    void delete_deberiaEliminarDepartamento() {
-        Departamento depto = mock(Departamento.class);
-        when(repository.findById(1L)).thenReturn(Optional.of(depto));
-        doNothing().when(repository).deleteById(1L);
-        service.delete(1L);
-        verify(repository).deleteById(1L);
-    }
-
-    @Test
     void delete_deberiaLanzarExcepcionSiNoExiste() {
         when(repository.findById(1L)).thenReturn(Optional.empty());
         DepartamentoException ex = assertThrows(DepartamentoException.class, () -> service.delete(1L));

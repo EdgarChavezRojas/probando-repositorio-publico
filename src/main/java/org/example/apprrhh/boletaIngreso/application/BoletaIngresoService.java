@@ -21,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -65,6 +66,19 @@ public class BoletaIngresoService {
 
         return mapper.toDTO(repository.save(existente));
     }
+    @Transactional
+    public BoletaIngresoDTO update(BoletaIngresoId id, BoletaIngresoRequest request) {
+        validarRequest(request);
+        BoletaIngreso boleta = repository.findById(id)
+            .orElseThrow(() -> new BoletaIngresoException("Boleta ingreso no encontrada"));
+        // Validar que los IDs del request coincidan con los del path
+        if (!id.getBoletaId().equals(request.idBoleta()) || !id.getIngresoId().equals(request.idIngreso())) {
+            throw new BoletaIngresoException("Los IDs del request no coinciden con los del path");
+        }
+        boleta.setMonto(request.monto());
+        // Si hay otros campos editables, agregarlos aquí
+        return mapper.toDTO(repository.save(boleta));
+    }
 
     @Transactional
     public void delete(BoletaIngresoId id) {
@@ -101,79 +115,29 @@ public class BoletaIngresoService {
         List<BoletaIngreso> ingresos = repository.findAll().stream()
                 .filter(bi -> bi.getBoletaPago().getIdBoletaPago().equals(idBoleta))
                 .toList();
-
         if (ingresos.isEmpty()) {
             throw new BoletaIngresoException("No existen ingresos para la boleta con ID " + idBoleta);
         }
-
-        try (PDDocument document = new PDDocument();
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             PDPage page = new PDPage(PDRectangle.A4);
             document.addPage(page);
-
             try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
                 int margin = 50;
                 int yStart = 750;
-
-                // 🔹 Encabezado
-                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yStart);
-                contentStream.showText("Reporte de Ingresos - Boleta #" + idBoleta);
-                contentStream.endText();
-
-                // 🔹 Información empleado
                 Empleado empleado = ingresos.getFirst().getBoletaPago().getEmpleado();
-                yStart -= 30;
-
-                contentStream.setFont(PDType1Font.HELVETICA, 12);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(margin, yStart);
-                contentStream.showText("Empleado: " + empleado.getPuesto() +
-                        " | DNI: " + empleado.getNroDoc());
-                contentStream.endText();
-
-                // 🔹 Dibujar tabla
-                yStart -= 50;
-                int tableTopY = yStart;
-                int rowHeight = 20;
-                int colWidth1 = 350; // Columna ingreso
-                int colWidth2 = 100; // Columna monto
-                int tableWidth = colWidth1 + colWidth2;
-
-                // Encabezado tabla
-                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
-                drawCell(contentStream, margin, tableTopY, colWidth1, rowHeight, "Ingreso");
-                drawCell(contentStream, margin + colWidth1, tableTopY, colWidth2, rowHeight, "Monto");
-
-                // Filas
-                contentStream.setFont(PDType1Font.HELVETICA, 12);
-                int yPosition = tableTopY - rowHeight;
-                BigDecimal total = BigDecimal.ZERO;
-
-                for (BoletaIngreso ingreso : ingresos) {
-                    drawCell(contentStream, margin, yPosition, colWidth1, rowHeight,
-                            ingreso.getIngresoEmpleado().getTipoIngreso().getDescripcion());
-                    drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight,
-                            ingreso.getMonto().toString());
-
-                    total = total.add(ingreso.getMonto());
-                    yPosition -= rowHeight;
-                }
-
-                // Total
-                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
-                drawCell(contentStream, margin, yPosition, colWidth1, rowHeight, "TOTAL");
-                drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight, total.toString());
+                yStart = dibujarEncabezado(contentStream, margin, yStart, idBoleta);
+                yStart = dibujarInfoEmpleado(contentStream, margin, yStart, empleado);
+                dibujarTablaIngresos(contentStream, margin, yStart - 50, ingresos);
             }
-
             document.save(out);
             return out.toByteArray();
         } catch (IOException e) {
             throw new BoletaIngresoException("Error al generar PDF: " + e.getMessage());
         }
     }
+
+
+
     @Transactional(readOnly = true)
     public BigDecimal obtenerConsolidadoPorBoleta(Long idBoleta) {
         if (idBoleta == null || idBoleta <= 0) throw new BoletaIngresoException("ID de boleta inválido");
@@ -232,5 +196,46 @@ public class BoletaIngresoService {
         contentStream.newLineAtOffset(x + 5, y + 5); // pequeño margen
         contentStream.showText(text != null ? text : "");
         contentStream.endText();
+    }
+    private int dibujarEncabezado(PDPageContentStream contentStream, int margin, int y, Long idBoleta) throws IOException {
+        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
+        contentStream.beginText();
+        contentStream.newLineAtOffset(margin, y);
+        contentStream.showText("Reporte de Ingresos - Boleta #" + idBoleta);
+        contentStream.endText();
+        return y - 30;
+    }
+
+    private int dibujarInfoEmpleado(PDPageContentStream contentStream, int margin, int y, Empleado empleado) throws IOException {
+        contentStream.setFont(PDType1Font.HELVETICA, 12);
+        contentStream.beginText();
+        contentStream.newLineAtOffset(margin, y);
+        contentStream.showText("Empleado: " + empleado.getPuesto() + " | DNI: " + empleado.getNroDoc());
+        contentStream.endText();
+        return y - 20;
+    }
+
+    private void dibujarTablaIngresos(PDPageContentStream contentStream, int margin, int yStart, List<BoletaIngreso> ingresos) throws IOException {
+        int rowHeight = 20;
+        int colWidth1 = 350;
+        int colWidth2 = 100;
+        int yPosition = yStart;
+        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+        drawCell(contentStream, margin, yPosition, colWidth1, rowHeight, "Ingreso");
+        drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight, "Monto");
+        contentStream.setFont(PDType1Font.HELVETICA, 12);
+        yPosition -= rowHeight;
+        BigDecimal total = BigDecimal.ZERO;
+        for (BoletaIngreso ingreso : ingresos) {
+            drawCell(contentStream, margin, yPosition, colWidth1, rowHeight,
+                    ingreso.getIngresoEmpleado().getTipoIngreso().getDescripcion());
+            drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight,
+                    ingreso.getMonto().toString());
+            total = total.add(ingreso.getMonto());
+            yPosition -= rowHeight;
+        }
+        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
+        drawCell(contentStream, margin, yPosition, colWidth1, rowHeight, "TOTAL");
+        drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight, total.toString());
     }
 }

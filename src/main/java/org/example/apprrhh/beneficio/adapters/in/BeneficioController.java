@@ -66,7 +66,7 @@ public class BeneficioController {
         @ApiResponse(responseCode = "404", description = "No encontrado"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    @GetMapping("/{nombre}")
+    @GetMapping("/buscar/{nombre}")
     public ResponseEntity<Page<BeneficioDTO>> getByNombre(@PathVariable String nombre, Pageable pageable) {
         Page<BeneficioDTO> beneficios = beneficioService.searchByNombre(nombre, pageable);
         return ResponseEntity.ok(beneficios);
@@ -81,7 +81,7 @@ public class BeneficioController {
         @ApiResponse(responseCode = "404", description = "No encontrado"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    @GetMapping("/{tipo}")
+    @GetMapping("/tipo/{tipo}")
     public ResponseEntity<Page<BeneficioDTO>> getByTipos(@PathVariable String tipo, Pageable pageable) {
         Page<BeneficioDTO> beneficios = beneficioService.searchByTipo(tipo, pageable);
         return ResponseEntity.ok(beneficios);

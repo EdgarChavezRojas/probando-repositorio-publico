@@ -35,6 +35,7 @@ public class DepartamentoService {
         } else {
             depto.setJefe(null);
         }
+        depto.setEstado(false); // Activo por defecto
         return mapper.toDto(repository.save(depto));
     }
 

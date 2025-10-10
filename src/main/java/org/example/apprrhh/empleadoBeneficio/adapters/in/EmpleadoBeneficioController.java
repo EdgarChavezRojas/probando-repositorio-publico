@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.empleadoBeneficio.application.EmpleadoBeneficioService;
 import org.example.apprrhh.empleadoBeneficio.application.dto.EmpleadoBeneficioDTO;
 import org.example.apprrhh.empleadoBeneficio.application.dto.EmpleadoBeneficioRequest;
@@ -18,14 +19,13 @@ import org.springframework.http.ResponseEntity;
 @RestController
 @RequestMapping("/api/empleado-beneficio")
 @SecurityRequirement(name = "bearerAuth")
+@RequiredArgsConstructor
 @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
 public class EmpleadoBeneficioController {
 
     private final EmpleadoBeneficioService service;
 
-    public EmpleadoBeneficioController(EmpleadoBeneficioService service) {
-        this.service = service;
-    }
+
 
     @Operation(summary = "Crear relación empleado-beneficio", description = "Asigna un beneficio a un empleado.")
     @ApiResponses({

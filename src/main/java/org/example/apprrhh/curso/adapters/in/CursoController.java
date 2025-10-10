@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.*;
 public class CursoController {
     private final CursoService cursoService;
 
-    // CRUD Básico
+
     @Operation(summary = "Listar cursos", description = "Obtiene todos los cursos paginados.", security = @SecurityRequirement(name = "bearerAuth"))
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Listado de cursos", content = @Content(schema = @Schema(implementation = CursoDTO.class))),

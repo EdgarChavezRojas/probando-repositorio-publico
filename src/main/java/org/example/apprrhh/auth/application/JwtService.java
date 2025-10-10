@@ -27,18 +27,38 @@ public class JwtService {
     @Value("${security.jwt.ttl:P7D}")
     Duration ttl;
 
+    @Value("${security.jwt.issuer:APPRRHH-System}")
+    private String issuer;
+
+    @Value("${security.jwt.audience:APPRRHH-Client}")
+    private String audience;
+
+    @Value("${security.jwt.nbf-offset-seconds:1}")
+    private long nbfOffsetSeconds;
+
+    @Value("${security.jwt.leeway-seconds:10}")
+    private long leewaySeconds;
+
     public String generateToken(String email, Role role, Instant expiration) {
         Instant now = Instant.now();
+        Instant notBefore = now.plusSeconds(nbfOffsetSeconds); // NBF: token no válido antes de este momento
+
         log.info("=== GENERANDO JWT TOKEN (expiración personalizada) ===");
         log.info("Email: {}", email);
         log.info("Role: {}", role);
         log.info("Fecha actual (now): {}", now);
         log.info("Fecha de expiración recibida: {}", expiration);
+        log.info("Not Before (nbf): {}", notBefore);
+        log.info("Issuer (iss): {}", issuer);
+        log.info("Audience (aud): {}", audience);
 
         String token = Jwts.builder()
                 .header().add("typ", "JWT").and()
                 .subject(email)
+                .issuer(issuer)
+                .audience().add(audience).and()
                 .issuedAt(Date.from(now))
+                .notBefore(Date.from(notBefore))
                 .claim("role", role)
                 .expiration(Date.from(expiration))
                 .signWith(privateKey)
@@ -47,7 +67,9 @@ public class JwtService {
         // Verificar el token generado parseándolo
         try {
             Claims claims = parse(token);
-            log.info("Claims generados: subject={}, expiration={}", claims.getSubject(), claims.getExpiration());
+            log.info("Claims generados: subject={}, expiration={}, issuer={}, audience={}, notBefore={}",
+                    claims.getSubject(), claims.getExpiration(), claims.getIssuer(),
+                    claims.getAudience(), claims.getNotBefore());
         } catch (Exception e) {
             log.error("Error al parsear el token generado", e);
         }
@@ -57,6 +79,9 @@ public class JwtService {
     public Claims parse(String token) {
         JwtParser parser = Jwts.parser()
                 .verifyWith(publicKey)
+                .requireIssuer(issuer)
+                .requireAudience(audience)
+                .clockSkewSeconds(leewaySeconds)
                 .build();
         return parser.parseSignedClaims(token).getPayload();
     }
@@ -65,4 +90,5 @@ public class JwtService {
         Claims claims = parse(token);
         return claims.getSubject();
     }
+
 }

@@ -142,7 +142,7 @@ public class OptimTurnosController {
         @ApiResponse(responseCode = "403", description = "Prohibido"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    @GetMapping("/{idModelo}")
+    @GetMapping("/modelo/{idModelo}")
     public ResponseEntity<Page<OptimTurnosDTO>> listarPorModelo(@PathVariable Long idModelo, Pageable pageable) {
         return ResponseEntity.ok(service.listarPorModelo(idModelo, pageable));
     }

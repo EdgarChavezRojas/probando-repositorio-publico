@@ -6,13 +6,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,18 +22,21 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Filtro simple de Rate Limiting usando Redis o memoria local
  * Se activa solo cuando security.rate-limit.enabled=true
+ * Redis es completamente opcional - funciona sin él
  */
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "security.rate-limit.enabled", havingValue = "true")
 public class SimpleRateLimitingFilter extends OncePerRequestFilter {
 
+    // Redis es opcional - puede ser null
     private final RedisTemplate<String, String> redisTemplate;
 
-    // Fallback a memoria local si Redis no está disponible
+
     private final ConcurrentHashMap<String, AtomicInteger> inMemoryCounters = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, AtomicLong> inMemoryTimestamps = new ConcurrentHashMap<>();
-    private boolean redisAvailable = true;
+    private boolean redisAvailable = false;
+    private boolean redisWarningLogged = false;
 
     @Value("${security.rate-limit.auth.max-attempts:5}")
     private int authMaxAttempts;
@@ -47,19 +50,25 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
     @Value("${security.rate-limit.api.window-minutes:1}")
     private int apiWindowMinutes;
 
-    public SimpleRateLimitingFilter(RedisTemplate<String, String> redisTemplate) {
+    // Constructor que acepta RedisTemplate opcional
+    public SimpleRateLimitingFilter(@Autowired(required = false) RedisTemplate<String, String> redisTemplate) {
         this.redisTemplate = redisTemplate;
-        // Verificar si Redis está disponible al inicializar
+        initializeRedisConnection();
+    }
+
+    private void initializeRedisConnection() {
         if (redisTemplate != null) {
             try {
-                redisTemplate.hasKey("test");
-                log.info("Rate limiting habilitado con Redis");
+                // Probar conexión a Redis
+                redisTemplate.hasKey("rate_limit_test");
+                this.redisAvailable = true;
+                log.info("✅ Rate limiting habilitado con Redis");
             } catch (Exception e) {
                 logRedisFallback(e);
                 this.redisAvailable = false;
             }
         } else {
-            log.info("Rate limiting habilitado solo con memoria local (Redis deshabilitado)");
+            log.info("✅ Rate limiting habilitado con memoria local (Redis no configurado)");
             this.redisAvailable = false;
         }
     }
@@ -215,6 +224,9 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
     }
 
     private void logRedisFallback(Exception e) {
-        log.warn("Redis no disponible, usando fallback en memoria: {}", e.getMessage());
+        if (!redisWarningLogged) {
+            log.warn("⚠️ Redis no disponible, usando fallback en memoria: {}", e.getMessage());
+            redisWarningLogged = true;
+        }
     }
 }
