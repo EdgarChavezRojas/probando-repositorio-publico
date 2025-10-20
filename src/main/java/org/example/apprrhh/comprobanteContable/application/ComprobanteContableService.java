@@ -119,8 +119,48 @@ public class ComprobanteContableService {
     }
     @Transactional(readOnly = true)
     public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
-        Page<ComprobanteContable> comprobantes = repository.findByNomina_IdNomina(idNomina, pageable);
+        Nomina nomina = nominaRepository.findById(idNomina)
+                .orElseThrow(() -> new ComprobanteContableException("No existe nómina con ID " + idNomina));
+        StringBuilder infoNomina = new StringBuilder();
+        infoNomina.append("NÓMINA: ").append(nomina.getIdNomina()).append("\n");
+        infoNomina.append("PERIODO: ").append(nomina.getPeriodo()).append("\n");
+        infoNomina.append("ESTADO: ").append(nomina.getEstado()).append("\n");
+        infoNomina.append("FECHA PROCESO: ").append(nomina.getFechaProceso()).append("\n");
+        if (nomina.getGrupoPlanilla() != null) {
+            var grupo = nomina.getGrupoPlanilla();
+            infoNomina.append("GRUPO PLANILLA:").append("\n");
+            infoNomina.append("  Nombre: ").append(grupo.getNombre()).append("\n");
+            if (grupo.getDescripcion() != null) infoNomina.append("  Descripción: ").append(grupo.getDescripcion()).append("\n");
+            if (grupo.getSucursal() != null) {
+                infoNomina.append("  Sucursal: ").append(grupo.getSucursal().getNombre()).append("\n");
+                infoNomina.append("  Direccion: ").append(grupo.getSucursal().getDireccion()).append("\n");
+                infoNomina.append("  Ciudad: ").append(grupo.getSucursal().getCiudad()).append("\n");
+                infoNomina.append("  Pais: ").append(grupo.getSucursal().getPais()).append("\n");
+            }
+            if (grupo.getMoneda() != null) infoNomina.append("  Fecha creación: ").append(grupo.getMoneda()).append("\n");
+            if (grupo.getTipoCiclo() != null) infoNomina.append("  Fecha modificación: ").append(grupo.getTipoCiclo()).append("\n");
+        }
+        if (nomina.getTipoPago() != null) {
+            var tipoPago = nomina.getTipoPago();
+            infoNomina.append("TIPO PAGO:").append("\n");
+            infoNomina.append("  Nombre: ").append(tipoPago.getNombre()).append("\n");
+            if (tipoPago.getDescripcion() != null) infoNomina.append("  Descripción: ").append(tipoPago.getDescripcion()).append("\n");
+        }
+        if (nomina.getPlantillaPlanilla() != null) {
+            var plantilla = nomina.getPlantillaPlanilla();
+            infoNomina.append("PLANTILLA PLANILLA:").append("\n");
+            infoNomina.append("  Nombre: ").append(plantilla.getNombre()).append("\n");
+            if (plantilla.getDescripcion() != null) infoNomina.append("  Descripción: ").append(plantilla.getDescripcion()).append("\n");
+        }
+        if (nomina.getFlujoAprobacion() != null) {
+            var flujo = nomina.getFlujoAprobacion();
 
+            infoNomina.append("FLUJO APROBACIÓN:").append("\n");
+            infoNomina.append("  Nombre: ").append(flujo.getNombre()).append("\n");
+            if (flujo.getDescripcion() != null) infoNomina.append("  Descripción: ").append(flujo.getDescripcion()).append("\n");
+        }
+
+        Page<ComprobanteContable> comprobantes = repository.findByNomina_IdNomina(idNomina, pageable);
         if (comprobantes.isEmpty()) {
             throw new ComprobanteContableException("No existen comprobantes para la nómina " + idNomina);
         }
@@ -128,16 +168,20 @@ public class ComprobanteContableService {
         try (PDDocument document = new PDDocument()) {
             PDPage page = new PDPage();
             document.addPage(page);
-
             try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
                 contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
                 contentStream.beginText();
                 contentStream.newLineAtOffset(50, 750);
                 contentStream.showText("Reporte de Comprobantes - Nómina " + idNomina);
+                contentStream.newLineAtOffset(0, -20);
+                for (String line : infoNomina.toString().split("\\n")) {
+                    contentStream.showText(line);
+                    contentStream.newLineAtOffset(0, -20);
+                }
                 contentStream.endText();
 
                 contentStream.setFont(PDType1Font.HELVETICA, 12);
-                int y = 720;
+                int y = 750 - 20 * (infoNomina.toString().split("\\n").length + 2);
                 for (ComprobanteContable c : comprobantes.getContent()) {
                     contentStream.beginText();
                     contentStream.newLineAtOffset(50, y);

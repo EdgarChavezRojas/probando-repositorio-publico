@@ -115,7 +115,7 @@ public class BoletaEgresoService {
         }
         return repository.obtenerConsolidadoPorEmpleado(idEmpleado);
     }
-
+    @Transactional(readOnly = true)
     public byte[] generarReportePorBoleta(Long idBoletaPago) throws IOException {
         BoletaPago boleta = boletaPagoRepository.findById(idBoletaPago)
                 .orElseThrow(() -> new BoletaEgresoException("Boleta no encontrada"));
@@ -130,7 +130,7 @@ public class BoletaEgresoService {
                 cs.setFont(PDType1Font.HELVETICA_BOLD, 14);
                 cs.beginText();
                 cs.newLineAtOffset(50, 750);
-                cs.showText("Reporte de Egresos - Boleta " + boleta.getIdBoletaPago());
+                cs.showText("Reporte de Egresos - Boleta");
                 cs.endText();
 
                 cs.setFont(PDType1Font.HELVETICA, 12);
@@ -138,16 +138,28 @@ public class BoletaEgresoService {
                 cs.newLineAtOffset(50, 720);
                 cs.showText("Empleado: " + boleta.getEmpleado().getNroDoc());
                 cs.newLineAtOffset(0, -20);
+                cs.showText("Salario: " + boleta.getSalarioBase());
+                cs.newLineAtOffset(0, -20);
+                cs.showText("Horas Extra : " + boleta.getHorasExtras());
+                cs.newLineAtOffset(0, -20);
+                cs.showText("Bonos: " + boleta.getBonos());
+                cs.newLineAtOffset(0, -20);
+                cs.showText("Deducciones: " + boleta.getDeducciones());
+                cs.newLineAtOffset(0, -20);
+                cs.showText("Neto: " + boleta.getNeto());
                 cs.endText();
 
                 // Tabla de egresos
-                int y = 680;
+                int y = 600;
                 cs.setFont(PDType1Font.HELVETICA, 10);
                 for (BoletaEgreso e : egresos) {
                     cs.beginText();
                     cs.newLineAtOffset(50, y);
                     cs.showText("Egreso: " + e.getEgresoEmpleado().getMotivo()
-                            + " | Monto: " + e.getMonto());
+                            + " | Monto: " + e.getMonto()
+                            + " | Tipo Egreso: " + (e.getEgresoEmpleado().getTipoEgreso() != null ? e.getEgresoEmpleado().getTipoEgreso().getNombre() : "N/A")
+                            + " | Descripcion: " + (e.getEgresoEmpleado().getTipoEgreso() != null ? e.getEgresoEmpleado().getTipoEgreso().getDescripcion() : "N/A")
+                    );
                     cs.endText();
                     y -= 20;
                 }

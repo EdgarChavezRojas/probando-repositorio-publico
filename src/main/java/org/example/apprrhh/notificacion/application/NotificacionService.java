@@ -6,9 +6,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
-import org.example.apprrhh.notificacion.application.channel.EmailNotificationChannel;
-import org.example.apprrhh.notificacion.application.channel.InAppNotificationChannel;
-import org.example.apprrhh.notificacion.application.channel.PushNotificationChannel;
 import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
 import org.example.apprrhh.notificacion.application.dto.NotificacionDTO;
 import org.example.apprrhh.notificacion.application.dto.RegistrarTokenRequest;
@@ -186,4 +183,23 @@ public class NotificacionService {
         return userInfo;
     }
 
+    public String getClientIP(HttpServletRequest request) {
+        String xfHeader = request.getHeader("X-Forwarded-For");
+        if (xfHeader != null && !xfHeader.isEmpty()) {
+            return xfHeader.split(",")[0].trim();
+        }
+        String xrHeader = request.getHeader("X-Real-IP");
+        if (xrHeader != null && !xrHeader.isEmpty()) {
+            return xrHeader;
+        }
+        return request.getRemoteAddr();
+    }
+
+    public String getCurrentUserEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()) {
+            return auth.getName();
+        }
+        return null;
+    }
 }

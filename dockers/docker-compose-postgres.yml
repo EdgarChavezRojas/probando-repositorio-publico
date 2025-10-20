@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17-trixie
+    container_name: postgres-pgvector
+    environment:
+      - POSTGRES_DB=prueba_liquibase
+      - POSTGRES_USER=${SPRING_DATASOURCE_USERNAME}
+      - POSTGRES_PASSWORD=root
+    ports:
+      - "5432:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+#      - ./initdb/pg_hba.conf:/docker-entrypoint-initdb.d/pg_hba.conf
+#      - ./initdb/init-pg_hba.sh:/docker-entrypoint-initdb.d/init-pg_hba.sh
+    restart: always
+volumes:
+  data:

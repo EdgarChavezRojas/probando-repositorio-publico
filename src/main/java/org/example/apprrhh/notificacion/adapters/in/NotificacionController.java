@@ -21,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -50,7 +49,7 @@ public class NotificacionController {
     @PostMapping
     public ResponseEntity<?> enviar(@Parameter(description = "Cuerpo de la notificación") @Valid @RequestBody EnviarNotificacionRequest request,
                                    HttpServletRequest httpRequest) {
-        String clientIP = getClientIP(httpRequest);
+        String clientIP = service.getClientIP(httpRequest);
 
         // Verificar rate limiting por usuario
         if (rateLimitingService.isRateLimitExceededForUser(request.idEmpleado())) {
@@ -75,7 +74,7 @@ public class NotificacionController {
 
         var result = service.enviar(request, clientIP,
                                    httpRequest.getHeader("User-Agent"),
-                                   getCurrentUserEmail());
+                                   service.getCurrentUserEmail());
 
         // Agregar headers de rate limiting
         HttpHeaders headers = new HttpHeaders();
@@ -143,7 +142,7 @@ public class NotificacionController {
     public ResponseEntity<?> registrarToken(@Parameter(description = "Cuerpo del token") @Valid @RequestBody RegistrarTokenRequest request,
                                            HttpServletRequest httpRequest) {
         // Rate limiting para registro de tokens
-        String clientIP = getClientIP(httpRequest);
+        String clientIP = service.getClientIP(httpRequest);
         if (rateLimitingService.isRateLimitExceededForIp(clientIP)) {
             int remaining = rateLimitingService.getRemainingForIp(clientIP);
 
@@ -327,27 +326,4 @@ public class NotificacionController {
         return ResponseEntity.ok(resumen);
     }
 
-
-
-    private String getClientIP(HttpServletRequest request) {
-        String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader != null && !xfHeader.isEmpty()) {
-            return xfHeader.split(",")[0].trim();
-        }
-        String xrHeader = request.getHeader("X-Real-IP");
-        if (xrHeader != null && !xrHeader.isEmpty()) {
-            return xrHeader;
-        }
-        return request.getRemoteAddr();
-    }
-
-    private String getCurrentUserEmail() {
-
-        Authentication auth =
-            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated()) {
-            return auth.getName();
-        }
-        return null;
-    }
 }

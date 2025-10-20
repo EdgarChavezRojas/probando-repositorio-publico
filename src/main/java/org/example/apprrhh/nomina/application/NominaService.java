@@ -26,17 +26,16 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+
 
 @Service
 @RequiredArgsConstructor
@@ -204,29 +203,34 @@ public class NominaService {
     public ExportResult exportar(Long idNomina, String formato) {
         var n = nominaRepo.findById(idNomina)
                 .orElseThrow(() -> new NominaException("Nómina no encontrada"));
-
         if (!isBoletasGeneradas(idNomina)) {
             throw new NominaException("No se puede exportar: no hay boletas generadas");
         }
-
-        String base = """
-                NOMINA %d
-                GRUPO: %d
-                PERIODO: %s
-                ESTADO: %s
-                FECHA_PROCESO: %s
-                """.formatted(
-                n.getIdNomina(), n.getGrupoPlanilla().getIdGrupoPlanilla(), n.getPeriodo(),
-                n.getEstado(), n.getFechaProceso());
-
+        // Obtener información enriquecida de las entidades relacionadas usando los repository
+        var grupo = n.getGrupoPlanilla() != null ? grupoRepo.findById(n.getGrupoPlanilla().getIdGrupoPlanilla()).orElse(null) : null;
+        var tipoPago = n.getTipoPago() != null ? tipoPagoRepo.findById(n.getTipoPago().getIdTipoPago()).orElse(null) : null;
+        var plantilla = n.getPlantillaPlanilla() != null ? plantillaPlanillaRepository.findById(n.getPlantillaPlanilla().getIdPlantillaPlanilla()).orElse(null) : null;
+        var flujo = n.getFlujoAprobacion() != null ? flujoRepo.findById(n.getFlujoAprobacion().getIdFlujoAprobacion()).orElse(null) : null;
+        String base = String.format(
+                "NOMINA %d\nGRUPO: %d - %s\nPERIODO: %s\nESTADO: %s\nFECHA_PROCESO: %s\nTIPO PAGO: %d - %s\nPLANTILLA: %d - %s\nFLUJO APROBACION: %s\n",
+                n.getIdNomina(),
+                grupo != null ? grupo.getIdGrupoPlanilla() : Objects.requireNonNull(n.getGrupoPlanilla()).getIdGrupoPlanilla(),
+                grupo != null ? grupo.getNombre() : "",
+                n.getPeriodo(),
+                n.getEstado(),
+                n.getFechaProceso(),
+                tipoPago != null ? tipoPago.getIdTipoPago() : Objects.requireNonNull(n.getTipoPago()).getIdTipoPago(),
+                tipoPago != null ? tipoPago.getNombre() : "",
+                plantilla != null ? plantilla.getIdPlantillaPlanilla() : Objects.requireNonNull(n.getPlantillaPlanilla()).getIdPlantillaPlanilla(),
+                plantilla != null ? plantilla.getNombre() : "",
+                flujo != null ? flujo.getNombre() : "No aplica"
+        );
         String fileName;
         String contentType;
         byte[] bytes;
-
         if ("pdf".equalsIgnoreCase(formato)) {
             fileName = "nomina-" + n.getIdNomina() + ".pdf";
             contentType = "application/pdf";
-            // Generar PDF real con PDFBox
             try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 PDPage page = new PDPage(PDRectangle.A4);
                 document.addPage(page);
@@ -252,7 +256,6 @@ public class NominaService {
         } else {
             throw new NominaException("Formato inválido. Usa 'pdf' o 'excel'");
         }
-
         return new ExportResult(fileName, bytes, contentType);
     }
 

@@ -164,4 +164,18 @@ class ComprobanteContableControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("ANULADO"));
     }
+
+    @Test
+    void testExportarPdfPorNomina() throws Exception {
+        byte[] pdfBytes = "PDF-DUMMY-CONTENT".getBytes();
+        when(service.exportarComprobantesPorNomina(eq(1L), any(PageRequest.class))).thenReturn(pdfBytes);
+
+        mockMvc.perform(get("/api/comprobante-contable/nomina/1/pdf")
+                .param("page", "0")
+                .param("size", "50"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "attachment; filename=comprobantes_nomina_1.pdf"))
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(content().bytes(pdfBytes));
+    }
 }

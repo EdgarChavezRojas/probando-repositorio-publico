@@ -104,4 +104,18 @@ class BoletaEgresoControllerTest {
 
         verify(service).obtenerPorEgreso(eq(1L), any(Pageable.class));
     }
+
+    @Test
+    void generarReporte_DeberiaRetornarPDF() throws Exception {
+        byte[] pdfBytes = new byte[]{1, 2, 3, 4};
+        when(service.generarReportePorBoleta(1L)).thenReturn(pdfBytes);
+
+        mockMvc.perform(get("/api/boleta-egreso/boleta/1/reporte"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "attachment; filename=reporte_egresos.pdf"))
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(content().bytes(pdfBytes));
+
+        verify(service).generarReportePorBoleta(1L);
+    }
 }

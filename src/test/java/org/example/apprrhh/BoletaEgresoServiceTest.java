@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -265,12 +266,28 @@ class BoletaEgresoServiceTest {
     @Test
     void generarReportePorBoletaReturnsPdfBytes() throws IOException {
         Long idBoletaPago = 1L;
+        // Mock empleado
+        org.example.apprrhh.empleado.domain.Empleado empleado = mock(org.example.apprrhh.empleado.domain.Empleado.class);
+        when(empleado.getNroDoc()).thenReturn("12345678");
+        // Mock boleta
         BoletaPago boleta = mock(BoletaPago.class);
-        when(boleta.getIdBoletaPago()).thenReturn(idBoletaPago);
-        when(boleta.getEmpleado()).thenReturn(mock(org.example.apprrhh.empleado.domain.Empleado.class));
+        when(boleta.getEmpleado()).thenReturn(empleado);
+        when(boleta.getSalarioBase()).thenReturn(1200.0);
+        when(boleta.getHorasExtras()).thenReturn(10.0);
+        when(boleta.getBonos()).thenReturn(200.0);
+        when(boleta.getDeducciones()).thenReturn(150.0);
+        when(boleta.getNeto()).thenReturn(1250.0);
         when(boletaPagoRepository.findById(idBoletaPago)).thenReturn(Optional.of(boleta));
+        // Mock tipo egreso
+        org.example.apprrhh.tipoEgreso.domain.TipoEgreso tipoEgreso = mock(org.example.apprrhh.tipoEgreso.domain.TipoEgreso.class);
+        when(tipoEgreso.getNombre()).thenReturn("Descuento");
+        // Mock egreso empleado
+        EgresoEmpleado egresoEmpleado = mock(EgresoEmpleado.class);
+        when(egresoEmpleado.getMotivo()).thenReturn("Préstamo personal");
+        when(egresoEmpleado.getTipoEgreso()).thenReturn(tipoEgreso);
+        // Mock boleta egreso
         BoletaEgreso egreso = mock(BoletaEgreso.class);
-        when(egreso.getEgresoEmpleado()).thenReturn(mock(EgresoEmpleado.class));
+        when(egreso.getEgresoEmpleado()).thenReturn(egresoEmpleado);
         when(egreso.getMonto()).thenReturn(BigDecimal.TEN);
         when(repository.findById_IdBoleta(idBoletaPago)).thenReturn(List.of(egreso));
         byte[] pdf = service.generarReportePorBoleta(idBoletaPago);

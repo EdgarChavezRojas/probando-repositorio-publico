@@ -1,5 +1,6 @@
 package org.example.apprrhh.comprobanteContable.application;
 
+import org.example.apprrhh.TipoPago.domain.TipoPago;
 import org.example.apprrhh.comprobanteContable.application.dto.ComprobanteContableDTO;
 import org.example.apprrhh.comprobanteContable.application.dto.ComprobanteContableRequest;
 import org.example.apprrhh.comprobanteContable.application.mapper.ComprobanteContableMapper;
@@ -7,8 +8,11 @@ import org.example.apprrhh.comprobanteContable.domain.ComprobanteContable;
 import org.example.apprrhh.comprobanteContable.domain.ComprobanteContableRepository;
 import org.example.apprrhh.comprobanteContable.domain.EstadoComprobante;
 import org.example.apprrhh.comprobanteContable.infrastructure.ComprobanteContableException;
+import org.example.apprrhh.flujoAprobacion.domain.FlujoAprobacion;
+import org.example.apprrhh.grupoPlanilla.domain.GrupoPlanilla;
 import org.example.apprrhh.nomina.domain.Nomina;
 import org.example.apprrhh.nomina.domain.NominaRepository;
+import org.example.apprrhh.plantillaPlanilla.domain.PlantillaPlanilla;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -236,14 +240,7 @@ class ComprobanteContableServiceTest {
         assertTrue(ex.getMessage().contains("No existe comprobante"));
     }
 
-    @Test
-    void exportarComprobantesPorNomina_deberiaLanzarExcepcionSiNoHayComprobantes() {
-        Pageable pageable = mock(Pageable.class);
-        Page<ComprobanteContable> page = new PageImpl<>(List.of());
-        when(repository.findByNomina_IdNomina(1L, pageable)).thenReturn(page);
-        Exception ex = assertThrows(ComprobanteContableException.class, () -> service.exportarComprobantesPorNomina(1L, pageable));
-        assertTrue(ex.getMessage().contains("No existen comprobantes"));
-    }
+
 
     // No se testea el PDF generado, solo que no lance excepción si hay comprobantes
     @Test
@@ -257,6 +254,36 @@ class ComprobanteContableServiceTest {
         when(comprobante.getEstado()).thenReturn(EstadoComprobante.EMITIDO);
         Page<ComprobanteContable> page = new PageImpl<>(List.of(comprobante));
         when(repository.findByNomina_IdNomina(1L, pageable)).thenReturn(page);
+
+        // Mock Nomina y sus entidades relacionadas
+        Nomina nomina = mock(Nomina.class);
+        when(nomina.getIdNomina()).thenReturn(1L);
+        when(nomina.getPeriodo()).thenReturn("2025-10");
+        when(nomina.getEstado()).thenReturn(org.example.apprrhh.nomina.domain.EstadoNomina.APROBADA);
+        when(nomina.getFechaProceso()).thenReturn(LocalDate.now());
+
+        GrupoPlanilla grupo = mock(GrupoPlanilla.class);
+        when(grupo.getNombre()).thenReturn("Grupo A");
+        when(grupo.getDescripcion()).thenReturn("Desc grupo");
+        when(nomina.getGrupoPlanilla()).thenReturn(grupo);
+
+        TipoPago tipoPago = mock(TipoPago.class);
+        when(tipoPago.getNombre()).thenReturn("Pago Mensual");
+        when(tipoPago.getDescripcion()).thenReturn("Pago por mes");
+        when(nomina.getTipoPago()).thenReturn(tipoPago);
+
+        PlantillaPlanilla plantilla = mock(PlantillaPlanilla.class);
+        when(plantilla.getNombre()).thenReturn("Plantilla 1");
+        when(plantilla.getDescripcion()).thenReturn("Plantilla estándar");
+        when(nomina.getPlantillaPlanilla()).thenReturn(plantilla);
+
+        FlujoAprobacion flujo = mock(FlujoAprobacion.class);
+        when(flujo.getNombre()).thenReturn("Aprobación Rápida");
+        when(flujo.getDescripcion()).thenReturn("Flujo simple");
+        when(nomina.getFlujoAprobacion()).thenReturn(flujo);
+
+        when(nominaRepository.findById(1L)).thenReturn(java.util.Optional.of(nomina));
+
         byte[] pdf = service.exportarComprobantesPorNomina(1L, pageable);
         assertNotNull(pdf);
         assertTrue(pdf.length > 0);
