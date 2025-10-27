@@ -35,12 +35,15 @@ public class KeyConfig {
         boolean triedFile = false;
         if (!resource.exists()) {
             // Intentar con prefijo file: para rutas absolutas en Windows u otras rutas de FS
-            resource = resourceLoader.getResource("file:" + publicKeyPath);
+            String fileResourcePath = String.format("file:%s", publicKeyPath);
+            resource = resourceLoader.getResource(fileResourcePath);
             triedFile = true;
         }
         if (!resource.exists()) {
-            String msg = "No se pudo encontrar el recurso de clave pública en: " + publicKeyPath +
-                    " - intenta usar 'classpath:Certs/public.pem' o 'file:C:/ruta/a/public.pem'";
+            String msg = """
+                No se pudo encontrar el recurso de clave pública en: %s
+                Intenta usar 'classpath:Certs/public.pem' o 'file:C:/ruta/a/public.pem'
+                """.formatted(publicKeyPath);
             log.error(msg);
             throw new IllegalStateException(msg);
         }
@@ -49,13 +52,14 @@ public class KeyConfig {
 
         // Formatos esperados: -----BEGIN PUBLIC KEY----- (SubjectPublicKeyInfo)
         if (!key.contains("-----BEGIN PUBLIC KEY-----")) {
-            String hint = "La clave pública no contiene el encabezado '-----BEGIN PUBLIC KEY-----'.\n" +
-                    "Si tienes una clave en formato RSA PKCS#1 (" +
-                    "-----BEGIN RSA PUBLIC KEY-----), conviértela a SubjectPublicKeyInfo con OpenSSL:\n" +
-                    "  openssl rsa -in private.pem -pubout -out public.pem\n" +
-                    "O genera la pública desde la privada PKCS#8 así:\n" +
-                    "  openssl pkey -in private_pkcs8.pem -pubout -out public.pem\n" +
-                    "Luego coloca el archivo en classpath o usa 'file:' en la propiedad jwt.certs.public-path";
+            String hint = """
+                La clave pública no contiene el encabezado '-----BEGIN PUBLIC KEY-----'.
+                Si tienes una clave en formato RSA PKCS#1 (-----BEGIN RSA PUBLIC KEY-----), conviértela a SubjectPublicKeyInfo con OpenSSL:
+                  openssl rsa -in private.pem -pubout -out public.pem
+                O genera la pública desde la privada PKCS#8 así:
+                  openssl pkey -in private_pkcs8.pem -pubout -out public.pem
+                Luego coloca el archivo en classpath o usa 'file:' en la propiedad jwt.certs.public-path
+                """;
             log.error(hint);
             throw new IllegalStateException(hint);
         }
@@ -83,12 +87,16 @@ public class KeyConfig {
         Resource resource = resourceLoader.getResource(privateKeyPath);
         boolean triedFile = false;
         if (!resource.exists()) {
-            resource = resourceLoader.getResource("file:" + privateKeyPath);
+            // Usar String.format para mayor claridad y evitar concatenación directa
+            String fileResourcePath = String.format("file:%s", privateKeyPath);
+            resource = resourceLoader.getResource(fileResourcePath);
             triedFile = true;
         }
         if (!resource.exists()) {
-            String msg = "No se pudo encontrar el recurso de clave privada en: " + privateKeyPath +
-                    " - intenta usar 'classpath:Certs/private.pem' o 'file:C:/ruta/a/private.pem'";
+            String msg = """
+                No se pudo encontrar el recurso de clave privada en: %s
+                Intenta usar 'classpath:Certs/private.pem' o 'file:C:/ruta/a/private.pem'
+                """.formatted(privateKeyPath);
             log.error(msg);
             throw new IllegalStateException(msg);
         }
@@ -116,10 +124,12 @@ public class KeyConfig {
 
         // Si el archivo es PKCS#1 (-----BEGIN RSA PRIVATE KEY-----) damos una guía de conversión
         if (key.contains("-----BEGIN RSA PRIVATE KEY-----")) {
-            String hint = "La clave privada está en formato PKCS#1 (-----BEGIN RSA PRIVATE KEY-----).\n" +
-                    "JJWT / KeyFactory espera PKCS#8 (-----BEGIN PRIVATE KEY-----). Conviértela con OpenSSL:\n" +
-                    "  openssl pkcs8 -topk8 -inform PEM -in private_pkcs1.pem -outform PEM -nocrypt -out private_pkcs8.pem\n" +
-                    "Luego usa private_pkcs8.pem como jwt.certs.private-path";
+            String hint = """
+                La clave privada está en formato PKCS#1 (-----BEGIN RSA PRIVATE KEY-----).
+                JJWT / KeyFactory espera PKCS#8 (-----BEGIN PRIVATE KEY-----). Conviértela con OpenSSL:
+                  openssl pkcs8 -topk8 -inform PEM -in private_pkcs1.pem -outform PEM -nocrypt -out private_pkcs8.pem
+                Luego usa private_pkcs8.pem como jwt.certs.private-path
+                """;
             log.error(hint);
             throw new IllegalStateException(hint);
         }

@@ -3,7 +3,6 @@ package org.example.apprrhh.feriado.adapters.out;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.feriado.domain.Feriado;
 import org.example.apprrhh.feriado.domain.FeriadoRepository;
-import org.example.apprrhh.sucursal.domain.Sucursal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -44,8 +43,8 @@ public class FeriadoRepositoryAdapter  implements FeriadoRepository {
     }
 
     @Override
-    public Page<Feriado> findByPais(String pais, Pageable Pageable) {
-        return feriadoJpaRepository.findByPais(pais, Pageable);
+    public Page<Feriado> findByPais(String pais, Pageable pageable) {
+        return feriadoJpaRepository.findByPais(pais, pageable);
     }
 
     @Override

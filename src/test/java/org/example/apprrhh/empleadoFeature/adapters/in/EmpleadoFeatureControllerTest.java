@@ -166,8 +166,6 @@ class EmpleadoFeatureControllerTest {
     void testFiltrarPorEmpleadoYFechas() throws Exception {
         Pageable pageable = PageRequest.of(0, 10);
         Page<EmpleadoFeatureDTO> page = new PageImpl<>(List.of(empleadoFeatureDTO), pageable, 1);
-        LocalDateTime desde = LocalDateTime.of(2024, 1, 1, 0, 0);
-        LocalDateTime hasta = LocalDateTime.of(2024, 12, 31, 23, 59);
 
         when(service.filtrarPorEmpleadoYFechas(eq(1L), any(LocalDateTime.class), any(LocalDateTime.class), any(Pageable.class)))
                 .thenReturn(page);

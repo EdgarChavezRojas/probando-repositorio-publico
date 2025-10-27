@@ -45,7 +45,7 @@ public class HistorialAntiguedadEmpRepositoryAdapter implements HistorialAntigue
     }
 
     @Override
-    public Page<HistorialAntiguedadEmp> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable) {
+    public Page<HistorialAntiguedadEmp> findByEmpleadoId(Long idEmpleado, Pageable pageable) {
         return jpa.findByEmpleado_IdEmpleado(idEmpleado, pageable);
     }
 
@@ -54,10 +54,7 @@ public class HistorialAntiguedadEmpRepositoryAdapter implements HistorialAntigue
         return jpa.findByPeriodo(periodo, pageable);
     }
 
-    @Override
-    public Page<HistorialAntiguedadEmp> findByEmpleado_IdEmpleadoAndPeriodo(Long idEmpleado, String periodo, Pageable pageable) {
-        return jpa.findByEmpleado_IdEmpleadoAndPeriodo(idEmpleado, periodo, pageable);
-    }
+
 
     @Override
     public Optional<ResumenAntiguedadDTO> obtenerResumenPorEmpleado(Long idEmpleado) {
@@ -65,7 +62,7 @@ public class HistorialAntiguedadEmpRepositoryAdapter implements HistorialAntigue
     }
 
     @Override
-    public boolean existsByEmpleado_IdEmpleadoAndPeriodo(Long idEmpleado, String periodo) {
+    public boolean existsByEmpleadoIdAndPeriodo(Long idEmpleado, String periodo) {
         return jpa.existsByEmpleado_IdEmpleadoAndPeriodo(idEmpleado, periodo);
     }
 

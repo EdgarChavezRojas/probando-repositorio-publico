@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -31,11 +30,9 @@ public class DependienteController {
     private final DependienteService service;
 
     @Operation(summary = "Crear dependiente", description = "Crea un nuevo dependiente para un empleado")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "201", description = "Creado")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<DependienteDTO> crear(
             @RequestBody(description = "Datos del dependiente a crear",
@@ -46,10 +43,8 @@ public class DependienteController {
     }
 
     @Operation(summary = "Obtener dependiente", description = "Obtiene un dependiente por su ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "404", description = "No encontrado")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
     @GetMapping("/{id}")
     public ResponseEntity<DependienteDTO> obtener(
             @Parameter(description = "ID del dependiente", required = true) @PathVariable Long id) {
@@ -57,7 +52,7 @@ public class DependienteController {
     }
 
     @Operation(summary = "Listar dependientes", description = "Lista paginada de dependientes")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping
     public ResponseEntity<Page<DependienteDTO>> listar(
             @Parameter(description = "Parámetros de paginación")
@@ -66,10 +61,8 @@ public class DependienteController {
     }
 
     @Operation(summary = "Actualizar dependiente", description = "Actualiza un dependiente existente")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizado"),
-        @ApiResponse(responseCode = "404", description = "No encontrado")
-    })
+    @ApiResponse(responseCode = "200", description = "Actualizado")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
     @PutMapping("/{id}")
     public ResponseEntity<DependienteDTO> actualizar(
             @Parameter(description = "ID del dependiente a actualizar", required = true) @PathVariable Long id,
@@ -81,7 +74,7 @@ public class DependienteController {
     }
 
     @Operation(summary = "Eliminar dependiente", description = "Elimina un dependiente por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminado") })
+    @ApiResponse(responseCode = "204", description = "Eliminado")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @Parameter(description = "ID del dependiente a eliminar", required = true) @PathVariable Long id) {
@@ -90,7 +83,7 @@ public class DependienteController {
     }
 
     @Operation(summary = "Listar por empleado", description = "Lista dependientes por ID de empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/empleado/{idEmpleado}")
     public ResponseEntity<Page<DependienteDTO>> listarPorEmpleado(
             @Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado,
@@ -100,7 +93,7 @@ public class DependienteController {
     }
 
     @Operation(summary = "Listar beneficiarios", description = "Lista dependientes marcados como beneficiarios")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/beneficiarios")
     public ResponseEntity<Page<DependienteDTO>> listarBeneficiarios(
             @Parameter(description = "Parámetros de paginación")

@@ -40,7 +40,9 @@ public class CurriculumEmpleadoEmbeddingService {
         }
         float[] vector = new float[768];
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        for (int i = 0; i < vector.length; i++) vector[i] = rnd.nextFloat();
+        for (int i = 0; i < vector.length; i++) {
+            vector[i] = rnd.nextFloat();
+        }
 
         CurriculumEmpleadoEmbedding emb = CurriculumEmpleadoEmbedding.builder()
                 .curriculumEmpleado(cv)
@@ -64,29 +66,42 @@ public class CurriculumEmpleadoEmbeddingService {
         }
     }
 
+    /**
+     * Regenera los embeddings asociados a un CurriculumEmpleado.
+     * Si se especifica un modelo, verifica si el embedding existente para ese modelo tiene el mismo hash que el CV actual.
+     * Si el hash es diferente, elimina el embedding anterior y genera uno nuevo de forma asíncrona.
+     * Si no existe embedding para ese modelo, lo genera directamente.
+     * Si no se especifica modelo, revisa todos los embeddings asociados al CV. Si el hash del CV ha cambiado respecto al hash
+     * almacenado en el embedding, elimina el embedding y genera uno nuevo para cada modelo encontrado.
+     * El método utiliza el proxy de Spring para ejecutar el método asíncrono correctamente.
+     */
     @Async
     public void regenerarEmbeddings(Long idCvEmp, String modelo) {
         var cv = cvRepository.findById(idCvEmp)
                 .orElseThrow(() -> new CurriculumEmpleadoEmbeddingException("CV empleado no encontrado"));
         String currentHash = cv.getHashSha256();
+        //Necesario para obtener el proxy de spring y llamar a la funcion asincrona correctamente
+        CurriculumEmpleadoEmbeddingService proxy = (CurriculumEmpleadoEmbeddingService) org.springframework.aop.framework.AopContext.currentProxy();
         if (modelo != null && !modelo.isBlank()) {
+            // Si se especifica modelo, verifica y regenera solo ese embedding
             repository.findByCurriculumEmpleadoIdAndModelo(idCvEmp, modelo).ifPresentOrElse(existing -> {
                 if (!currentHash.equals(existing.getCvHashSha256())) {
                     repository.deleteById(existing.getIdCurriculumEmpleadoEmbedding());
-                    generarEmbeddingAsync(idCvEmp, modelo);
+                    proxy.generarEmbeddingAsync(idCvEmp, modelo);
                 }
-            }, () -> generarEmbeddingAsync(idCvEmp, modelo));
+            }, () -> proxy.generarEmbeddingAsync(idCvEmp, modelo));
             return;
         }
+        // Si no se especifica modelo, revisa todos los embeddings del CV
         var lista = repository.findByCurriculumEmpleadoId(idCvEmp);
         if (lista.isEmpty()) {
-            generarEmbeddingAsync(idCvEmp, null);
+            proxy.generarEmbeddingAsync(idCvEmp, null);
             return;
         }
         lista.forEach(existing -> {
             if (!currentHash.equals(existing.getCvHashSha256())) {
                 repository.deleteById(existing.getIdCurriculumEmpleadoEmbedding());
-                generarEmbeddingAsync(idCvEmp, existing.getModelo());
+                proxy.generarEmbeddingAsync(idCvEmp, existing.getModelo());
             }
         });
     }
@@ -94,5 +109,6 @@ public class CurriculumEmpleadoEmbeddingService {
     public void eliminarEmbeddingsPorCv(Long idCvEmp) {
         repository.deleteByCurriculumEmpleadoId(idCvEmp);
     }
-}
 
+
+}

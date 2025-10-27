@@ -32,6 +32,11 @@ public class GrupoPlanillaService {
     private final SucursalRepository sucursalRepo;
     private final GrupoPlanillaMapper mapper;
 
+    private static final String MSG_GRUPO_NO_ENCONTRADO = "Grupo no encontrado";
+    private static final String MSG_SUCURSAL_NO_ENCONTRADA = "Sucursal no encontrada";
+    private static final String MSG_EMPLEADO_NO_ENCONTRADO = "Empleado no encontrado: %d";
+    private static final String MSG_NOMBRE_DUPLICADO = "Ya existe un grupo con ese nombre en la sucursal";
+    private static final String MSG_MONEDA_INVALIDA = "Moneda inválida (ISO-4217): %s";
 
 
     @Transactional
@@ -39,7 +44,7 @@ public class GrupoPlanillaService {
         ValidationUtils.validarId(request.idSucursal(), "idSucursal");
         ValidationUtils.notBlank(request.nombre(), "El nombre es obligatorio");
         var sucursal = sucursalRepo.findById(request.idSucursal())
-                .orElseThrow(() -> new GrupoPlanillaException("Sucursal no encontrada"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_SUCURSAL_NO_ENCONTRADA));
         assertMonedaValida(request.moneda());
         if (request.reglasJson() != null && !request.reglasJson().isBlank()) {
             assertJsonValido(request.reglasJson());
@@ -53,7 +58,7 @@ public class GrupoPlanillaService {
         if (request.empleadoGrupos() != null) {
             for (Long idEmpleado : request.empleadoGrupos()) {
                 var empleado = empleadoRepo.findById(idEmpleado)
-                    .orElseThrow(() -> new GrupoPlanillaException("Empleado no encontrado: " + idEmpleado));
+                    .orElseThrow(() -> new GrupoPlanillaException(MSG_EMPLEADO_NO_ENCONTRADO.formatted(idEmpleado)));
                 EmpleadoGrupo eg = EmpleadoGrupo.builder()
                     .idEmpleadoGrupo(new EmpleadoGrupoId(idEmpleado, null))
                     .empleado(empleado)
@@ -72,14 +77,13 @@ public class GrupoPlanillaService {
 
     @Transactional
     public GrupoPlanillaDTO actualizar(Long idGrupo, GrupoPlanillaRequest request) {
-        ValidationUtils.validarId(idGrupo, "idGrupo");
         ValidationUtils.validarId(request.idSucursal(), "idSucursal");
         ValidationUtils.notBlank(request.nombre(), "El nombre es obligatorio");
         var entity = grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
 
         var sucursal = sucursalRepo.findById(request.idSucursal())
-                .orElseThrow(() -> new GrupoPlanillaException("Sucursal no encontrada"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_SUCURSAL_NO_ENCONTRADA));
 
         assertMonedaValida(request.moneda());
         if (request.reglasJson() != null && !request.reglasJson().isBlank()) {
@@ -102,7 +106,7 @@ public class GrupoPlanillaService {
         if (request.empleadoGrupos() != null) {
             for (Long idEmpleado : request.empleadoGrupos()) {
                 var empleado = empleadoRepo.findById(idEmpleado)
-                    .orElseThrow(() -> new GrupoPlanillaException("Empleado no encontrado: " + idEmpleado));
+                    .orElseThrow(() -> new GrupoPlanillaException(MSG_EMPLEADO_NO_ENCONTRADO.formatted(idEmpleado)));
                 EmpleadoGrupo eg = EmpleadoGrupo.builder()
                     .idEmpleadoGrupo(new EmpleadoGrupoId(idEmpleado, entity.getIdGrupoPlanilla()))
                     .empleado(empleado)
@@ -121,7 +125,7 @@ public class GrupoPlanillaService {
     @Transactional
     public void eliminar(Long idGrupo) {
         if (!grupoRepo.existsById(idGrupo)) {
-            throw new GrupoPlanillaException("Grupo no encontrado");
+            throw new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO);
         }
         // Si tu dominio prohíbe borrar con nóminas asociadas, valida aquí (contar en NominaRepo)
         grupoRepo.deleteById(idGrupo);
@@ -130,7 +134,7 @@ public class GrupoPlanillaService {
     @Transactional(readOnly = true)
     public GrupoPlanillaDTO obtener(Long idGrupo) {
         return grupoRepo.findById(idGrupo).map(mapper::toDTO)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
     }
 
     @Transactional(readOnly = true)
@@ -159,13 +163,12 @@ public class GrupoPlanillaService {
 
     @Transactional
     public GrupoPlanillaDTO agregarEmpleados(Long idGrupo, List<Long> empleadosIds) {
-        ValidationUtils.validarId(idGrupo, "idGrupo");
         var entity = grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
         List<EmpleadoGrupo> nuevosGrupos = new ArrayList<>();
         for (Long idEmpleado : empleadosIds) {
             var empleado = empleadoRepo.findById(idEmpleado)
-                .orElseThrow(() -> new GrupoPlanillaException("Empleado no encontrado: " + idEmpleado));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_EMPLEADO_NO_ENCONTRADO.formatted(idEmpleado)));
             EmpleadoGrupo eg = EmpleadoGrupo.builder()
                 .idEmpleadoGrupo(new EmpleadoGrupoId(idEmpleado, entity.getIdGrupoPlanilla()))
                 .empleado(empleado)
@@ -183,7 +186,7 @@ public class GrupoPlanillaService {
     public GrupoPlanillaDTO quitarEmpleados(Long idGrupo, List<Long> empleadosIds) {
         ValidationUtils.validarId(idGrupo, "idGrupo");
         var entity = grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
         entity.getEmpleadoGrupos().removeIf(eg -> empleadosIds.contains(eg.getEmpleado().getIdEmpleado()));
         return mapper.toDTO(grupoRepo.save(entity));
     }
@@ -191,7 +194,7 @@ public class GrupoPlanillaService {
     @Transactional(readOnly = true)
     public List<Long> listarEmpleadosIds(Long idGrupo) {
         var entity = grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
         return entity.getEmpleadoGrupos().stream().map(eg -> eg.getEmpleado().getIdEmpleado()).toList();
     }
 
@@ -200,7 +203,7 @@ public class GrupoPlanillaService {
     @Transactional
     public Map<String, Object> validarReglas(Long idGrupo) {
         var entity = grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
         assertJsonValido(entity.getReglasJson());
         return Map.of("idGrupo", idGrupo, "valido", true, "mensaje", "JSON válido");
     }
@@ -209,7 +212,7 @@ public class GrupoPlanillaService {
     public GrupoPlanillaDTO actualizarReglas(Long idGrupo, String reglasJson) {
         assertJsonValido(reglasJson);
         var entity = grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new GrupoPlanillaException("Grupo no encontrado"));
+                .orElseThrow(() -> new GrupoPlanillaException(MSG_GRUPO_NO_ENCONTRADO));
         entity.setReglasJson(reglasJson);
         return mapper.toDTO(grupoRepo.save(entity));
     }
@@ -217,7 +220,7 @@ public class GrupoPlanillaService {
         try {
             java.util.Currency.getInstance(moneda);
         } catch (Exception e) {
-            throw new GrupoPlanillaException("Moneda inválida (ISO-4217): " + moneda);
+            throw new GrupoPlanillaException(MSG_MONEDA_INVALIDA.formatted(moneda));
         }
     }
 
@@ -233,14 +236,14 @@ public class GrupoPlanillaService {
         boolean exists = grupoRepo.existsNombreBySucursal(idSucursal, nombre);
         if (exists) {
             if (idGrupoExcluido == null) {
-                throw new GrupoPlanillaException("Ya existe un grupo con ese nombre en la sucursal");
+                throw new GrupoPlanillaException(MSG_NOMBRE_DUPLICADO);
             }
             // cuando actualizamos: si existe pero es el mismo, OK; si es otro, error
             var encontrados = grupoRepo.findBySucursalId(idSucursal, Pageable.unpaged()).stream()
                     .filter(g -> g.getNombre().equalsIgnoreCase(nombre))
                     .toList();
             if (!encontrados.isEmpty() && !encontrados.getFirst().getIdGrupoPlanilla().equals(idGrupoExcluido)) {
-                throw new GrupoPlanillaException("Ya existe un grupo con ese nombre en la sucursal");
+                throw new GrupoPlanillaException(MSG_NOMBRE_DUPLICADO);
             }
         }
     }

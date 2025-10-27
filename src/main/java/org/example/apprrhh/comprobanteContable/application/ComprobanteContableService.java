@@ -29,15 +29,16 @@ public class ComprobanteContableService {
     private final ComprobanteContableRepository repository;
     private final ComprobanteContableMapper mapper;
     private final NominaRepository nominaRepository;
+    private static final String MSG_NO_EXISTE_COMPROBANTE = "No existe comprobante con ID ";
+    private static final String NOMBRE_FORMAT = "  Nombre: %s%n";
+    private static final String DESCRIPCION_FORMAT = "  Descripción: %s%n";
 
 
     @Transactional
     public ComprobanteContableDTO crear(ComprobanteContableRequest request) {
         validarRequest(request);
-
         Nomina nomina = nominaRepository.findById(request.idNomina())
-                .orElseThrow(() -> new ComprobanteContableException("No existe nómina con ID " + request.idNomina()));
-
+                .orElseThrow(() -> new ComprobanteContableException(String.format("No existe nómina con ID %d", request.idNomina())));
         ComprobanteContable entity = mapper.toEntity(request);
         entity.setNomina(nomina);
 
@@ -47,12 +48,9 @@ public class ComprobanteContableService {
     @Transactional
     public ComprobanteContableDTO actualizar(Long id, ComprobanteContableRequest request) {
         validarRequest(request);
-
         ComprobanteContable existente = repository.findById(id)
-                .orElseThrow(() -> new ComprobanteContableException("No existe comprobante con ID " + id));
-
+                .orElseThrow(() -> new ComprobanteContableException(MSG_NO_EXISTE_COMPROBANTE + id));
         mapper.updateFromRequest(request, existente);
-
         return mapper.toDTO(repository.save(existente));
     }
 
@@ -87,7 +85,7 @@ public class ComprobanteContableService {
     @Transactional
     public ComprobanteContableDTO revertir(Long id) {
         ComprobanteContable original = repository.findById(id)
-                .orElseThrow(() -> new ComprobanteContableException("No existe comprobante con ID " + id));
+                .orElseThrow(() -> new ComprobanteContableException(MSG_NO_EXISTE_COMPROBANTE + id));
 
         if (original.getEstado() == EstadoComprobante.ANULADO) {
             throw new ComprobanteContableException("El comprobante ya está anulado");
@@ -99,7 +97,7 @@ public class ComprobanteContableService {
 
         ComprobanteContable reversa = ComprobanteContable.builder()
                 .nomina(original.getNomina())
-                .numero(original.getNumero() + "-REV")
+                .numero(String.format("%s-REV", original.getNumero()))
                 .fecha(LocalDate.now())
                 .totalDebito(original.getTotalCredito()) // se invierten
                 .totalCredito(original.getTotalDebito())
@@ -113,102 +111,125 @@ public class ComprobanteContableService {
     @Transactional(readOnly = true)
     public boolean estaBalanceado(Long id) {
         ComprobanteContable comprobante = repository.findById(id)
-                .orElseThrow(() -> new ComprobanteContableException("No existe comprobante con ID " + id));
+                .orElseThrow(() -> new ComprobanteContableException(MSG_NO_EXISTE_COMPROBANTE + id));
 
         return comprobante.getTotalDebito().compareTo(comprobante.getTotalCredito()) == 0;
-    }
-    @Transactional(readOnly = true)
-    public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
-        Nomina nomina = nominaRepository.findById(idNomina)
-                .orElseThrow(() -> new ComprobanteContableException("No existe nómina con ID " + idNomina));
-        StringBuilder infoNomina = new StringBuilder();
-        infoNomina.append("NÓMINA: ").append(nomina.getIdNomina()).append("\n");
-        infoNomina.append("PERIODO: ").append(nomina.getPeriodo()).append("\n");
-        infoNomina.append("ESTADO: ").append(nomina.getEstado()).append("\n");
-        infoNomina.append("FECHA PROCESO: ").append(nomina.getFechaProceso()).append("\n");
-        if (nomina.getGrupoPlanilla() != null) {
-            var grupo = nomina.getGrupoPlanilla();
-            infoNomina.append("GRUPO PLANILLA:").append("\n");
-            infoNomina.append("  Nombre: ").append(grupo.getNombre()).append("\n");
-            if (grupo.getDescripcion() != null) infoNomina.append("  Descripción: ").append(grupo.getDescripcion()).append("\n");
-            if (grupo.getSucursal() != null) {
-                infoNomina.append("  Sucursal: ").append(grupo.getSucursal().getNombre()).append("\n");
-                infoNomina.append("  Direccion: ").append(grupo.getSucursal().getDireccion()).append("\n");
-                infoNomina.append("  Ciudad: ").append(grupo.getSucursal().getCiudad()).append("\n");
-                infoNomina.append("  Pais: ").append(grupo.getSucursal().getPais()).append("\n");
-            }
-            if (grupo.getMoneda() != null) infoNomina.append("  Fecha creación: ").append(grupo.getMoneda()).append("\n");
-            if (grupo.getTipoCiclo() != null) infoNomina.append("  Fecha modificación: ").append(grupo.getTipoCiclo()).append("\n");
-        }
-        if (nomina.getTipoPago() != null) {
-            var tipoPago = nomina.getTipoPago();
-            infoNomina.append("TIPO PAGO:").append("\n");
-            infoNomina.append("  Nombre: ").append(tipoPago.getNombre()).append("\n");
-            if (tipoPago.getDescripcion() != null) infoNomina.append("  Descripción: ").append(tipoPago.getDescripcion()).append("\n");
-        }
-        if (nomina.getPlantillaPlanilla() != null) {
-            var plantilla = nomina.getPlantillaPlanilla();
-            infoNomina.append("PLANTILLA PLANILLA:").append("\n");
-            infoNomina.append("  Nombre: ").append(plantilla.getNombre()).append("\n");
-            if (plantilla.getDescripcion() != null) infoNomina.append("  Descripción: ").append(plantilla.getDescripcion()).append("\n");
-        }
-        if (nomina.getFlujoAprobacion() != null) {
-            var flujo = nomina.getFlujoAprobacion();
-
-            infoNomina.append("FLUJO APROBACIÓN:").append("\n");
-            infoNomina.append("  Nombre: ").append(flujo.getNombre()).append("\n");
-            if (flujo.getDescripcion() != null) infoNomina.append("  Descripción: ").append(flujo.getDescripcion()).append("\n");
-        }
-
-        Page<ComprobanteContable> comprobantes = repository.findByNomina_IdNomina(idNomina, pageable);
-        if (comprobantes.isEmpty()) {
-            throw new ComprobanteContableException("No existen comprobantes para la nómina " + idNomina);
-        }
-
-        try (PDDocument document = new PDDocument()) {
-            PDPage page = new PDPage();
-            document.addPage(page);
-            try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
-                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(50, 750);
-                contentStream.showText("Reporte de Comprobantes - Nómina " + idNomina);
-                contentStream.newLineAtOffset(0, -20);
-                for (String line : infoNomina.toString().split("\\n")) {
-                    contentStream.showText(line);
-                    contentStream.newLineAtOffset(0, -20);
-                }
-                contentStream.endText();
-
-                contentStream.setFont(PDType1Font.HELVETICA, 12);
-                int y = 750 - 20 * (infoNomina.toString().split("\\n").length + 2);
-                for (ComprobanteContable c : comprobantes.getContent()) {
-                    contentStream.beginText();
-                    contentStream.newLineAtOffset(50, y);
-                    contentStream.showText(
-                            String.format("Comprobante %s | Fecha: %s | Débito: %.2f | Crédito: %.2f | Estado: %s",
-                                    c.getNumero(),
-                                    c.getFecha(),
-                                    c.getTotalDebito(),
-                                    c.getTotalCredito(),
-                                    c.getEstado())
-                    );
-                    contentStream.endText();
-                    y -= 20;
-                }
-            }
-
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            document.save(baos);
-            return baos.toByteArray();
-
-        } catch (IOException e) {
-            throw new RuntimeException("Error al generar el PDF: " + e.getMessage(), e);
-        }
     }
     private void validarRequest(ComprobanteContableRequest request) {
         if (request.totalDebito().compareTo(request.totalCredito()) != 0) {
             throw new ComprobanteContableException("El comprobante no está balanceado: débitos ≠ créditos");
+        }
+    }
+
+    private String buildInfoNomina(Nomina nomina) {
+        return String.format("NÓMINA: %d%nPERIODO: %s%nESTADO: %s%nFECHA PROCESO: %s%n%s%s%s%s",
+                nomina.getIdNomina(),
+                nomina.getPeriodo(),
+                nomina.getEstado(),
+                nomina.getFechaProceso(),
+                buildGrupoPlanilla(nomina),
+                buildTipoPago(nomina),
+                buildPlantillaPlanilla(nomina),
+                buildFlujoAprobacion(nomina));
+    }
+
+    private String buildGrupoPlanilla(Nomina nomina) {
+        if (nomina.getGrupoPlanilla() == null) return "";
+        var grupo = nomina.getGrupoPlanilla();
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("GRUPO PLANILLA:%n"));
+        sb.append(String.format(NOMBRE_FORMAT, grupo.getNombre()));
+        if (grupo.getDescripcion() != null) sb.append(String.format(DESCRIPCION_FORMAT, grupo.getDescripcion()));
+        if (grupo.getSucursal() != null) {
+            sb.append(String.format("  Sucursal: %s%n", grupo.getSucursal().getNombre()));
+            sb.append(String.format("  Direccion: %s%n", grupo.getSucursal().getDireccion()));
+            sb.append(String.format("  Ciudad: %s%n", grupo.getSucursal().getCiudad()));
+            sb.append(String.format("  Pais: %s%n", grupo.getSucursal().getPais()));
+        }
+        if (grupo.getMoneda() != null) sb.append(String.format("  Fecha creación: %s%n", grupo.getMoneda()));
+        if (grupo.getTipoCiclo() != null) sb.append(String.format("  Fecha modificación: %s%n", grupo.getTipoCiclo()));
+        return sb.toString();
+    }
+
+    private String buildTipoPago(Nomina nomina) {
+        if (nomina.getTipoPago() == null) return "";
+        var tipoPago = nomina.getTipoPago();
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("TIPO PAGO:%n"));
+        sb.append(String.format(NOMBRE_FORMAT, tipoPago.getNombre()));
+        if (tipoPago.getDescripcion() != null) sb.append(String.format(DESCRIPCION_FORMAT, tipoPago.getDescripcion()));
+        return sb.toString();
+    }
+
+    private String buildPlantillaPlanilla(Nomina nomina) {
+        if (nomina.getPlantillaPlanilla() == null) return "";
+        var plantilla = nomina.getPlantillaPlanilla();
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("PLANTILLA PLANILLA:%n"));
+        sb.append(String.format(NOMBRE_FORMAT, plantilla.getNombre()));
+        if (plantilla.getDescripcion() != null) sb.append(String.format(DESCRIPCION_FORMAT, plantilla.getDescripcion()));
+        return sb.toString();
+    }
+
+    private String buildFlujoAprobacion(Nomina nomina) {
+        if (nomina.getFlujoAprobacion() == null) return "";
+        var flujo = nomina.getFlujoAprobacion();
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("FLUJO APROBACIÓN:%n"));
+        sb.append(String.format(NOMBRE_FORMAT, flujo.getNombre()));
+        if (flujo.getDescripcion() != null) sb.append(String.format(DESCRIPCION_FORMAT, flujo.getDescripcion()));
+        return sb.toString();
+    }
+
+    private void writeComprobantesToPDF(Page<ComprobanteContable> comprobantes, String infoNomina, PDPageContentStream contentStream) throws IOException {
+        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+        contentStream.beginText();
+        contentStream.newLineAtOffset(50, 750);
+        contentStream.showText("Reporte de Comprobantes - Nómina");
+        contentStream.newLineAtOffset(0, -20);
+        for (String line : infoNomina.split("\\n")) {
+            contentStream.showText(line);
+            contentStream.newLineAtOffset(0, -20);
+        }
+        contentStream.endText();
+        contentStream.setFont(PDType1Font.HELVETICA, 12);
+        int y = 750 - 20 * (infoNomina.split("\\n").length + 2);
+        for (ComprobanteContable c : comprobantes.getContent()) {
+            contentStream.beginText();
+            contentStream.newLineAtOffset(50, y);
+            contentStream.showText(
+                    String.format("Comprobante %s | Fecha: %s | Débito: %.2f | Crédito: %.2f | Estado: %s",
+                            c.getNumero(),
+                            c.getFecha(),
+                            c.getTotalDebito(),
+                            c.getTotalCredito(),
+                            c.getEstado())
+            );
+            contentStream.endText();
+            y -= 20;
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
+        Nomina nomina = nominaRepository.findById(idNomina)
+                .orElseThrow(() -> new ComprobanteContableException(String.format("No existe nómina con ID %d", idNomina)));
+        String infoNomina = buildInfoNomina(nomina);
+        Page<ComprobanteContable> comprobantes = repository.findByNomina_IdNomina(idNomina, pageable);
+        if (comprobantes.isEmpty()) {
+            throw new ComprobanteContableException(String.format("No existen comprobantes para la nómina %d", idNomina));
+        }
+        try (PDDocument document = new PDDocument()) {
+            PDPage page = new PDPage();
+            document.addPage(page);
+            try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
+                writeComprobantesToPDF(comprobantes, infoNomina, contentStream);
+            }
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            document.save(baos);
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new ComprobanteContableException(String.format("Error al generar el PDF: %s", e.getMessage()));
         }
     }
 }

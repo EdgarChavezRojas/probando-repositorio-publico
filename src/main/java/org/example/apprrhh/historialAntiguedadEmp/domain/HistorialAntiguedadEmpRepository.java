@@ -1,7 +1,7 @@
 package org.example.apprrhh.historialAntiguedadEmp.domain;
 
 import org.example.apprrhh.historialAntiguedadEmp.application.dto.ResumenAntiguedadDTO;
-import org.example.apprrhh.historialAntiguedadEmp.domain.HistorialAntiguedadEmp;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -21,12 +21,9 @@ public interface HistorialAntiguedadEmpRepository {
 
     Page<HistorialAntiguedadEmp> findAll(Pageable pageable);
 
-    Page<HistorialAntiguedadEmp> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable);
-
+    Page<HistorialAntiguedadEmp> findByEmpleadoId(Long idEmpleado, Pageable pageable);
     Page<HistorialAntiguedadEmp> findByPeriodo(String periodo, Pageable pageable);
-
-    Page<HistorialAntiguedadEmp> findByEmpleado_IdEmpleadoAndPeriodo(Long idEmpleado, String periodo, Pageable pageable);
     Optional<ResumenAntiguedadDTO> obtenerResumenPorEmpleado(Long idEmpleado);
-    boolean existsByEmpleado_IdEmpleadoAndPeriodo(Long idEmpleado, String periodo);
+    boolean existsByEmpleadoIdAndPeriodo(Long idEmpleado, String periodo);
     List<BigDecimal> findUltimoPorcentajeByEmpleado(Long idEmpleado);
 }

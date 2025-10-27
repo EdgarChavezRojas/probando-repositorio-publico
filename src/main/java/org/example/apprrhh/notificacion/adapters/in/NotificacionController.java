@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -12,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.notificacion.application.NotificacionService;
 import org.example.apprrhh.notificacion.application.NotificacionAuditoriaService;
 import org.example.apprrhh.notificacion.application.dto.*;
+import org.example.apprrhh.notificacion.domain.AccionAuditoria;
+import org.example.apprrhh.notificacion.domain.EstadoNotificacion;
 import org.example.apprrhh.notificacion.domain.NotificacionAuditoria;
 import org.example.apprrhh.notificacion.infrastructure.AlertingService;
 import org.example.apprrhh.notificacion.infrastructure.RateLimitExceededException;
@@ -41,13 +42,14 @@ public class NotificacionController {
     private final NotificacionAuditoriaService auditoriaService;
 
     @Operation(summary = "Enviar notificación", description = "Envía una notificación push")
-    @ApiResponses({ @ApiResponse(responseCode = "202", description = "Aceptada"), @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "429", description = "Rate limit excedido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "202", description = "Aceptada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "429", description = "Rate limit excedido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
-    public ResponseEntity<?> enviar(@Parameter(description = "Cuerpo de la notificación") @Valid @RequestBody EnviarNotificacionRequest request,
+    public ResponseEntity<Object> enviar(@Parameter(description = "Cuerpo de la notificación") @Valid @RequestBody EnviarNotificacionRequest request,
                                    HttpServletRequest httpRequest) {
         String clientIP = service.getClientIP(httpRequest);
 
@@ -57,9 +59,9 @@ public class NotificacionController {
 
             // Enviar alerta de rate limit excedido
             alertingService.enviarAlertaRateLimitExcedido("usuario",
-                    request.idEmpleado().toString(), clientIP);
+                    String.format("%d", request.idEmpleado()), clientIP);
 
-            throw new RateLimitExceededException("usuario " + request.idEmpleado(), remaining);
+            throw new RateLimitExceededException(String.format("usuario %d", request.idEmpleado()), remaining);
         }
 
         // Verificar rate limiting por IP - CORREGIDO
@@ -69,7 +71,7 @@ public class NotificacionController {
             // Enviar alerta de rate limit excedido
             alertingService.enviarAlertaRateLimitExcedido("IP", clientIP, clientIP);
 
-            throw new RateLimitExceededException("IP " + clientIP, remaining);
+            throw new RateLimitExceededException(String.format("IP %s", clientIP), remaining);
         }
 
         var result = service.enviar(request, clientIP,
@@ -85,36 +87,37 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Marcar como leída", description = "Marca una notificación como leída")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Actualizada"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "204", description = "Actualizada")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PatchMapping("/{id}/leida")
-    public ResponseEntity<?> marcarLeida(@Parameter(description = "ID de la notificación", required = true) @PathVariable Long id) {
+    public ResponseEntity<Void> marcarLeida(@Parameter(description = "ID de la notificación", required = true) @PathVariable Long id) {
         service.marcarLeida(id);
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Listar por empleado", description = "Lista notificaciones por empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}")
-    public ResponseEntity<?> listarPorEmpleado(@Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado, @Parameter(description = "Parámetros de paginación") Pageable pageable) {
+    public ResponseEntity<Page<NotificacionDTO>> listarPorEmpleado(@Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado, @Parameter(description = "Parámetros de paginación") Pageable pageable) {
         return ResponseEntity.ok(service.listarPorEmpleado(idEmpleado, pageable));
     }
 
     @Operation(summary = "Listar por rango", description = "Lista notificaciones por rango de fecha y hora")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/rango")
-    public ResponseEntity<?> listarPorRango(
+    public ResponseEntity<Page<NotificacionDTO>> listarPorRango(
             @Parameter(description = "Desde (ISO-8601)") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime desde,
             @Parameter(description = "Hasta (ISO-8601)") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime hasta,
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -122,24 +125,24 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Analytics por estado", description = "Devuelve métricas por estado de notificaciones del empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/analytics/estado/{idEmpleado}")
-    public ResponseEntity<Map<?,?>> analytics(@Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado) {
+    public ResponseEntity<Map<EstadoNotificacion, Long>> analytics(@Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado) {
         return ResponseEntity.ok(service.analyticsPorEstado(idEmpleado));
     }
 
     @Operation(summary = "Registrar token", description = "Registra token de dispositivo para notificaciones")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "201", description = "Creado")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/tokens")
-    public ResponseEntity<?> registrarToken(@Parameter(description = "Cuerpo del token") @Valid @RequestBody RegistrarTokenRequest request,
+    public ResponseEntity<Void> registrarToken(@Parameter(description = "Cuerpo del token") @Valid @RequestBody RegistrarTokenRequest request,
                                            HttpServletRequest httpRequest) {
         // Rate limiting para registro de tokens
         String clientIP = service.getClientIP(httpRequest);
@@ -149,7 +152,7 @@ public class NotificacionController {
             // Enviar alerta de rate limit excedido
             alertingService.enviarAlertaRateLimitExcedido("IP", clientIP, clientIP);
 
-            throw new RateLimitExceededException("IP " + clientIP, remaining);
+            throw new RateLimitExceededException(String.format("IP %s", clientIP), remaining);
         }
 
         service.registrarToken(request);
@@ -157,26 +160,24 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Desactivar token", description = "Desactiva un token de dispositivo")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "204", description = "Eliminado")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/tokens/{token}")
-    public ResponseEntity<?> desactivarToken(@Parameter(description = "Token a desactivar", required = true) @PathVariable String token) {
+    public ResponseEntity<Void> desactivarToken(@Parameter(description = "Token a desactivar", required = true) @PathVariable String token) {
         service.desactivarToken(token);
         return ResponseEntity.noContent().build();
     }
 
 
     @Operation(summary = "Obtener historial de auditoría", description = "Obtiene el historial completo de auditoría de una notificación específica")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "404", description = "Notificación no encontrada"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "404", description = "Notificación no encontrada")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/notificacion/{idNotificacion}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<org.example.apprrhh.notificacion.domain.NotificacionAuditoria>> obtenerHistorialNotificacion(
@@ -188,15 +189,13 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Obtener auditoría por usuario", description = "Obtiene todas las acciones de auditoría realizadas por un usuario específico")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/usuario/{usuarioId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Page<org.example.apprrhh.notificacion.domain.NotificacionAuditoria>> obtenerAuditoriaPorUsuario(
+    public ResponseEntity<Page<NotificacionAuditoria>> obtenerAuditoriaPorUsuario(
             @Parameter(description = "ID del usuario", required = true) @PathVariable Long usuarioId,
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
 
@@ -205,18 +204,16 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Obtener auditoría por acción", description = "Obtiene auditoría filtrada por tipo de acción específico")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "400", description = "Acción inválida"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "400", description = "Acción inválida")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/accion/{accion}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<NotificacionAuditoria>> obtenerAuditoriaPorAccion(
             @Parameter(description = "Tipo de acción (CREACION, ENVIO_EXITOSO, ENVIO_FALLIDO, MARCADO_LEIDO, TOKEN_REGISTRADO, TOKEN_DESACTIVADO)", required = true)
-            @PathVariable org.example.apprrhh.notificacion.domain.AccionAuditoria accion,
+            @PathVariable AccionAuditoria accion,
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
 
         var auditoria = auditoriaService.obtenerAuditoriaPorAccion(accion, pageable);
@@ -224,13 +221,11 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Obtener auditoría por rango de fechas", description = "Obtiene auditoría en un período específico de tiempo")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "400", description = "Rango de fechas inválido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "400", description = "Rango de fechas inválido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/rango")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NotificacionAuditoria>> obtenerAuditoriaPorRangoFechas(
@@ -248,13 +243,11 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Contar acciones desde fecha", description = "Cuenta las ocurrencias de un tipo de acción desde una fecha específica")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "400", description = "Parámetros inválidos")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/conteo/{accion}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> contarAccionesDesdeFecha(
@@ -275,12 +268,10 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Obtener estadísticas de auditoría", description = "Genera un reporte completo de estadísticas de auditoría desde una fecha")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/estadisticas")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AuditoriaStats> obtenerEstadisticasAuditoria(
@@ -292,12 +283,10 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Detectar actividad sospechosa", description = "Analiza patrones anómalos y detecta posible actividad sospechosa en el sistema")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/seguridad/alertas")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<AlertaSeguridad>> detectarActividadSospechosa(
@@ -313,12 +302,10 @@ public class NotificacionController {
     }
 
     @Operation(summary = "Resumen de actividad", description = "Obtiene un resumen de la actividad reciente para el dashboard de administración")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria/dashboard/resumen")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResumenActividad> obtenerResumenActividad() {

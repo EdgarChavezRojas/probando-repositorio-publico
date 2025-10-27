@@ -17,11 +17,5 @@ public interface RefreshTokenJpaRepository extends JpaRepository<RefreshToken, L
     @Query("UPDATE RefreshToken rt SET rt.activo = false WHERE rt.usuarioId = :usuarioId")
     void deactivateAllForUser(@Param("usuarioId") Long usuarioId);
 
-    @Modifying
-    @Query("DELETE FROM RefreshToken rt WHERE rt.expiracion < :now")
-    void deleteExpiredTokens(@Param("now") Instant now);
-
-    default void deleteExpiredTokens() {
-        deleteExpiredTokens(Instant.now());
-    }
 }
+

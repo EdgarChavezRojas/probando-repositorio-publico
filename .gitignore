@@ -23,7 +23,6 @@ src/main/resources/Certs/
 **/client_secret*.json
 **/*password*
 **/*secret*
-**/*token*
 .credentials/
 tokens/
 

@@ -1,6 +1,4 @@
 package org.example.apprrhh.feriado.domain;
-
-import org.example.apprrhh.sucursal.domain.Sucursal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2025-10-04-02-device-token" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="device_token"/>
+            </not>
+        </preConditions>
+        <createTable tableName="device_token">
+            <column name="id_device_token" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_empleado" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="plataforma" type="VARCHAR(20)"/>
+            <column name="activo" type="BOOLEAN"/>
+            <column name="ts_registro" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="device_token" baseColumnNames="id_empleado"
+            referencedTableName="empleados" referencedColumnNames="id_empleado"
+            constraintName="fk_device_token_empleado"/>
+        <createIndex indexName="idx_token_empleado" tableName="device_token">
+            <column name="id_empleado"/>
+            <column name="activo"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

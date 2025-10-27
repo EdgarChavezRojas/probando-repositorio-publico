@@ -4,9 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleado;
 import org.example.apprrhh.shared.config.PGVectorType;
-import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
-import org.hibernate.type.SqlTypes;
 
 
 @Entity

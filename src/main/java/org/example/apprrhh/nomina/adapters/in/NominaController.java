@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,55 +36,58 @@ public class NominaController {
 
 
     @Operation(summary = "Crear nómina", description = "Crea una nueva nómina")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creada"), @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "201", description = "Creada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public NominaDTO crear(@Parameter(description = "Cuerpo de la nómina") @Valid @RequestBody NominaRequest request) {
         return service.crear(request);
     }
 
     @Operation(summary = "Actualizar nómina", description = "Actualiza una nómina existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizada"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Actualizada")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{idNomina}")
     public NominaDTO actualizar(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina, @Valid @RequestBody NominaRequest request) {
         return service.actualizar(idNomina, request);
     }
 
     @Operation(summary = "Eliminar nómina", description = "Elimina una nómina por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "204", description = "Eliminada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{idNomina}")
     public void eliminar(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina) {
         service.eliminar(idNomina);
     }
 
     @Operation(summary = "Obtener nómina", description = "Obtiene una nómina por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{idNomina}")
     public NominaDTO obtener(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina) {
         return service.obtener(idNomina);
     }
 
     @Operation(summary = "Listar nóminas", description = "Lista todas las nóminas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public List<NominaDTO> listar() {
         return service.listar();
@@ -93,11 +95,11 @@ public class NominaController {
 
     /* Buscar por “nombre” → periodo */
     @Operation(summary = "Buscar por periodo", description = "Busca nóminas por periodo")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/search")
     public List<NominaDTO> buscarPorPeriodo(@Parameter(description = "Periodo de la nómina", example = "2025-01") @RequestParam String periodo) {
         return service.buscarPorPeriodo(periodo);
@@ -105,44 +107,45 @@ public class NominaController {
 
 
     @Operation(summary = "Generar nómina", description = "Genera una nómina por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Generada"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Generada")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/{idNomina}/generar")
     public NominaDTO generar(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina) {
         return service.generar(idNomina);
     }
 
     @Operation(summary = "Aprobar nómina", description = "Aprueba una nómina por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Aprobada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Aprobada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/{idNomina}/aprobar")
     public NominaDTO aprobar(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina) {
         return service.aprobar(idNomina);
     }
 
     @Operation(summary = "Contabilizar nómina", description = "Contabiliza una nómina por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Contabilizada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Contabilizada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/{idNomina}/contabilizar")
     public NominaDTO contabilizar(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina) {
         return service.contabilizar(idNomina);
     }
 
     @Operation(summary = "Revertir nómina", description = "Revierte una nómina por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Revertida"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Revertida")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/{idNomina}/revertir")
     public NominaDTO revertir(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina) {
         return service.revertir(idNomina);
@@ -150,11 +153,12 @@ public class NominaController {
 
 
     @Operation(summary = "Exportar nómina", description = "Exporta una nómina en el formato indicado (PDF/Excel)")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "400", description = "Formato inválido"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Formato inválido")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{idNomina}/exportar")
     public ResponseEntity<byte[]> exportar(@Parameter(description = "ID de la nómina", required = true) @PathVariable Long idNomina, @Parameter(description = "Formato de exportación", example = "PDF") @RequestParam String formato) {
         var result = service.exportar(idNomina, formato);
@@ -166,12 +170,12 @@ public class NominaController {
 
     @Operation(summary = "Historial de auditoría de nomina",
                description = "Obtiene el historial completo de cambios de una nomina específica")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Historial obtenido exitosamente"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores"),
+
+        @ApiResponse(responseCode = "200", description = "Historial obtenido exitosamente")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
         @ApiResponse(responseCode = "404", description = "Nomina no encontrada")
-    })
+
     @GetMapping("/{id}/auditoria")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NominaAuditoriaResponse>> obtenerHistorialAuditoria(
@@ -183,11 +187,11 @@ public class NominaController {
 
     @Operation(summary = "Historial de auditoría paginado",
                description = "Obtiene el historial de cambios de una nomina con paginación")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Historial paginado obtenido exitosamente"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
+
+        @ApiResponse(responseCode = "200", description = "Historial paginado obtenido exitosamente")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
         @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
-    })
+
     @GetMapping("/{id}/auditoria/paginado")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<NominaAuditoriaResponse>> obtenerHistorialAuditoriaPaginado(
@@ -201,12 +205,12 @@ public class NominaController {
 
     @Operation(summary = "Auditoría por rango de fechas",
                description = "Obtiene auditoría de nominas en un rango de fechas específico")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente"),
-        @ApiResponse(responseCode = "400", description = "Parámetros de fecha inválidos"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
+
+        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente")
+        @ApiResponse(responseCode = "400", description = "Parámetros de fecha inválidos")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
         @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
-    })
+
     @GetMapping("/auditoria")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NominaAuditoriaResponse>> obtenerAuditoriaPorFechas(
@@ -220,12 +224,12 @@ public class NominaController {
 
     @Operation(summary = "Auditoría por nomina y fechas",
                description = "Obtiene auditoría de una nomina específica en un rango de fechas")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente"),
-        @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
+
+        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente")
+        @ApiResponse(responseCode = "400", description = "Parámetros inválidos")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
         @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
-    })
+
     @GetMapping("/{id}/auditoria/fechas")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NominaAuditoriaResponse>> obtenerAuditoriaPorNominaYFechas(
@@ -241,12 +245,12 @@ public class NominaController {
 
     @Operation(summary = "Auditoría por acción",
                description = "Obtiene auditoría de nominas filtrada por tipo de acción")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente"),
-        @ApiResponse(responseCode = "400", description = "Acción inválida"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
+
+        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente")
+        @ApiResponse(responseCode = "400", description = "Acción inválida")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
         @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
-    })
+
     @GetMapping("/auditoria/accion")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NominaAuditoriaResponse>> obtenerAuditoriaPorAccion(
@@ -258,11 +262,11 @@ public class NominaController {
 
     @Operation(summary = "Auditoría por usuario",
                description = "Obtiene auditoría de nominas filtrada por usuario que realizó los cambios")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
+
+        @ApiResponse(responseCode = "200", description = "Auditoría obtenida exitosamente")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
         @ApiResponse(responseCode = "403", description = "Acceso denegado - Solo administradores")
-    })
+
     @GetMapping("/auditoria/usuario")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<NominaAuditoriaResponse>> obtenerAuditoriaPorUsuario(

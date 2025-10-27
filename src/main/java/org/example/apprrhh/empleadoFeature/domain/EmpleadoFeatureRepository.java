@@ -12,8 +12,8 @@ public interface EmpleadoFeatureRepository {
     void deleteById(EmpleadoFeatureId id);
     Page<EmpleadoFeature> findAll(Pageable pageable);
 
-    Page<EmpleadoFeature> findById_IdEmpleado(Long idEmpleado, Pageable pageable);
-    Page<EmpleadoFeature> findById_IdFeature(Long idFeature, Pageable pageable);
-    Optional<EmpleadoFeature> findTopById_IdEmpleadoAndId_IdFeatureOrderByTsDesc(Long idEmpleado, Long idFeature);
-    Page<EmpleadoFeature> findById_IdEmpleadoAndTsBetween(Long idEmpleado, LocalDateTime desde, LocalDateTime hasta, Pageable pageable);
+    Page<EmpleadoFeature> findByEmpleadoId(Long idEmpleado, Pageable pageable);
+    Page<EmpleadoFeature> findByFeatureId(Long idFeature, Pageable pageable);
+    Optional<EmpleadoFeature> findLatestByEmpleadoIdAndFeatureId(Long idEmpleado, Long idFeature);
+    Page<EmpleadoFeature> findByEmpleadoIdAndTimestampBetween(Long idEmpleado, LocalDateTime desde, LocalDateTime hasta, Pageable pageable);
 }

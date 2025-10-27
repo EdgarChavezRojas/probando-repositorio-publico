@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,13 +34,13 @@ public class SalidaEmpleadoController {
     private final SalidaEmpleadoService service;
 
     @Operation(summary = "Crear salida", description = "Registra una nueva salida de empleado")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creada"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "201", description = "Creada")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PostMapping
     public ResponseEntity<SalidaEmpleadoDTO> crear(
             @RequestBody(description = "Datos de la salida a crear",
@@ -52,14 +51,14 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Actualizar salida", description = "Actualiza una salida existente")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizada"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "Actualizada")
+        @ApiResponse(responseCode = "404", description = "No encontrada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PutMapping("/{id}")
     public ResponseEntity<SalidaEmpleadoDTO> actualizar(
             @Parameter(description = "ID de la salida a actualizar", required = true)
@@ -72,11 +71,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Listar salidas", description = "Lista paginada de salidas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<SalidaEmpleadoDTO>> listar(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -84,11 +83,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Listar por empleado", description = "Lista salidas por ID de empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}")
     public ResponseEntity<Page<SalidaEmpleadoDTO>> buscarPorEmpleado(
             @Parameter(description = "ID de empleado", required = true)
@@ -98,11 +97,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Listar por periodo", description = "Lista salidas en un periodo de fechas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/periodo")
     public ResponseEntity<Page<SalidaEmpleadoDTO>> buscarPorPeriodo(
             @Parameter(description = "Fecha desde (YYYY-MM-DD)", required = true, example = "2024-01-01")
@@ -114,11 +113,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Listar por autorizador", description = "Lista salidas por ID de autorizador")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/autorizador/{idUsuario}")
     public ResponseEntity<Page<SalidaEmpleadoDTO>> buscarPorAutorizador(
             @Parameter(description = "ID del usuario autorizador", required = true)
@@ -128,11 +127,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Auditoría avanzada", description = "Filtra salidas con múltiples criterios")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/auditoria")
     public ResponseEntity<Page<SalidaEmpleadoDTO>> auditoriaAvanzada(
             @Parameter(description = "ID del empleado")
@@ -150,11 +149,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Consolidado por autorizador", description = "Consolida salidas por autorizador en un rango de fechas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/consolidado/autorizador")
     public ResponseEntity<List<ConsolidadoAutorizadorDTO>> consolidadoAutorizador(
             @Parameter(description = "Fecha desde (YYYY-MM-DD)", required = true)
@@ -165,11 +164,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Total de salidas por empleado", description = "Cuenta salidas de un empleado en un periodo")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/consolidado/empleado/{idEmpleado}")
     public ResponseEntity<Long> totalSalidasEmpleado(
             @Parameter(description = "ID del empleado", required = true)
@@ -182,11 +181,11 @@ public class SalidaEmpleadoController {
     }
 
     @Operation(summary = "Eliminar salida", description = "Elimina una salida por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "204", description = "Eliminada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @Parameter(description = "ID de la salida a eliminar", required = true)

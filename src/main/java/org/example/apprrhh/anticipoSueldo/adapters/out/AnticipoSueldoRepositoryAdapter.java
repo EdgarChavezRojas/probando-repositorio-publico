@@ -67,12 +67,12 @@ public class AnticipoSueldoRepositoryAdapter implements AnticipoSueldoRepository
     }
 
     @Override
-    public boolean existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(Long idEmpleado, List<EstadoAnticipo> estados) {
+    public boolean existsByEmpleadoIdAndEstadoAprobacionIn(Long idEmpleado, List<EstadoAnticipo> estados) {
         return jpaRepository.existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(idEmpleado, estados);
     }
 
     @Override
-    public Long countByEmpleado_IdEmpleadoAndFechaSolicitudBetween(Long idEmpleado, LocalDate inicio, LocalDate fin) {
+    public Long countByEmpleadoIdAndFechaSolicitudBetween(Long idEmpleado, LocalDate inicio, LocalDate fin) {
         return jpaRepository.countByEmpleado_IdEmpleadoAndFechaSolicitudBetween(idEmpleado, inicio, fin);
     }
 

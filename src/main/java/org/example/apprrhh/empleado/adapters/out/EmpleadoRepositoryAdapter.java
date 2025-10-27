@@ -6,7 +6,6 @@ import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.empleado.domain.EstadoEmpleado;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Component;
 
 

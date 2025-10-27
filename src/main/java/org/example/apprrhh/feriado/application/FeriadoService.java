@@ -49,7 +49,7 @@ public class FeriadoService {
         Feriado feriado = feriadoMapper.toEntity(safeRequest);
         if (safeRequest.sucursalId() != null) {
             Sucursal sucursal = sucursalRepository.findById(safeRequest.sucursalId())
-                    .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada con ID: " + safeRequest.sucursalId()));
+                    .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada con ID: %d".formatted(safeRequest.sucursalId())));
             feriado.setSucursal(sucursal);
         }
         feriado = feriadoRepository.save(feriado);
@@ -129,16 +129,14 @@ public class FeriadoService {
         if (request.pais() != null) {
             if (feriadoRepository.existsByPaisAndFecha(request.pais(), request.fecha())) {
                 throw new FeriadoBusinessException(
-                        "Ya existe un feriado para el país " + request.pais() + " en la fecha " + request.fecha()
+                        "Ya existe un feriado para el país %s en la fecha %s".formatted(request.pais(), request.fecha())
                 );
             }
-        } else if (request.sucursalId() != null) {
-
-            if (feriadoRepository.existsBySucursalIdAndFecha(request.sucursalId(), request.fecha())) {
+        } else if (request.sucursalId() != null && feriadoRepository.existsBySucursalIdAndFecha(request.sucursalId(), request.fecha()) ) {
                 throw new FeriadoBusinessException(
-                        "Ya existe un feriado para la sucursal con ID " + request.sucursalId() + " en la fecha " + request.fecha()
+                        "Ya existe un feriado para la sucursal con ID %d en la fecha %s".formatted(request.sucursalId(), request.fecha())
                 );
-            }
+
         }
     }
 

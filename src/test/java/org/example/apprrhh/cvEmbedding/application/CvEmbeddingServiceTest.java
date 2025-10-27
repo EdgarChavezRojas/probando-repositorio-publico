@@ -49,7 +49,7 @@ class CvEmbeddingServiceTest {
         when(cv.getHashSha256()).thenReturn("hash1");
         when(emb.getCvHashSha256()).thenReturn("hash1");
         when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        assertThrows(CvEmbeddingService.SkipEmbedding.class, () -> service.generarEmbeddingAsync(1L, "modelo"));
+        service.generarEmbeddingAsync(1L, "modelo");
         verify(repository, never()).save(any());
         verify(repository, never()).deleteById(anyLong());
     }

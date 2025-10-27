@@ -1,15 +1,13 @@
 package org.example.apprrhh.feriado.adapters.out;
 
 import org.example.apprrhh.feriado.domain.Feriado;
-import org.example.apprrhh.sucursal.domain.Sucursal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
 import java.time.LocalDate;
-import java.util.List;
+
 
 
 public interface FeriadoJpaRepository extends JpaRepository<Feriado, Long> {

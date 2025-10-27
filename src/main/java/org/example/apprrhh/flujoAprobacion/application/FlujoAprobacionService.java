@@ -21,6 +21,7 @@ public class FlujoAprobacionService {
 
     private final FlujoAprobacionRepository repository;
     private final FlujoAprobacionMapper mapper;
+    private static final String MSG_FLUJO_NO_ENCONTRADO = "Flujo no encontrado";
 
     @Transactional
     public FlujoAprobacionDTO create(FlujoAprobacionRequest req) {
@@ -43,7 +44,7 @@ public class FlujoAprobacionService {
     @Transactional
     public FlujoAprobacionDTO cambiarEstado(Long id, boolean activo) {
         FlujoAprobacion flujo = repository.findById(id)
-                .orElseThrow(() -> new FlujoAprobacionException("Flujo no encontrado"));
+                .orElseThrow(() -> new FlujoAprobacionException(MSG_FLUJO_NO_ENCONTRADO));
         flujo.setActivo(activo);
         return mapper.toResponse(repository.save(flujo));
     }
@@ -51,14 +52,14 @@ public class FlujoAprobacionService {
     @Transactional(readOnly = true)
     public FlujoAprobacionDTO obtenerPorId(Long id) {
         FlujoAprobacion flujo = repository.findById(id)
-                .orElseThrow(() -> new FlujoAprobacionException("Flujo no encontrado"));
+                .orElseThrow(() -> new FlujoAprobacionException(MSG_FLUJO_NO_ENCONTRADO));
         return mapper.toResponse(flujo);
     }
 
     @Transactional
     public FlujoAprobacionDTO actualizar(Long id, FlujoAprobacionRequest req) {
         FlujoAprobacion flujo = repository.findById(id)
-                .orElseThrow(() -> new FlujoAprobacionException("Flujo no encontrado"));
+                .orElseThrow(() -> new FlujoAprobacionException(MSG_FLUJO_NO_ENCONTRADO));
         FlujoAprobacionRequest safeReq = sanitizeRequest(req);
         validarFlujo(safeReq);
         flujo.setNombre(safeReq.nombre());

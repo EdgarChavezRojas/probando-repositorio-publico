@@ -28,7 +28,7 @@ public class HttpsTomcatConfig {
                 connector.setRedirectPort(httpsPort);
                 factory.addAdditionalTomcatConnectors(connector);
             } catch (NumberFormatException ignored) {
-
+                // Ignorar si el puerto no es un número válido
             }
         }
         return factory;

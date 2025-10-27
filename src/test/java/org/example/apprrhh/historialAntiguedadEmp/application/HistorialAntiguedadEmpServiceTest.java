@@ -68,7 +68,7 @@ class HistorialAntiguedadEmpServiceTest {
         when(request.aniosCalc()).thenReturn(5);
         when(request.porcentajeAplicado()).thenReturn(BigDecimal.valueOf(10));
         when(request.periodo()).thenReturn("2024");
-        when(repository.existsByEmpleado_IdEmpleadoAndPeriodo(99L, "2024")).thenReturn(false);
+        when(repository.existsByEmpleadoIdAndPeriodo(99L, "2024")).thenReturn(false);
         when(empleadoRepository.findById(99L)).thenReturn(Optional.empty());
         assertThrows(HistorialAntiguedadEmpException.class, () -> service.crear(request));
     }
@@ -80,7 +80,7 @@ class HistorialAntiguedadEmpServiceTest {
         when(request.aniosCalc()).thenReturn(-1);
         when(request.porcentajeAplicado()).thenReturn(BigDecimal.valueOf(10));
         when(request.periodo()).thenReturn("2024");
-        when(repository.existsByEmpleado_IdEmpleadoAndPeriodo(1L, "2024")).thenReturn(false);
+        when(repository.existsByEmpleadoIdAndPeriodo(1L, "2024")).thenReturn(false);
         assertThrows(HistorialAntiguedadEmpException.class, () -> service.crear(request));
     }
 
@@ -91,7 +91,7 @@ class HistorialAntiguedadEmpServiceTest {
         when(request.aniosCalc()).thenReturn(5);
         when(request.porcentajeAplicado()).thenReturn(BigDecimal.valueOf(-1));
         when(request.periodo()).thenReturn("2024");
-        when(repository.existsByEmpleado_IdEmpleadoAndPeriodo(1L, "2024")).thenReturn(false);
+        when(repository.existsByEmpleadoIdAndPeriodo(1L, "2024")).thenReturn(false);
         assertThrows(HistorialAntiguedadEmpException.class, () -> service.crear(request));
     }
 
@@ -102,7 +102,7 @@ class HistorialAntiguedadEmpServiceTest {
         when(request.aniosCalc()).thenReturn(5);
         when(request.porcentajeAplicado()).thenReturn(BigDecimal.valueOf(10));
         when(request.periodo()).thenReturn("2024");
-        when(repository.existsByEmpleado_IdEmpleadoAndPeriodo(1L, "2024")).thenReturn(true);
+        when(repository.existsByEmpleadoIdAndPeriodo(1L, "2024")).thenReturn(true);
         assertThrows(HistorialAntiguedadEmpException.class, () -> service.crear(request));
     }
 
@@ -123,7 +123,7 @@ class HistorialAntiguedadEmpServiceTest {
         Pageable pageable = PageRequest.of(0, 10);
         HistorialAntiguedadEmp entity = mock(HistorialAntiguedadEmp.class);
         HistorialAntiguedadEmpDTO dto = mock(HistorialAntiguedadEmpDTO.class);
-        when(repository.findByEmpleado_IdEmpleado(1L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
+        when(repository.findByEmpleadoId(1L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<HistorialAntiguedadEmpDTO> result = service.listarPorEmpleado(1L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -195,7 +195,7 @@ class HistorialAntiguedadEmpServiceTest {
         when(entity.getPeriodo()).thenReturn("2024");
         when(entity.getAniosCalc()).thenReturn(5);
         when(entity.getPorcentajeAplicado()).thenReturn(BigDecimal.valueOf(10));
-        when(repository.findByEmpleado_IdEmpleado(eq(1L), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(entity)));
+        when(repository.findByEmpleadoId(eq(1L), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(entity)));
         byte[] pdf = service.generarReportePorEmpleado(1L);
         assertNotNull(pdf);
         assertTrue(pdf.length > 0);
@@ -203,7 +203,7 @@ class HistorialAntiguedadEmpServiceTest {
 
     @Test
     void generarReportePorEmpleado_deberiaLanzarExcepcionSiNoHayHistorial() {
-        when(repository.findByEmpleado_IdEmpleado(eq(1L), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+        when(repository.findByEmpleadoId(eq(1L), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
         assertThrows(HistorialAntiguedadEmpException.class, () -> service.generarReportePorEmpleado(1L));
     }
 

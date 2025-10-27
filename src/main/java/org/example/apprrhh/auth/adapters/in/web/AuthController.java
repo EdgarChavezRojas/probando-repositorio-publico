@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,27 +29,23 @@ public class AuthController {
     private final AuthService auth;
 
     @Operation(summary = "Autenticación OAuth2 exitosa", description = "Recibe el access_token de OAuth2 y retorna el JWT de la aplicación.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Autenticación exitosa", content = @Content(schema = @Schema(implementation = LoginResponse.class))),
-        @ApiResponse(responseCode = "401", description = "Token inválido o expirado")
-    })
+    @ApiResponse(responseCode = "200", description = "Autenticación exitosa", content = @Content(schema = @Schema(implementation = LoginResponse.class)))
+    @ApiResponse(responseCode = "401", description = "Token inválido o expirado")
     @GetMapping("/oauth-success")
-    public LoginResponse oauthSuccess(@Parameter(description = "Access token de OAuth2", required = true) @RequestParam String access_token) {
-        return auth.oauthSuccess(access_token);
+    public LoginResponse oauthSuccess(@Parameter(description = "Access token de OAuth2", required = true) @RequestParam String accessToken) {
+        return auth.oauthSuccess(accessToken);
     }
 
     @Operation(summary = "Login con usuario y contraseña", description = "Autenticación tradicional con email y password.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Login exitoso", content = @Content(schema = @Schema(implementation = LoginResponse.class))),
-        @ApiResponse(responseCode = "400", description = "Parámetros inválidos"),
-        @ApiResponse(responseCode = "401", description = "Credenciales inválidas")
-    })
+    @ApiResponse(responseCode = "200", description = "Login exitoso", content = @Content(schema = @Schema(implementation = LoginResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Parámetros inválidos")
+    @ApiResponse(responseCode = "401", description = "Credenciales inválidas")
     @PostMapping("/login")
     public LoginResponse login(
             @Parameter(description = "Credenciales de login") @RequestBody(required = false) @Valid LoginRequest credentials,
-            @Parameter(description = "Proveedor OAuth2 (opcional)") @RequestParam(required = false) String oauth_provider
+            @Parameter(description = "Proveedor OAuth2 (opcional)") @RequestParam(required = false) String oauthProvider
     ) {
-        if (oauth_provider != null) {
+        if (oauthProvider != null) {
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Use /oauth2/authorization/{provider}");
         } else if (credentials != null) {
             return auth.login(credentials);
@@ -68,12 +63,10 @@ public class AuthController {
     }
 
     @Operation(summary = "Obtener información del usuario autenticado", description = "Devuelve los datos del usuario autenticado.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Usuario encontrado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado")
-    })
+    @ApiResponse(responseCode = "200", description = "Usuario encontrado")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
     @GetMapping("/me")
-    public ResponseEntity<?> me(@Parameter(hidden = true) @AuthenticationPrincipal @Valid Object principal){
+    public ResponseEntity<Object> me(@Parameter(hidden = true) @AuthenticationPrincipal @Valid Object principal){
         if (principal instanceof Jwt jwt) {
             String username = jwt.getSubject();
             return ResponseEntity.ok(auth.me(username));
@@ -86,9 +79,7 @@ public class AuthController {
     }
 
     @Operation(summary = "Registro de usuario", description = "Permite registrar un nuevo usuario.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Usuario creado", content = @Content(schema = @Schema(implementation = LoginResponse.class)))
-    })
+    @ApiResponse(responseCode = "201", description = "Usuario creado", content = @Content(schema = @Schema(implementation = LoginResponse.class)))
     @PostMapping("/signup")
     public ResponseEntity<LoginResponse> signup(@Parameter(description = "Datos de registro") @RequestBody @Valid SignupRequest request) {
         return ResponseEntity
@@ -97,6 +88,7 @@ public class AuthController {
     }
 
     @Operation(summary = "Información de tiempo del servidor", description = "Devuelve información de tiempo útil para pruebas.")
+    @ApiResponse(responseCode = "200", description = "Información de tiempo obtenida")
     @GetMapping("/time-info")
     public Map<String, Object> getTimeInfo() {
         return Map.of(
@@ -109,13 +101,10 @@ public class AuthController {
     }
 
     @Operation(summary = "Refrescar JWT", description = "Permite obtener un nuevo JWT usando un refresh token válido.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Token refrescado", content = @Content(schema = @Schema(implementation = LoginResponse.class))),
-        @ApiResponse(responseCode = "401", description = "Refresh token inválido o expirado")
-    })
+    @ApiResponse(responseCode = "200", description = "Token refrescado", content = @Content(schema = @Schema(implementation = LoginResponse.class)))
+    @ApiResponse(responseCode = "401", description = "Refresh token inválido o expirado")
     @PostMapping("/refresh")
     public ResponseEntity<LoginResponse> refresh(@Parameter(description = "Refresh token") @RequestBody @Valid RefreshTokenRequest request) {
-
         return ResponseEntity.ok(auth.refresh(request));
     }
 

@@ -50,11 +50,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.example.apprrhh.LogSistema.application.LogSistemaService;
 
 import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final String ENTITY_KEY = "entity";
     private final LogSistemaService logService;
     private final AlertingService alertingService;
 
@@ -71,17 +74,15 @@ public class GlobalExceptionHandler {
         }
     }
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request){
-        System.out.println("[DEBUG] Entrando a handleValidation en GlobalExceptionHandler");
-        logService.registrarError(ex, request, "VALIDATION");
-        Map<String, String> details = ex.getBindingResult().getFieldErrors().stream()
+    public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
+        LOGGER.debug("Entrando a handleValidation en GlobalExceptionHandler");
+        Map<String, String> errors = ex.getBindingResult().getFieldErrors().stream()
                 .collect(java.util.stream.Collectors.toMap(
                         FieldError::getField,
-                        fe -> java.util.Objects.toString(fe.getDefaultMessage(), ""),
-                        (a, b) -> a,
-                        java.util.LinkedHashMap::new
+                        err -> err.getDefaultMessage() == null ? "" : err.getDefaultMessage(),
+                        (a, _) -> a // Si hay duplicados, quedarse con el primero
                 ));
-        return ResponseEntity.badRequest().body(new ErrorResponse("Validación fallida", ErrorCode.VALIDATION, Instant.now(), details));
+        return ResponseEntity.badRequest().body(errors);
     }
 
     @ExceptionHandler({BadCredentialsException.class})
@@ -101,14 +102,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArg(IllegalArgumentException ex, HttpServletRequest request){
         String modulo = request.getRequestURI();
-        // Extraer clase y método del stacktrace
+
         StackTraceElement origin = ex.getStackTrace().length > 0 ? ex.getStackTrace()[0] : null;
-        String detalle = origin != null ? (origin.getClassName() + "." + origin.getMethodName() + ":" + origin.getLineNumber()) : "";
+        String detalle = origin != null ? ("%s.%s:%d".formatted(origin.getClassName(), origin.getMethodName(), origin.getLineNumber())) : "";
         // Sanitizar los valores antes de incluirlos en la respuesta
         String safeModulo = sanitizeXSS(modulo);
         String safeDetalle = sanitizeXSS(detalle);
         String safeMessage = sanitizeXSS(ex.getMessage());
-        logService.registrarError(ex, request, safeModulo + " | " + safeDetalle);
+        logService.registrarError(ex, request, "%s | %s".formatted(safeModulo, safeDetalle));
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(safeMessage, ErrorCode.VALIDATION, Instant.now(), Map.of("modulo", safeModulo, "origen", safeDetalle)));
     }
@@ -127,7 +128,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "deduccion")
+                        Map.of(ENTITY_KEY, "deduccion")
                 ));
     }
     @ExceptionHandler(PuestoBusinessException.class)
@@ -138,7 +139,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "puesto")
+                        Map.of(ENTITY_KEY, "puesto")
                 ));
     }
     @ExceptionHandler(SucursalBusinessException.class)
@@ -149,7 +150,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "sucursal")
+                        Map.of(ENTITY_KEY, "sucursal")
                 ));
     }
     @ExceptionHandler(BeneficioBusinessException.class)
@@ -160,7 +161,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "beneficio")
+                        Map.of(ENTITY_KEY, "beneficio")
                 ));
     }
     @ExceptionHandler(CandidatoBusinessException.class)
@@ -171,17 +172,12 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "candidato")
+                        Map.of(ENTITY_KEY, "candidato")
                 ));
     }
     @ExceptionHandler(CalendarioLaboralException.class)
-    public ResponseEntity<?> handleCalendarioException(CalendarioLaboralException ex, HttpServletRequest request) {
-        logService.registrarError(ex, request, "CALENDARIO_LABORAL");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
-                "message", ex.getMessage(),
-                "code", "CALENDARIO_ERROR",
-                "timestamp", java.time.Instant.now()
-        ));
+    public ResponseEntity<Map<String, String>> handleCalendarioException(CalendarioLaboralException ex) {
+        return ResponseEntity.badRequest().body(Map.of(ENTITY_KEY, "calendario_laboral", "error", ex.getMessage()));
     }
     @ExceptionHandler(ReglaHorasExtraBusinessException.class)
     public ResponseEntity<ErrorResponse> handleReglaHorasExtraBusinessException(ReglaHorasExtraBusinessException ex, HttpServletRequest request) {
@@ -191,7 +187,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "regla_horas_extra")
+                        Map.of(ENTITY_KEY, "regla_horas_extra")
                 ));
     }
     @ExceptionHandler(FlujoAprobacionException.class)
@@ -207,14 +203,14 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(ProcesoSeleccionException.class)
     public ResponseEntity<ErrorResponse> handleProcesoSeleccionBusinessException(ProcesoSeleccionException ex, HttpServletRequest request) {
-        System.out.println("[DEBUG] Entrando a handleProcesoSeleccionBusinessException");
+        LOGGER.debug("Entrando a handleProcesoSeleccionBusinessException");
         logService.registrarError(ex, request, "PROCESO_SELECCION");
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse(
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "proceso_seleccion")
+                        Map.of(ENTITY_KEY, "proceso_seleccion")
                 ));
     }
     @ExceptionHandler(EntrevistaException.class)
@@ -225,7 +221,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "entrevista")
+                        Map.of(ENTITY_KEY, "entrevista")
                 ));
     }
     @ExceptionHandler(CurriculumEmpleadoException.class)
@@ -236,7 +232,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "curriculum_empleado")
+                        Map.of(ENTITY_KEY, "curriculum_empleado")
                 ));
     }
     @ExceptionHandler(CurriculumEmpleadoEmbeddingException.class)
@@ -247,7 +243,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "curriculum_empleado_embedding")
+                        Map.of(ENTITY_KEY, "curriculum_empleado_embedding")
                 ));
     }
     @ExceptionHandler(HorarioEmpleadoException.class)
@@ -258,7 +254,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "horario_empleado")
+                        Map.of(ENTITY_KEY, "horario_empleado")
                 ));
     }
     @ExceptionHandler(ExcepcionHorarioException.class)
@@ -269,7 +265,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "excepcion_horario")
+                        Map.of(ENTITY_KEY, "excepcion_horario")
                 ));
     }
     @ExceptionHandler(PermisoEspecialException.class)
@@ -280,7 +276,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "permiso_especial")
+                        Map.of(ENTITY_KEY, "permiso_especial")
                 ));
     }
     @ExceptionHandler(MarcacionBusinessException.class)
@@ -291,7 +287,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "marcacion")
+                        Map.of(ENTITY_KEY, "marcacion")
                 ));
     }
     @ExceptionHandler(JornadaDiariaBusinessException.class)
@@ -302,7 +298,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "jornada_diaria")
+                        Map.of(ENTITY_KEY, "jornada_diaria")
                 ));
     }
     @ExceptionHandler(JustificacionBusinessException.class)
@@ -313,7 +309,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "justificacion")
+                        Map.of(ENTITY_KEY, "justificacion")
                 ));
     }
     @ExceptionHandler(LiquidacionAsistenciaException.class)
@@ -324,7 +320,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "liquidacion_asistencia")
+                        Map.of(ENTITY_KEY, "liquidacion_asistencia")
                 ));
     }
     @ExceptionHandler(SaldoVacacionesException.class)
@@ -335,7 +331,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "saldo_vacaciones")
+                        Map.of(ENTITY_KEY, "saldo_vacaciones")
                 ));
     }
     @ExceptionHandler(MovVacacionalException.class)
@@ -346,7 +342,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         Instant.now(),
-                        Map.of("entity", "mov_vacacional")
+                        Map.of(ENTITY_KEY, "mov_vacacional")
                 ));
     }
     @ExceptionHandler(AsientoContableException.class)
@@ -357,7 +353,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         java.time.Instant.now(),
-                        java.util.Map.of("entity", "asiento_contable")
+                        java.util.Map.of(ENTITY_KEY, "asiento_contable")
                 )
         );
     }
@@ -369,7 +365,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         java.time.Instant.now(),
-                        java.util.Map.of("entity", "historial_antiguedad_emp")
+                        java.util.Map.of(ENTITY_KEY, "historial_antiguedad_emp")
                 ));
     }
     @ExceptionHandler(IngresoEmpleadoException.class)
@@ -380,7 +376,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         java.time.Instant.now(),
-                        java.util.Map.of("entity", "ingreso_empleado")
+                        java.util.Map.of(ENTITY_KEY, "ingreso_empleado")
                 ));
     }
     @ExceptionHandler(AnalisisSentimientoException.class)
@@ -391,7 +387,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         java.time.Instant.now(),
-                        java.util.Map.of("entity", "analisis_sentimiento")
+                        java.util.Map.of(ENTITY_KEY, "analisis_sentimiento")
                 ));
     }
     @ExceptionHandler(OptimTurnosException.class)
@@ -402,7 +398,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         java.time.Instant.now(),
-                        java.util.Map.of("entity", "optim_turnos")
+                        java.util.Map.of(ENTITY_KEY, "optim_turnos")
                 ));
     }
     @ExceptionHandler(CapacitacionException.class)
@@ -413,7 +409,7 @@ public class GlobalExceptionHandler {
                         ex.getMessage(),
                         ErrorCode.BUSINESS_RULE_VIOLATION,
                         java.time.Instant.now(),
-                        java.util.Map.of("entity", "capacitacion")
+                        java.util.Map.of(ENTITY_KEY, "capacitacion")
                 ));
     }
     @ExceptionHandler(OkrException.class)
@@ -423,7 +419,7 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 ErrorCode.BUSINESS_RULE_VIOLATION,
                 java.time.Instant.now(),
-                java.util.Map.of("entity", "okr")
+                java.util.Map.of(ENTITY_KEY, "okr")
         ));
     }
     @ExceptionHandler(DocumentoException.class)
@@ -433,12 +429,12 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 ErrorCode.BUSINESS_RULE_VIOLATION,
                 java.time.Instant.now(),
-                java.util.Map.of("entity", "documento")
+                java.util.Map.of(ENTITY_KEY, "documento")
         ));
     }
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ErrorResponse> handleRateLimitExceeded(RateLimitExceededException ex, HttpServletRequest request) {
-        logService.registrarError(ex, request, "Rate limit excedido: " + ex.getLimitType());
+        logService.registrarError(ex, request, "Rate limit excedido: %s".formatted(ex.getLimitType()));
         if (alertingService != null) {
             alertingService.enviarAlertaFalloNotificacion(null, "RATE_LIMIT", ex.getMessage(), null);
         }
@@ -453,7 +449,7 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(NotificacionException.class)
     public ResponseEntity<ErrorResponse> handleNotificacionException(NotificacionException ex, HttpServletRequest request) {
-        logService.registrarError(ex, request, "NOTIFICACION ERROR: " + ex.getMessage());
+        logService.registrarError(ex, request, "NOTIFICACION ERROR: %s".formatted(ex.getMessage()));
         if (alertingService != null) {
             alertingService.enviarAlertaFalloNotificacion(null, "VALIDATION", ex.getMessage(), null);
         }

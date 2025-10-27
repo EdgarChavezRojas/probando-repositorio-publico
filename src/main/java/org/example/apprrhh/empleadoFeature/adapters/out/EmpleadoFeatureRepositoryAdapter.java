@@ -30,18 +30,18 @@ public class EmpleadoFeatureRepositoryAdapter implements EmpleadoFeatureReposito
     public Page<EmpleadoFeature> findAll(Pageable pageable) { return jpa.findAll(pageable); }
 
     @Override
-    public Page<EmpleadoFeature> findById_IdEmpleado(Long idEmpleado, Pageable pageable) { return jpa.findByEmpleado_IdEmpleado(idEmpleado, pageable); }
+    public Page<EmpleadoFeature> findByEmpleadoId(Long idEmpleado, Pageable pageable) { return jpa.findByEmpleado_IdEmpleado(idEmpleado, pageable); }
 
     @Override
-    public Page<EmpleadoFeature> findById_IdFeature(Long idFeature, Pageable pageable) { return jpa.findByFeature_IdFeature(idFeature, pageable); }
+    public Page<EmpleadoFeature> findByFeatureId(Long idFeature, Pageable pageable) { return jpa.findByFeature_IdFeature(idFeature, pageable); }
 
     @Override
-    public Optional<EmpleadoFeature> findTopById_IdEmpleadoAndId_IdFeatureOrderByTsDesc(Long idEmpleado, Long idFeature) {
+    public Optional<EmpleadoFeature> findLatestByEmpleadoIdAndFeatureId(Long idEmpleado, Long idFeature) {
         return jpa.findTopByEmpleado_IdEmpleadoAndFeature_IdFeatureOrderByTsDesc(idEmpleado, idFeature);
     }
 
     @Override
-    public Page<EmpleadoFeature> findById_IdEmpleadoAndTsBetween(Long idEmpleado, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
+    public Page<EmpleadoFeature> findByEmpleadoIdAndTimestampBetween(Long idEmpleado, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
         return jpa.findByEmpleado_IdEmpleadoAndTsBetween(idEmpleado, desde, hasta, pageable);
     }
 }

@@ -42,7 +42,8 @@ public class RefreshTokenService {
 
         // Generar nuevo JWT con la misma expiración
         String jwtToken = jwtService.generateToken(email, role, expiration);
-        log.info("Token JWT generado: {}", jwtToken.substring(0, 50) + "...");
+        log.info("Token JWT generado: {}...", jwtToken.substring(0, Math.min(jwtToken.length(), 50)));
+
 
         // Almacenar en base de datos
         RefreshToken tokenRecord = RefreshToken.builder()

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.notificacion.domain.Notificacion;
 import org.example.apprrhh.notificacion.infrastructure.AlertingService;
+import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
 import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
@@ -18,7 +19,7 @@ public class InAppNotificationChannel implements NotificacionChannel {
 
     @Override
     public void enviar(Notificacion n) {
-        String destination = "/topic/notif/" + n.getEmpleado().getIdEmpleado();
+        String destination = "/topic/notif/%d".formatted(n.getEmpleado().getIdEmpleado());
         log.info("[INAPP] -> {} msgLen={}", destination, n.getMensaje() != null ? n.getMensaje().length() : 0);
 
         try {
@@ -29,17 +30,17 @@ public class InAppNotificationChannel implements NotificacionChannel {
 
             // Enviar alerta por error en WebSocket
             alertingService.enviarAlertaWebSocketError(
-                    "Error enviando a " + destination + ": " + ex.getMessage(), 1);
+                    "Error enviando a %s: %s".formatted(destination, ex.getMessage()), 1);
 
-            throw new RuntimeException("Error enviando notificación WebSocket: " + ex.getMessage(), ex);
+            throw new NotificacionException("Error enviando notificación WebSocket: %s".formatted(ex.getMessage()));
         } catch (Exception ex) {
             log.error("[INAPP] Error inesperado en WebSocket: {}", ex.getMessage(), ex);
 
             // Enviar alerta por error inesperado
             alertingService.enviarAlertaWebSocketError(
-                    "Error inesperado: " + ex.getMessage(), 1);
+                    "Error inesperado: %s".formatted(ex.getMessage()), 1);
 
-            throw new RuntimeException("Error inesperado en WebSocket: " + ex.getMessage(), ex);
+            throw new NotificacionException("Error inesperado en WebSocket: %s".formatted(ex.getMessage()));
         }
     }
 }

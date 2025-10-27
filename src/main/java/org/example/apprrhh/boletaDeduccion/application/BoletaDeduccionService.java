@@ -66,7 +66,6 @@ public class BoletaDeduccionService {
         Long idDeduccionSanitizado = request.idDeduccion();
         Double montoSanitizado = request.monto();
         // Ejemplo para campos de texto:
-        // String campoSanitizado = ValidationUtils.sanitizeXSS(request.campo());
         return new BoletaDeduccionRequest(
                 idBoletaSanitizado,
                 idDeduccionSanitizado,

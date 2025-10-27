@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.cv.domain.CvRepository;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbedding;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,13 @@ public class CvEmbeddingService {
     private final CvEmbeddingRepository repository;
     private final CvRepository cvRepository;
 
+    private CvEmbeddingService self;
+
+    @Autowired
+    public void setSelf(@Lazy CvEmbeddingService self) {
+        this.self = self;
+    }
+
     @Async
     public void generarEmbeddingAsync(Long idCv, String modelo) {
         var cv = cvRepository.findById(idCv)
@@ -25,12 +34,15 @@ public class CvEmbeddingService {
         String modelName = (modelo != null && !modelo.isBlank()) ? modelo : "default-model";
 
         // Evitar duplicado (cv, modelo) y saltar si hash no cambió
-        repository.findByCvIdAndModelo(idCv, modelName).ifPresent(existing -> {
+        var existingOpt = repository.findByCvIdAndModelo(idCv, modelName);
+        if (existingOpt.isPresent()) {
+            var existing = existingOpt.get();
             if (cv.getHashSha256().equals(existing.getCvHashSha256())) {
-                throw new SkipEmbedding(); // control interno
+                // Ya existe y el hash no cambió, no guardar duplicado
+                return;
             }
             repository.deleteById(existing.getIdEmbedding());
-        });
+        }
 
         float[] vector = new float[768];
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
@@ -43,9 +55,7 @@ public class CvEmbeddingService {
                 .vector(vector)
                 .cvHashSha256(cv.getHashSha256())
                 .build();
-        try {
-            repository.save(emb);
-        } catch (SkipEmbedding ignored) { }
+        repository.save(emb);
     }
 
     @Async
@@ -57,20 +67,20 @@ public class CvEmbeddingService {
             repository.findByCvIdAndModelo(idCv, modelo).ifPresentOrElse(existing -> {
                 if (!hash.equals(existing.getCvHashSha256())) {
                     repository.deleteById(existing.getIdEmbedding());
-                    generarEmbeddingAsync(idCv, modelo);
+                    self.generarEmbeddingAsync(idCv, modelo);
                 }
-            }, () -> generarEmbeddingAsync(idCv, modelo));
+            }, () -> self.generarEmbeddingAsync(idCv, modelo));
             return;
         }
         var existentes = repository.findByCvId(idCv);
         if (existentes.isEmpty()) {
-            generarEmbeddingAsync(idCv, null);
+            self.generarEmbeddingAsync(idCv, null);
             return;
         }
         existentes.forEach(e -> {
             if (!hash.equals(e.getCvHashSha256())) {
                 repository.deleteById(e.getIdEmbedding());
-                generarEmbeddingAsync(idCv, e.getModelo());
+                self.generarEmbeddingAsync(idCv, e.getModelo());
             }
         });
     }
@@ -79,6 +89,4 @@ public class CvEmbeddingService {
         repository.deleteByCvId(idCv);
     }
 
-
-    static class SkipEmbedding extends RuntimeException { }
 }

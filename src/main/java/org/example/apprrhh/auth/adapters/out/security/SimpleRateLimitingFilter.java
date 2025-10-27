@@ -87,12 +87,11 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
                     sendRateLimitResponse(response, "auth", authWindowMinutes * 60);
                     return;
                 }
-            } else if (isApiEndpoint(endpoint)) {
-                if (checkRateLimit(clientIP, "api", apiMaxRequests, apiWindowMinutes)) {
+            } else if (isApiEndpoint(endpoint) && checkRateLimit(clientIP, "api", apiMaxRequests, apiWindowMinutes)) {
                     sendRateLimitResponse(response, "api", apiWindowMinutes * 60);
                     return;
                 }
-            }
+
         } catch (Exception e) {
             log.error("Error en rate limiting para IP {}: {}", clientIP, e.getMessage());
             // En caso de error, permitir la request (fail-open)
@@ -153,8 +152,8 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
         long now = System.currentTimeMillis();
 
         // Obtener o crear contador
-        AtomicInteger counter = inMemoryCounters.computeIfAbsent(key, k -> new AtomicInteger(0));
-        AtomicLong timestamp = inMemoryTimestamps.computeIfAbsent(key, k -> new AtomicLong(now));
+        AtomicInteger counter = inMemoryCounters.computeIfAbsent(key, _ -> new AtomicInteger(0));
+        AtomicLong timestamp = inMemoryTimestamps.computeIfAbsent(key, _ -> new AtomicLong(now));
 
         // Verificar si la ventana ha expirado
         if (now - timestamp.get() > windowMs) {
@@ -182,9 +181,16 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
         response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
         response.setHeader("X-RateLimit-Type", type);
 
-        String message = "auth".equals(type) ?
-            "Demasiados intentos de autenticación. Intente nuevamente en " + (retryAfterSeconds / 60) + " minuto(s)." :
-            "Límite de solicitudes excedido. Intente nuevamente en " + (retryAfterSeconds / 60) + " minuto(s).";
+        String message;
+        if ("auth".equals(type)) {
+            message = """
+                Demasiados intentos de autenticación. Intente nuevamente en %d minuto(s).
+                """.formatted(retryAfterSeconds / 60);
+        } else {
+            message = """
+                Límite de solicitudes excedido. Intente nuevamente en %d minuto(s).
+                """.formatted(retryAfterSeconds / 60);
+        }
 
         String jsonResponse = String.format("""
             {

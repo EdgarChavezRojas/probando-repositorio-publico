@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -32,13 +31,11 @@ public class VacanteController {
     private final VacanteService service;
 
     @Operation(summary = "Crear vacante", description = "Crea una nueva vacante")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Vacante creada"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "201", description = "Vacante creada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public  ResponseEntity<VacanteDTO> crear(
             @RequestBody(description = "Datos de la vacante a crear",
@@ -49,11 +46,9 @@ public class VacanteController {
     }
 
     @Operation(summary = "Obtener vacante", description = "Obtiene una vacante por su ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{id}")
     public  ResponseEntity<VacanteDTO> obtener(
             @Parameter(description = "Identificador de la vacante", required = true, example = "1")
@@ -62,13 +57,11 @@ public class VacanteController {
     }
 
     @Operation(summary = "Listar vacantes", description = "Lista paginada de vacantes")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<VacanteDTO>> listar(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -76,12 +69,10 @@ public class VacanteController {
     }
 
     @Operation(summary = "Actualizar vacante", description = "Actualiza una vacante existente")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizada"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Actualizada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public  ResponseEntity<VacanteDTO> actualizar(
             @Parameter(description = "Identificador de la vacante", required = true, example = "1")
@@ -94,11 +85,9 @@ public class VacanteController {
     }
 
     @Operation(summary = "Eliminar vacante", description = "Elimina una vacante por su ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Eliminada"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "204", description = "Eliminada")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @Parameter(description = "Identificador de la vacante", required = true, example = "1")
@@ -108,13 +97,11 @@ public class VacanteController {
     }
 
     @Operation(summary = "Buscar por estado", description = "Busca vacantes por estado")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/estado/{estado}")
     public  ResponseEntity<Page<VacanteDTO>> buscarPorEstado(
             @Parameter(description = "Estado de la vacante", example = "ABIERTA")
@@ -124,13 +111,11 @@ public class VacanteController {
     }
 
     @Operation(summary = "Búsqueda por título", description = "Busca vacantes que contengan el título indicado")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/buscar")
     public  ResponseEntity<Page<VacanteDTO>> buscarPorTitulo(
             @Parameter(description = "Criterio de búsqueda por título", example = "Desarrollador")
@@ -140,14 +125,12 @@ public class VacanteController {
     }
 
     @Operation(summary = "Cerrar vacante", description = "Cierra una vacante abierta")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Cerrada"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Cerrada")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/{id}/cerrar")
     public  ResponseEntity<VacanteDTO> cerrarVacante(
             @Parameter(description = "Identificador de la vacante a cerrar", required = true, example = "1")

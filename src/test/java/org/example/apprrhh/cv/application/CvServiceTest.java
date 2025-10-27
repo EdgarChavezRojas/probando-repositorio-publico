@@ -158,7 +158,6 @@ class CvServiceTest {
 
     @Test
     void buscarSemantico_deberiaRetornarHits() {
-        float[] queryVector = new float[768];
         Object[] row = new Object[]{1L, 2L, "modelo", 768, 0.123};
         List<Object[]> rows = new java.util.ArrayList<>();
         rows.add(row);

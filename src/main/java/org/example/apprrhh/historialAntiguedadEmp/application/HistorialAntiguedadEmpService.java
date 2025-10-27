@@ -47,7 +47,7 @@ public class HistorialAntiguedadEmpService {
 
     @Transactional(readOnly = true)
     public Page<HistorialAntiguedadEmpDTO> listarPorEmpleado(Long idEmpleado, Pageable pageable) {
-        return repository.findByEmpleado_IdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
+        return repository.findByEmpleadoId(idEmpleado, pageable).map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
@@ -77,7 +77,7 @@ public class HistorialAntiguedadEmpService {
 
     @Transactional(readOnly = true)
     public byte[] generarReportePorEmpleado(Long idEmpleado) {
-        List<HistorialAntiguedadEmp> historial = repository.findByEmpleado_IdEmpleado(idEmpleado, Pageable.unpaged()).getContent();
+        List<HistorialAntiguedadEmp> historial = repository.findByEmpleadoId(idEmpleado, Pageable.unpaged()).getContent();
         if (historial.isEmpty()) {
             throw new HistorialAntiguedadEmpException("No hay historial para el empleado con ID " + idEmpleado);
         }
@@ -135,7 +135,7 @@ public class HistorialAntiguedadEmpService {
         if (request.porcentajeAplicado().compareTo(java.math.BigDecimal.ZERO) < 0) {
             throw new HistorialAntiguedadEmpException("El porcentaje aplicado no puede ser negativo");
         }
-        if (repository.existsByEmpleado_IdEmpleadoAndPeriodo(request.idEmpleado(), request.periodo())) {
+        if (repository.existsByEmpleadoIdAndPeriodo(request.idEmpleado(), request.periodo())) {
             throw new HistorialAntiguedadEmpException(
                     "Ya existe un registro para el empleado " + request.idEmpleado() +
                             " en el período " + request.periodo()

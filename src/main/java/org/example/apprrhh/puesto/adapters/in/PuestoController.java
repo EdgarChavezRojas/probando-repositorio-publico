@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +27,7 @@ public class PuestoController {
     private final PuestoService puestoService;
 
     @Operation(summary = "Listar puestos", description = "Lista paginada de puestos")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping
     public ResponseEntity<Page<PuestoDTO>> getAll(@Parameter(description = "Parámetros de paginación") Pageable pageable) {
 
@@ -36,7 +35,8 @@ public class PuestoController {
     }
 
     @Operation(summary = "Obtener puesto", description = "Obtiene un puesto por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrado") })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
     @GetMapping("/{id}")
     public ResponseEntity<PuestoDTO> getById(@Parameter(description = "ID del puesto", required = true) @PathVariable Long id) {
         return puestoService.findById(id)
@@ -45,7 +45,7 @@ public class PuestoController {
     }
 
     @Operation(summary = "Crear puesto", description = "Crea un nuevo puesto")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creado") })
+    @ApiResponse(responseCode = "201", description = "Creado")
     @PostMapping
     public ResponseEntity<PuestoDTO> create(@Parameter(description = "Cuerpo del puesto") @Valid @RequestBody PuestoRequest request) {
         PuestoDTO nuevoPuesto = puestoService.create(request);
@@ -53,7 +53,8 @@ public class PuestoController {
     }
 
     @Operation(summary = "Actualizar puesto", description = "Actualiza un puesto existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizado"), @ApiResponse(responseCode = "404", description = "No encontrado") })
+    @ApiResponse(responseCode = "200", description = "Actualizado")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
     @PutMapping("/{id}")
     public ResponseEntity<PuestoDTO> update(
             @Parameter(description = "ID del puesto a actualizar", required = true) @PathVariable Long id,
@@ -64,11 +65,11 @@ public class PuestoController {
     }
 
     @Operation(summary = "Activar puesto", description = "Activa un puesto inactivo.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Puesto activado"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "Puesto activado")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "400", description = "Solicitud inválida")
-    })
+
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/activar")
     public ResponseEntity<Void> activar(@PathVariable Long id) {
@@ -77,11 +78,11 @@ public class PuestoController {
     }
 
     @Operation(summary = "Eliminar puesto", description = "Elimina lógicamente un puesto (lo marca como inactivo).")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Puesto eliminado lógicamente"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "Puesto eliminado lógicamente")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "400", description = "Solicitud inválida")
-    })
+
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/eliminar")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {

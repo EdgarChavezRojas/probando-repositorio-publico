@@ -22,6 +22,8 @@ public class BeneficioService {
     private final BeneficioRepository beneficioRepository;
     private final BeneficioMapper beneficioMapper;
 
+    private static final String XSS_REGEX = "<[^>]*>";
+
     @Transactional(readOnly = true)
     public List<BeneficioDTO> findAll(Pageable pageable) {
         return beneficioRepository.findAll(pageable
@@ -40,9 +42,9 @@ public class BeneficioService {
     public BeneficioDTO create(BeneficioRequest request) {
         validateBeneficioBusinessRules(request);
         // Sanitización directa de los campos para evitar XSS
-        String nombreSanitizado = request.nombre() != null ? request.nombre().replaceAll("<[^>]*>", "") : null;
-        String descripcionSanitizada = request.descripcion() != null ? request.descripcion().replaceAll("<[^>]*>", "") : null;
-        String tipoSanitizado = request.tipo() != null ? request.tipo().replaceAll("<[^>]*>", "") : null;
+        String nombreSanitizado = request.nombre() != null ? request.nombre().replaceAll(XSS_REGEX, "") : null;
+        String descripcionSanitizada = request.descripcion() != null ? request.descripcion().replaceAll(XSS_REGEX, "") : null;
+        String tipoSanitizado = request.tipo() != null ? request.tipo().replaceAll(XSS_REGEX, "") : null;
         BeneficioRequest requestSanitizado = new BeneficioRequest(
             nombreSanitizado,
             descripcionSanitizada,
@@ -75,22 +77,18 @@ public class BeneficioService {
             beneficioMapper::toDto
     ); }
     private void validateBeneficioBusinessRules(BeneficioRequest request) {
-
         List<String> tiposPermitidos = List.of("SALUD", "COMEDOR", "TRANSPORTE", "EDUCACION", "OTROS");
-        if (!tiposPermitidos.contains(request.tipo().toUpperCase())) {
+        String tipo = request.tipo() != null ? request.tipo().toUpperCase() : "";
+        if (!tiposPermitidos.contains(tipo)) {
             throw new BeneficioBusinessException(
-                    "Tipo de beneficio no válido. Valores permitidos: " + tiposPermitidos
+                    "Tipo de beneficio no válido. Valores permitidos: %s".formatted(tiposPermitidos)
             );
         }
-
-
         if (beneficioRepository.existsByNombreIgnoreCase(request.nombre())) {
             throw new BeneficioBusinessException(
                     "Ya existe un beneficio con el mismo nombre"
             );
         }
-
-
         if (contienePalabrasProhibidas(request.descripcion())) {
             throw new BeneficioBusinessException(
                     "La descripción contiene términos no permitidos"
@@ -99,6 +97,7 @@ public class BeneficioService {
     }
 
     private boolean contienePalabrasProhibidas(String descripcion) {
+        if (descripcion == null) return false;
         List<String> palabrasProhibidas = List.of("provisional", "temporal", "sin garantía");
         return palabrasProhibidas.stream()
                 .anyMatch(palabra -> descripcion.toLowerCase().contains(palabra.toLowerCase()));

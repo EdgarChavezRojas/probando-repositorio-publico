@@ -7,15 +7,12 @@ import org.example.apprrhh.empleadoBeneficio.application.mapper.EmpleadoBenefici
 import org.example.apprrhh.empleadoBeneficio.domain.EmpleadoBeneficio;
 import org.example.apprrhh.empleadoBeneficio.domain.EmpleadoBeneficioId;
 import org.example.apprrhh.empleadoBeneficio.domain.EmpleadoBeneficioRepository;
-import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-
-import static org.example.apprrhh.shared.infrastructure.ValidationUtils.sanitizeXSS;
 
 @Service
 @RequiredArgsConstructor
@@ -24,13 +21,14 @@ public class EmpleadoBeneficioService {
     private final EmpleadoBeneficioRepository repository;
     private final EmpleadoBeneficioMapper mapper;
 
-
+    private static final String MSG_FECHA_FIN_ANTERIOR = "La fecha de fin no puede ser anterior a la fecha de inicio.";
+    private static final String MSG_NO_EXISTE_EMPLEADO_BENEFICIO = "No existe el EmpleadoBeneficio";
 
     @Transactional
     public EmpleadoBeneficioDTO crear(EmpleadoBeneficioRequest request) {
         EmpleadoBeneficioRequest requestSanitizado = sanitizarRequest(request);
         if (requestSanitizado.fechaFin() != null && requestSanitizado.fechaFin().isBefore(requestSanitizado.fechaInicio())) {
-            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio.");
+            throw new IllegalArgumentException(MSG_FECHA_FIN_ANTERIOR);
         }
         EmpleadoBeneficio entity = mapper.toEntity(requestSanitizado);
         return mapper.toDTO(repository.save(entity));
@@ -50,9 +48,9 @@ public class EmpleadoBeneficioService {
         EmpleadoBeneficioRequest requestSanitizado = sanitizarRequest(request);
         EmpleadoBeneficioId id = new EmpleadoBeneficioId(idEmpleado, idBeneficio);
         EmpleadoBeneficio entity = repository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("No existe el EmpleadoBeneficio"));
+                .orElseThrow(() -> new NoSuchElementException(MSG_NO_EXISTE_EMPLEADO_BENEFICIO));
         if (requestSanitizado.fechaFin() != null && requestSanitizado.fechaFin().isBefore(requestSanitizado.fechaInicio())) {
-            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio.");
+            throw new IllegalArgumentException(MSG_FECHA_FIN_ANTERIOR);
         }
         entity.setFechaInicio(requestSanitizado.fechaInicio());
         entity.setFechaFin(requestSanitizado.fechaFin());
@@ -64,13 +62,12 @@ public class EmpleadoBeneficioService {
         repository.deleteById(new EmpleadoBeneficioId(idEmpleado, idBeneficio));
     }
     private EmpleadoBeneficioRequest sanitizarRequest(EmpleadoBeneficioRequest request) {
-        String fechaInicioSanitizada = request.fechaInicio() != null ? sanitizeXSS(request.fechaInicio().toString()) : null;
-        String fechaFinSanitizada = request.fechaFin() != null ? sanitizeXSS(request.fechaFin().toString()) : null;
+
         return new EmpleadoBeneficioRequest(
-               request.idEmpleado(),
-                request.idBeneficio(),
-                fechaInicioSanitizada != null ? java.time.LocalDate.parse(fechaInicioSanitizada) : null,
-                fechaFinSanitizada != null ? java.time.LocalDate.parse(fechaFinSanitizada) : null
+            request.idEmpleado(),
+            request.idBeneficio(),
+            request.fechaInicio(),
+            request.fechaFin()
         );
     }
 }
