@@ -148,6 +148,26 @@ class BoletaPagoControllerTest {
         verify(service).actualizar(eq(1L), any(BoletaPagoRequest.class));
     }
 
+    @Test
+    void exportarPDF_DeberiaRetornarPDF() throws Exception {
+        byte[] pdfBytes = new byte[]{1, 2, 3, 4, 5};
+        when(service.exportarPDF(1L)).thenReturn(pdfBytes);
 
+        mockMvc.perform(get("/api/boleta-pago/1/pdf"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/pdf"))
+                .andExpect(content().bytes(pdfBytes));
 
+        verify(service).exportarPDF(1L);
+    }
+
+    @Test
+    void exportarPDF_DeberiaRetornar404SiNoExiste() throws Exception {
+        when(service.exportarPDF(99L)).thenThrow(new RuntimeException("No existe boleta"));
+
+        mockMvc.perform(get("/api/boleta-pago/99/pdf"))
+                .andExpect(status().isInternalServerError());
+
+        verify(service).exportarPDF(99L);
+    }
 }

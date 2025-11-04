@@ -8,6 +8,7 @@ import org.example.apprrhh.boletaPago.domain.BoletaPagoRepository;
 import org.example.apprrhh.boletaPago.infrastructure.BoletaPagoException;
 import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
+import org.example.apprrhh.nomina.domain.EstadoNomina;
 import org.example.apprrhh.nomina.domain.Nomina;
 import org.example.apprrhh.nomina.domain.NominaRepository;
 import org.example.apprrhh.notificacion.application.event.BoletaPagoDisponibleEvent;
@@ -228,5 +229,34 @@ class BoletaPagoServiceTest {
         List<BoletaPagoDTO> result = service.buscarPorEmpleadoDoc("12345678", pageable);
         assertEquals(1, result.size());
         assertEquals(dto, result.getFirst());
+    }
+
+    @Test
+    void exportarPDFShouldReturnPdfBytes() {
+        BoletaPago boleta = mock(BoletaPago.class);
+        Nomina nomina = mock(Nomina.class);
+        Empleado empleado = mock(Empleado.class);
+        when(repo.findById(10L)).thenReturn(Optional.of(boleta));
+        when(boleta.getNomina()).thenReturn(nomina);
+        when(boleta.getEmpleado()).thenReturn(empleado);
+        when(boleta.getIdBoletaPago()).thenReturn(10L);
+        when(boleta.getSalarioBase()).thenReturn(1000.0);
+        when(boleta.getHorasExtras()).thenReturn(10.0);
+        when(boleta.getBonos()).thenReturn(100.0);
+        when(boleta.getDeducciones()).thenReturn(50.0);
+        when(boleta.getNeto()).thenReturn(1060.0);
+        when(nomina.getPeriodo()).thenReturn("2024-09");
+        when(nomina.getEstado()).thenReturn(EstadoNomina.valueOf("APROBADA"));
+        when(empleado.getNroDoc()).thenReturn("12345678");
+        when(empleado.getTipoDoc()).thenReturn("DNI");
+        byte[] pdf = service.exportarPDF(10L);
+        assertNotNull(pdf);
+        assertTrue(pdf.length > 0);
+    }
+
+    @Test
+    void exportarPDFShouldThrowIfNotFound() {
+        when(repo.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(BoletaPagoException.class, () -> service.exportarPDF(99L));
     }
 }

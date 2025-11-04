@@ -226,7 +226,34 @@ public class NominaService {
                 .orElseThrow(() -> new NominaException(MSG_FLUJO_NO_ENCONTRADO));
     }
 
-
+    @Transactional
+    public ExportResult exportar(Long idNomina, String formato) {
+        var n = nominaRepo.findById(idNomina)
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
+        if (!isBoletasGeneradas(idNomina)) {
+            throw new NominaException(MSG_NO_BOLETAS);
+        }
+        var grupo = obtenerGrupo(n);
+        var tipoPago = obtenerTipoPago(n);
+        var plantilla = obtenerPlantilla(n);
+        var flujo = obtenerFlujo(n);
+        String base = construirBaseNomina(n, grupo, tipoPago, plantilla, flujo);
+        String fileName;
+        String contentType;
+        byte[] bytes;
+        if ("pdf".equalsIgnoreCase(formato)) {
+            fileName = "nomina-%d.pdf".formatted(n.getIdNomina());
+            contentType = "application/pdf";
+            bytes = generarPdfDesdeBase(base);
+        } else if ("excel".equalsIgnoreCase(formato) || "xlsx".equalsIgnoreCase(formato)) {
+            fileName = "nomina-%d.xlsx".formatted(n.getIdNomina());
+            contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            bytes = base.getBytes();
+        } else {
+            throw new NominaException(MSG_FORMATO_INVALIDO);
+        }
+        return new ExportResult(fileName, bytes, contentType);
+    }
     private void publicarEventosNomina(Long idNomina, EstadoNomina estado, String periodo) {
         int page = 0;
         Page<BoletaPago> boletasPage;
@@ -290,34 +317,7 @@ public class NominaService {
             throw new NominaException(MSG_ERROR_PDF.formatted(e.getMessage()));
         }
     }
-    @Transactional
-    public ExportResult exportar(Long idNomina, String formato) {
-        var n = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
-        if (!isBoletasGeneradas(idNomina)) {
-            throw new NominaException(MSG_NO_BOLETAS);
-        }
-        var grupo = obtenerGrupo(n);
-        var tipoPago = obtenerTipoPago(n);
-        var plantilla = obtenerPlantilla(n);
-        var flujo = obtenerFlujo(n);
-        String base = construirBaseNomina(n, grupo, tipoPago, plantilla, flujo);
-        String fileName;
-        String contentType;
-        byte[] bytes;
-        if ("pdf".equalsIgnoreCase(formato)) {
-            fileName = "nomina-%d.pdf".formatted(n.getIdNomina());
-            contentType = "application/pdf";
-            bytes = generarPdfDesdeBase(base);
-        } else if ("excel".equalsIgnoreCase(formato) || "xlsx".equalsIgnoreCase(formato)) {
-            fileName = "nomina-%d.xlsx".formatted(n.getIdNomina());
-            contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            bytes = base.getBytes();
-        } else {
-            throw new NominaException(MSG_FORMATO_INVALIDO);
-        }
-        return new ExportResult(fileName, bytes, contentType);
-    }
+
 
 
     private boolean isBoletasGeneradas(Long idNomina) {

@@ -88,4 +88,12 @@ public class BoletaPagoController {
     public List<BoletaPagoDTO> buscarPorEmpleado(@RequestParam String nroDoc, Pageable pageable) {
         return service.buscarPorEmpleadoDoc(nroDoc, pageable);
     }
+
+    @Operation(summary = "Exportar boleta de pago en PDF", description = "Exporta la boleta de pago en formato PDF.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponse(responseCode = "200", description = "PDF generado correctamente", content = @Content(mediaType = "application/pdf"))
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @GetMapping(value = "/{idBoleta}/pdf", produces = "application/pdf")
+    public @ResponseBody byte[] exportarPDF(@PathVariable Long idBoleta) {
+        return service.exportarPDF(idBoleta);
+    }
 }
