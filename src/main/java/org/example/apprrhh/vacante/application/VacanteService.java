@@ -36,14 +36,22 @@ public class VacanteService {
     private final EmpleadoRepository empleadoRepository;
     private final PaginationProperties paginationProperties;
 
+    private static final String MSG_DEPARTAMENTO_NO_ENCONTRADO = "Departamento no encontrado";
+    private static final String MSG_PUESTO_NO_ENCONTRADO = "Puesto no encontrado";
+    private static final String MSG_VACANTE_NO_ENCONTRADA = "Vacante no encontrada con id=";
+    private static final String MSG_NO_SE_PUEDE_ELIMINAR = "No se puede eliminar: vacante no encontrada con id=";
+    private static final String MSG_TITULO_OBLIGATORIO = "El título de la vacante es obligatorio";
+    private static final String MSG_ESTADO_OBLIGATORIO = "El estado de la vacante es obligatorio";
+    private static final String MSG_LA_VACANTE_YA_CERRADA = "La vacante ya está cerrada";
+
     @Transactional
     public VacanteDTO crear(VacanteRequest request) {
         validarRequest(request);
 
         var departamento = departamentoRepository.findById(request.idDepartamento())
-                .orElseThrow(() -> new VacanteException("Departamento no encontrado"));
+                .orElseThrow(() -> new VacanteException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
         var puesto = puestoRepository.findById(request.idPuesto())
-                .orElseThrow(() -> new VacanteException("Puesto no encontrado"));
+                .orElseThrow(() -> new VacanteException(MSG_PUESTO_NO_ENCONTRADO));
 
         Vacante vacante = mapper.toEntity(request);
         vacante.setDepartamento(departamento);
@@ -56,7 +64,7 @@ public class VacanteService {
     public VacanteDTO obtener(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new VacanteException("Vacante no encontrada con id=" + id));
+                .orElseThrow(() -> new VacanteException(MSG_VACANTE_NO_ENCONTRADA + id));
     }
 
     @Transactional(readOnly = true)
@@ -70,12 +78,12 @@ public class VacanteService {
         validarRequest(request);
 
         Vacante vacante = repository.findById(id)
-                .orElseThrow(() -> new VacanteException("Vacante no encontrada con id=" + id));
+                .orElseThrow(() -> new VacanteException(MSG_VACANTE_NO_ENCONTRADA + id));
 
         var departamento = departamentoRepository.findById(request.idDepartamento())
-                .orElseThrow(() -> new VacanteException("Departamento no encontrado"));
+                .orElseThrow(() -> new VacanteException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
         var puesto = puestoRepository.findById(request.idPuesto())
-                .orElseThrow(() -> new VacanteException("Puesto no encontrado"));
+                .orElseThrow(() -> new VacanteException(MSG_PUESTO_NO_ENCONTRADO));
 
         var prevEstado = vacante.getEstado();
         vacante.setTitulo(request.titulo());
@@ -95,7 +103,7 @@ public class VacanteService {
     @Transactional
     public void eliminar(Long id) {
         if (repository.findById(id).isEmpty()) {
-            throw new VacanteException("No se puede eliminar: vacante no encontrada con id=" + id);
+            throw new VacanteException(MSG_NO_SE_PUEDE_ELIMINAR + id);
         }
         repository.deleteById(id);
     }
@@ -119,10 +127,10 @@ public class VacanteService {
     @Transactional
     public VacanteDTO cerrarVacante(Long id) {
         Vacante vacante = repository.findById(id)
-                .orElseThrow(() -> new VacanteException("Vacante no encontrada con id=" + id));
+                .orElseThrow(() -> new VacanteException(MSG_VACANTE_NO_ENCONTRADA + id));
 
         if (vacante.getEstado() == EstadoVacante.CERRADA) {
-            throw new VacanteException("La vacante ya está cerrada");
+            throw new VacanteException(MSG_LA_VACANTE_YA_CERRADA);
         }
 
         vacante.setEstado(EstadoVacante.CERRADA);
@@ -154,8 +162,8 @@ public class VacanteService {
 
     private void validarRequest(VacanteRequest request) {
         try {
-            ValidationUtils.notBlank(request.titulo(), "El título de la vacante es obligatorio");
-            ValidationUtils.notBlank(request.estado(), "El estado de la vacante es obligatorio");
+            ValidationUtils.notBlank(request.titulo(), MSG_TITULO_OBLIGATORIO);
+            ValidationUtils.notBlank(request.estado(), MSG_ESTADO_OBLIGATORIO);
             validarEstado(request.estado());
         } catch (IllegalArgumentException e) {
             throw new VacanteException(e.getMessage());

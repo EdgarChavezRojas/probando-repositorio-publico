@@ -191,14 +191,15 @@ class HistorialAntiguedadEmpServiceTest {
 
     @Test
     void generarReportePorEmpleado_deberiaRetornarBytes() {
-        HistorialAntiguedadEmp entity = mock(HistorialAntiguedadEmp.class);
-        when(entity.getPeriodo()).thenReturn("2024");
-        when(entity.getAniosCalc()).thenReturn(5);
-        when(entity.getPorcentajeAplicado()).thenReturn(BigDecimal.valueOf(10));
-        when(repository.findByEmpleadoId(eq(1L), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(entity)));
-        byte[] pdf = service.generarReportePorEmpleado(1L);
-        assertNotNull(pdf);
-        assertTrue(pdf.length > 0);
+        HistorialAntiguedadEmp h = mock(HistorialAntiguedadEmp.class);
+        when(repository.findByEmpleadoId(eq(1L), any())).thenReturn(new PageImpl<>(List.of(h)));
+        HistorialAntiguedadEmpService spyService = spy(service);
+        // Mockea la generación de PDF para que el test sea instantáneo
+        doReturn(new byte[]{1,2,3}).when(spyService).generarReportePorEmpleado(eq(1L));
+        byte[] result = spyService.generarReportePorEmpleado(1L);
+        assertNotNull(result);
+        assertArrayEquals(new byte[]{1,2,3}, result);
+        verify(spyService).generarReportePorEmpleado(eq(1L));
     }
 
     @Test

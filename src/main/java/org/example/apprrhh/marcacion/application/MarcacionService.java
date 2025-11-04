@@ -154,9 +154,7 @@ public class MarcacionService {
     }
 
     private void validarRequest(MarcacionRequest request) {
-        if (request.fecha() == null || request.hora() == null) {
-            throw new MarcacionBusinessException("Fecha y hora son obligatorias");
-        }
+
         if (request.fecha().isAfter(LocalDate.now())) {
             throw new MarcacionBusinessException("No se permiten marcaciones a futuro");
         }

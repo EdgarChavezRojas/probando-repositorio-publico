@@ -18,7 +18,7 @@ public interface RecomendacionCursoRepository {
     Page<RecomendacionCurso> findByModelo(Long idModelo, Pageable pageable);
     List<CursoDuracionDTO> topCursosDuracion();
     boolean existsById(Long id);
-    Page<RecomendacionCurso> findByCurso_DuracionHorasBetween(Integer min, Integer max, Pageable pageable);
+    Page<RecomendacionCurso> findByDuracionHorasBetween(Integer min, Integer max, Pageable pageable);
     Page<RecomendacionCurso> findByFechaBetween(LocalDate desde, LocalDate hasta, Pageable pageable);
     Page<RecomendacionCurso> findAceptadasByEmpleado(Long idEmpleado, Pageable pageable);
     Page<RecomendacionCurso> findRechazadas(Pageable pageable);

@@ -100,7 +100,7 @@ class ExcepcionHorarioControllerTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.idExcepcionHorario").value(1L))
                 .andExpect(jsonPath("$.idEmpleado").value(1L))
-                .andExpect(jsonPath("$.fecha").value("2024-12-15"))
+                .andExpect(jsonPath("$.fecha").value("2025-11-04"))
                 .andExpect(jsonPath("$.motivo").value("Horario especial por reunión con cliente"));
 
         verify(service).obtener(1L);

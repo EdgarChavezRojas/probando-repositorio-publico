@@ -33,6 +33,12 @@ public class PrediccionRotacionService {
     private final EmpleadoRepository empleadoRepository;
     private final ModeloIARepository modeloIARepository;
     private final ObjectMapper objectMapper;
+
+    private static final String ERR_PREDICCION_NO_ENCONTRADA = "Predicción no encontrada: %d";
+    private static final String ERR_EMPLEADO_NO_EXISTE = "Empleado no existe: %d";
+    private static final String ERR_MODELO_NO_EXISTE = "Modelo IA no existe: %d";
+    private static final String ERR_EXPLICABILIDAD_INVALIDA = "Explicabilidad inválida: %s";
+
     @Transactional
     public PrediccionRotacionDTO crear(PrediccionRotacionRequest request) {
         validarRequest(request);
@@ -58,7 +64,7 @@ public class PrediccionRotacionService {
 
     @Transactional(readOnly = true)
     public Page<PrediccionRotacionDTO> listarPorModelo(Long idModelo, Pageable pageable) {
-        return repository.findByModeloIA_IdModelo(idModelo, pageable)
+        return repository.findByModeloIaIdModelo(idModelo, pageable)
                 .map(mapper::toDTO);
     }
 
@@ -99,7 +105,7 @@ public class PrediccionRotacionService {
     @Transactional(readOnly = true)
     public Map<String, Double> obtenerExplicabilidad(Long idPrediccion) {
         var pred = repository.findById(idPrediccion)
-                .orElseThrow(() -> new PrediccionRotacionException("Predicción no encontrada: " + idPrediccion));
+                .orElseThrow(() -> new PrediccionRotacionException(String.format(ERR_PREDICCION_NO_ENCONTRADA, idPrediccion)));
 
         String json = pred.getExplicabilidadJson();
         if (json == null || json.isBlank()) {
@@ -110,7 +116,7 @@ public class PrediccionRotacionService {
             return objectMapper.readValue(json, new TypeReference<>() {
             });
         } catch (Exception e) {
-            throw new PrediccionRotacionException("Explicabilidad inválida: " + e.getMessage());
+            throw new PrediccionRotacionException(String.format(ERR_EXPLICABILIDAD_INVALIDA, e.getMessage()));
         }
     }
     @Transactional(readOnly = true)
@@ -124,17 +130,17 @@ public class PrediccionRotacionService {
         validarRequest(request);
 
         PrediccionRotacion existente = repository.findById(id)
-                .orElseThrow(() -> new PrediccionRotacionException("Predicción no encontrada: " + id));
+                .orElseThrow(() -> new PrediccionRotacionException(String.format(ERR_PREDICCION_NO_ENCONTRADA, id)));
 
         // Relaciones (cargar sólo si cambian)
         if (!existente.getEmpleado().getIdEmpleado().equals(request.idEmpleado())) {
             var empleado = empleadoRepository.findById(request.idEmpleado())
-                    .orElseThrow(() -> new PrediccionRotacionException("Empleado no existe: " + request.idEmpleado()));
+                    .orElseThrow(() -> new PrediccionRotacionException(String.format(ERR_EMPLEADO_NO_EXISTE, request.idEmpleado())));
             existente.setEmpleado(empleado);
         }
         if (!existente.getModeloIA().getIdModelo().equals(request.idModelo())) {
             var modelo = modeloIARepository.findById(request.idModelo())
-                    .orElseThrow(() -> new PrediccionRotacionException("Modelo IA no existe: " + request.idModelo()));
+                    .orElseThrow(() -> new PrediccionRotacionException(String.format(ERR_MODELO_NO_EXISTE, request.idModelo())));
             existente.setModeloIA(modelo);
         }
 
@@ -150,7 +156,7 @@ public class PrediccionRotacionService {
     @Transactional
     public void eliminar(Long id) {
         if (!repository.existsById(id)) {
-            throw new PrediccionRotacionException("Predicción no encontrada: " + id);
+            throw new PrediccionRotacionException(String.format(ERR_PREDICCION_NO_ENCONTRADA, id));
         }
         repository.deleteById(id);
     }
@@ -181,7 +187,7 @@ public class PrediccionRotacionService {
             if (explicabilidad == null || explicabilidad.isEmpty()) return null;
             return objectMapper.writeValueAsString(explicabilidad);
         } catch (Exception e) {
-            throw new PrediccionRotacionException("Explicabilidad inválida: " + e.getMessage());
+            throw new PrediccionRotacionException(String.format(ERR_EXPLICABILIDAD_INVALIDA, e.getMessage()));
         }
     }
 }

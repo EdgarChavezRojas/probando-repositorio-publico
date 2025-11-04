@@ -123,7 +123,7 @@ public class RecomendacionCursoService {
     }
     @Transactional(readOnly = true)
     public Page<RecomendacionCursoDTO> filtrarPorDuracion(Integer min, Integer max, Pageable pageable) {
-        return repository.findByCurso_DuracionHorasBetween(min, max, pageable)
+        return repository.findByDuracionHorasBetween(min, max, pageable)
                 .map(mapper::toDTO);
     }
     @Transactional(readOnly = true)

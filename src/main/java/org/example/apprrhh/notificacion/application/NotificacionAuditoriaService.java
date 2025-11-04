@@ -29,43 +29,56 @@ public class NotificacionAuditoriaService {
 
     private final NotificacionAuditoriaRepository auditoriaRepo;
 
+    /**
+     * Inyección automática del proxy de Spring para este servicio.
 
+     * Spring utiliza proxies para manejar correctamente las anotaciones @Async y @Transactional.
+     * Cuando se llama a un método anotado con @Async o @Transactional desde otro método de la misma clase,
+     * la llamada directa (this.metodo()) no pasa por el proxy y las anotaciones no surten efecto.
+     * Por eso, se inyecta el propio bean proxy de Spring usando @Autowired y @Lazy en un setter.
+     * Así, los métodos públicos pueden llamarse entre sí usando 'self.metodo()', asegurando que las anotaciones
+     * funcionen correctamente. Este patrón es recomendado por Spring para casos donde se necesita self-injection.
+     * @param self el proxy de Spring para NotificacionAuditoriaService
+     */
     @Autowired
     public void setSelf(@Lazy NotificacionAuditoriaService self) {
         this.self = self;
     }
+    /**
+     * Referencia al proxy de Spring para este servicio.
+     * Se utiliza para invocar métodos anotados con @Async/@Transactional desde otros métodos públicos,
+     * asegurando que el proxy de Spring gestione correctamente las transacciones y la ejecución asíncrona.
+     */
     private NotificacionAuditoriaService self;
-
-
-    private void registrarAuditoria(NotificacionAuditoria auditoria) {
-        try {
-            auditoriaRepo.save(auditoria);
-            log.info("Auditoría registrada: notificación={}, acción={}, usuario={}",
-                    auditoria.getIdNotificacion(), auditoria.getAccion(), auditoria.getUsuarioId());
-        } catch (Exception ex) {
-            log.error("Error registrando auditoría: notificación={}, acción={}, error={}",
-                    auditoria.getIdNotificacion(), auditoria.getAccion(), ex.getMessage(), ex);
-        }
-    }
-
 
 
     @Async("taskExecutor")
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registrarAuditoria(RegistrarAuditoriaParams params) {
-        var auditoria = NotificacionAuditoria.builder()
-                .idNotificacion(params.idNotificacion())
-                .accion(params.accion())
-                .usuarioId(params.usuarioId())
-                .usuarioEmail(params.usuarioEmail())
-                .ipOrigen(params.ipOrigen())
-                .userAgent(params.userAgent())
-                .detalles(params.detalles())
-                .estadoAnterior(params.estadoAnterior())
-                .estadoNuevo(params.estadoNuevo())
-                .fechaAuditoria(LocalDateTime.now())
-                .build();
-        registrarAuditoria(auditoria);
+        if (self != null && self != this) {
+            self.registrarAuditoria(params);
+            return;
+        }
+        try {
+            var auditoria = NotificacionAuditoria.builder()
+                    .idNotificacion(params.idNotificacion())
+                    .accion(params.accion())
+                    .usuarioId(params.usuarioId())
+                    .usuarioEmail(params.usuarioEmail())
+                    .ipOrigen(params.ipOrigen())
+                    .userAgent(params.userAgent())
+                    .detalles(params.detalles())
+                    .estadoAnterior(params.estadoAnterior())
+                    .estadoNuevo(params.estadoNuevo())
+                    .fechaAuditoria(LocalDateTime.now())
+                    .build();
+            auditoriaRepo.save(auditoria);
+            log.info("Auditoría registrada: notificación={}, acción={}, usuario={}",
+                    auditoria.getIdNotificacion(), auditoria.getAccion(), auditoria.getUsuarioId());
+        } catch (Exception ex) {
+            log.error("Error registrando auditoría: notificación={}, acción={}, error={}",
+                    params.idNotificacion(), params.accion(), ex.getMessage(), ex);
+        }
     }
 
     @Async

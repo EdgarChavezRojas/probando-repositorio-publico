@@ -9,6 +9,8 @@ import org.example.apprrhh.chatbotLog.application.mapper.ChatbotLogMapper;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLog;
 import org.example.apprrhh.chatbotLog.domain.ChatbotLogRepository;
 import org.example.apprrhh.chatbotLog.infrastructure.ChatbotLogException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,8 +27,16 @@ public class ChatbotLogService {
 
     private final ChatbotLogRepository repository;
     private final ChatbotLogMapper mapper;
+    private ChatbotLogService self; // Proxy para llamadas transaccionales internas
 
+    private static final String NO_EXISTE_LOG = "No existe log con ID %d";
+    private static final String PREGUNTA_VACIA = "La pregunta no puede estar vacía";
+    private static final String RESPUESTA_VACIA = "La respuesta no puede estar vacía";
 
+    @Autowired
+    private void setSelf(@Lazy ChatbotLogService self) {
+        this.self = self;
+    }
     @Transactional
     public ChatbotLogDTO crear(ChatbotLogRequest request) {
         validar(request);
@@ -45,7 +55,7 @@ public class ChatbotLogService {
     public ChatbotLogDTO obtenerPorId(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new ChatbotLogException("No existe log con ID " + id));
+                .orElseThrow(() -> new ChatbotLogException(String.format(NO_EXISTE_LOG, id)));
     }
 
 
@@ -53,7 +63,7 @@ public class ChatbotLogService {
     public ChatbotLogDTO actualizar(Long id, ChatbotLogRequest request) {
         validar(request);
         ChatbotLog existente = repository.findById(id)
-                .orElseThrow(() -> new ChatbotLogException("No existe log con ID " + id));
+                .orElseThrow(() -> new ChatbotLogException(String.format(NO_EXISTE_LOG, id)));
         existente.setPregunta(request.pregunta());
         existente.setRespuesta(request.respuesta());
         existente.setFuentesCitadas(request.fuentesCitadas());
@@ -64,7 +74,7 @@ public class ChatbotLogService {
     @Transactional
     public void eliminar(Long id) {
         if (repository.findById(id).isEmpty()) {
-            throw new ChatbotLogException("No existe log con ID " + id);
+            throw new ChatbotLogException(String.format(NO_EXISTE_LOG, id));
         }
         repository.deleteById(id);
     }
@@ -99,7 +109,8 @@ public class ChatbotLogService {
 
     @Transactional(readOnly = true)
     public String exportarCSV(Pageable pageable) {
-        Page<ChatbotLogDTO> logs = listar(pageable);
+        // Usar el proxy inyectado en vez de this.listar(pageable)
+        Page<ChatbotLogDTO> logs = self.listar(pageable);
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         pw.println("ID,Usuario,Pregunta,Respuesta,Fuentes,Fecha");
@@ -123,10 +134,10 @@ public class ChatbotLogService {
 
     private void validar(ChatbotLogRequest request) {
         if (request.pregunta() == null || request.pregunta().isBlank()) {
-            throw new ChatbotLogException("La pregunta no puede estar vacía");
+            throw new ChatbotLogException(PREGUNTA_VACIA);
         }
         if (request.respuesta() == null || request.respuesta().isBlank()) {
-            throw new ChatbotLogException("La respuesta no puede estar vacía");
+            throw new ChatbotLogException(RESPUESTA_VACIA);
         }
     }
 }

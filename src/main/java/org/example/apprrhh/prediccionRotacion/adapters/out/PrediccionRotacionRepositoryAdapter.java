@@ -62,7 +62,7 @@ public class PrediccionRotacionRepositoryAdapter implements PrediccionRotacionRe
     }
 
     @Override
-    public Page<PrediccionRotacion> findByModeloIA_IdModelo(Long idModelo, Pageable pageable) {
+    public Page<PrediccionRotacion> findByModeloIaIdModelo(Long idModelo, Pageable pageable) {
         return jpa.findByModeloIA_IdModelo(idModelo, pageable);
     }
 

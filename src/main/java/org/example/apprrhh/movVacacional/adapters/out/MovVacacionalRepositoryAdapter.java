@@ -7,9 +7,7 @@ import org.example.apprrhh.movVacacional.domain.OrigenMovimiento;
 import org.example.apprrhh.movVacacional.domain.TipoMovimiento;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Repository;
-
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 @Repository

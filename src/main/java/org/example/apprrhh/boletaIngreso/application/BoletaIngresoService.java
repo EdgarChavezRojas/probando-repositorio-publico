@@ -38,6 +38,8 @@ public class BoletaIngresoService {
     private final BoletaPagoRepository boletaPagoRepository;
     private final IngresoEmpleadoRepository ingresoEmpleadoRepository;
 
+    private static final String NO_EXISTE_REGISTRO = "No existe registro con boleta %s e ingreso %s";
+
     @Transactional
     public BoletaIngresoDTO create(BoletaIngresoRequest request) {
         validarRequest(request);
@@ -58,7 +60,7 @@ public class BoletaIngresoService {
 
         BoletaIngresoId id = new BoletaIngresoId(idBoleta, idIngreso);
         BoletaIngreso existente = repository.findById(id)
-                .orElseThrow(() -> new BoletaIngresoException("No existe registro con boleta %s e ingreso %s".formatted(idBoleta, idIngreso)));
+                .orElseThrow(() -> new BoletaIngresoException(String.format(NO_EXISTE_REGISTRO, idBoleta, idIngreso)));
 
         // Actualizamos solo monto (las FKs son parte del ID)
         existente.setMonto(request.monto());
@@ -83,7 +85,7 @@ public class BoletaIngresoService {
     public void delete(BoletaIngresoId id) {
 
         if (!repository.existsById(id)) {
-            throw new BoletaIngresoException("No existe registro con boleta %s e ingreso %s".formatted(id.getBoletaId(), id.getIngresoId()));
+            throw new BoletaIngresoException(String.format(NO_EXISTE_REGISTRO, id.getBoletaId(), id.getIngresoId()));
         }
         repository.deleteById(id);
     }
@@ -92,7 +94,7 @@ public class BoletaIngresoService {
     public BoletaIngresoDTO getById(BoletaIngresoId id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new BoletaIngresoException("No existe registro con boleta %s e ingreso %s".formatted(id.getBoletaId(), id.getIngresoId())));
+                .orElseThrow(() -> new BoletaIngresoException(String.format(NO_EXISTE_REGISTRO, id.getBoletaId(), id.getIngresoId())));
     }
 
     @Transactional(readOnly = true)
@@ -200,7 +202,7 @@ public class BoletaIngresoService {
         contentStream.setFont(PDType1Font.HELVETICA_BOLD, 16);
         contentStream.beginText();
         contentStream.newLineAtOffset(margin, y);
-        contentStream.showText("Reporte de Ingresos - Boleta #%s".formatted(idBoleta));
+        contentStream.showText(String.format("Reporte de Ingresos - Boleta #%s", idBoleta));
         contentStream.endText();
         return y - 30;
     }
@@ -209,7 +211,7 @@ public class BoletaIngresoService {
         contentStream.setFont(PDType1Font.HELVETICA, 12);
         contentStream.beginText();
         contentStream.newLineAtOffset(margin, y);
-        contentStream.showText("Empleado: %s | DNI: %s".formatted(empleado.getPuesto(), empleado.getNroDoc()));
+        contentStream.showText(String.format("Empleado: %s | DNI: %s", empleado.getPuesto(), empleado.getNroDoc()));
         contentStream.endText();
         return y - 20;
     }
@@ -227,14 +229,15 @@ public class BoletaIngresoService {
         BigDecimal total = BigDecimal.ZERO;
         for (BoletaIngreso ingreso : ingresos) {
             drawCell(contentStream, margin, yPosition, colWidth1, rowHeight,
-                    "%s".formatted(ingreso.getIngresoEmpleado().getTipoIngreso().getDescripcion()));
+                    String.format("%s", ingreso.getIngresoEmpleado().getTipoIngreso().getDescripcion()));
             drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight,
-                    "%s".formatted(ingreso.getMonto()));
+                    String.format("%s", ingreso.getMonto()));
             total = total.add(ingreso.getMonto());
             yPosition -= rowHeight;
         }
         contentStream.setFont(PDType1Font.HELVETICA_BOLD, 12);
         drawCell(contentStream, margin, yPosition, colWidth1, rowHeight, "TOTAL");
-        drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight, "%s".formatted(total));
+        drawCell(contentStream, margin + colWidth1, yPosition, colWidth2, rowHeight, String.format("%s", total));
     }
 }
+

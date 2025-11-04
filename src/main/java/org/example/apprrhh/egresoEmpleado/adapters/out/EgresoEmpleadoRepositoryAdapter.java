@@ -39,7 +39,7 @@ public class EgresoEmpleadoRepositoryAdapter implements EgresoEmpleadoRepository
     }
 
     @Override
-    public Page<EgresoEmpleado> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable) {
+    public Page<EgresoEmpleado> findByIdEmpleado(Long idEmpleado, Pageable pageable) {
         return jpa.findByEmpleado_IdEmpleado(idEmpleado, pageable);
     }
 

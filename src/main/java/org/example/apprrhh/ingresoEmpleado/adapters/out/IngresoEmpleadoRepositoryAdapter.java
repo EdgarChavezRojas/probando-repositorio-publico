@@ -21,7 +21,7 @@ public class IngresoEmpleadoRepositoryAdapter implements IngresoEmpleadoReposito
     @Override public Page<IngresoEmpleado> findAll(Pageable pageable) { return jpa.findAll(pageable); }
 
     @Override
-    public Page<IngresoEmpleado> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable) {
+    public Page<IngresoEmpleado> findByEmpleadoId(Long idEmpleado, Pageable pageable) {
         return jpa.findByEmpleado_IdEmpleado(idEmpleado, pageable);
     }
 
@@ -31,7 +31,7 @@ public class IngresoEmpleadoRepositoryAdapter implements IngresoEmpleadoReposito
     }
 
     @Override
-    public Optional<IngresoEmpleado> findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(Long idEmpleado, String periodo, Long idTipoIng) {
+    public Optional<IngresoEmpleado> findByEmpleadoIdAndPeriodoAndTipoIngresoId(Long idEmpleado, String periodo, Long idTipoIng) {
         return jpa.findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(idEmpleado, periodo, idTipoIng);
     }
 

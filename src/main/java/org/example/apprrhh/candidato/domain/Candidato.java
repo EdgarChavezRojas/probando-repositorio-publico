@@ -30,7 +30,7 @@ public class Candidato {
     private String email;
 
     @NotBlank(message = "El teléfono no puede estar vacío")
-    @Pattern(regexp = "^[+]?[0-9]{10,15}$", message = "El formato del teléfono no es válido")
+    @Pattern(regexp = "^[+]?\\d{10,15}$", message = "El formato del teléfono no es válido")
     private String telefono;
 
     @NotBlank(message = "La fuente no puede estar vacía")

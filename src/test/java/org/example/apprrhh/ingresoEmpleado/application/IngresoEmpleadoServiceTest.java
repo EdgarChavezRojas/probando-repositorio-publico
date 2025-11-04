@@ -53,7 +53,7 @@ class IngresoEmpleadoServiceTest {
         when(request.periodo()).thenReturn("2025-09");
         when(request.idEmpleado()).thenReturn(1L);
         when(request.idTipoIng()).thenReturn(2L);
-        when(repository.findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(1L, "2025-09", 2L)).thenReturn(Optional.empty());
+        when(repository.findByEmpleadoIdAndPeriodoAndTipoIngresoId(1L, "2025-09", 2L)).thenReturn(Optional.empty());
         IngresoEmpleado entity = mock(IngresoEmpleado.class);
         IngresoEmpleadoDTO dto = mock(IngresoEmpleadoDTO.class);
         when(mapper.toEntity(request)).thenReturn(entity);
@@ -93,7 +93,7 @@ class IngresoEmpleadoServiceTest {
         when(request.periodo()).thenReturn("2025-09");
         when(request.idEmpleado()).thenReturn(1L);
         when(request.idTipoIng()).thenReturn(2L);
-        when(repository.findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(1L, "2025-09", 2L)).thenReturn(Optional.empty());
+        when(repository.findByEmpleadoIdAndPeriodoAndTipoIngresoId(1L, "2025-09", 2L)).thenReturn(Optional.empty());
         IngresoEmpleadoDTO dto = mock(IngresoEmpleadoDTO.class);
         when(repository.save(existente)).thenReturn(existente);
         when(mapper.toDTO(existente)).thenReturn(dto);
@@ -200,7 +200,7 @@ class IngresoEmpleadoServiceTest {
         Pageable pageable = PageRequest.of(0, 10);
         IngresoEmpleado entity = mock(IngresoEmpleado.class);
         IngresoEmpleadoDTO dto = mock(IngresoEmpleadoDTO.class);
-        when(repository.findByEmpleado_IdEmpleado(1L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
+        when(repository.findByEmpleadoId(1L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<IngresoEmpleadoDTO> result = service.listarPorEmpleado(1L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -235,7 +235,7 @@ class IngresoEmpleadoServiceTest {
     void obtenerPorEmpleadoPeriodoTipo_deberiaRetornarDTO() {
         IngresoEmpleado entity = mock(IngresoEmpleado.class);
         IngresoEmpleadoDTO dto = mock(IngresoEmpleadoDTO.class);
-        when(repository.findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(1L, "2025-09", 2L)).thenReturn(Optional.of(entity));
+        when(repository.findByEmpleadoIdAndPeriodoAndTipoIngresoId(1L, "2025-09", 2L)).thenReturn(Optional.of(entity));
         when(mapper.toDTO(entity)).thenReturn(dto);
         IngresoEmpleadoDTO result = service.obtenerPorEmpleadoPeriodoTipo(1L, "2025-09", 2L);
         assertEquals(dto, result);
@@ -250,7 +250,7 @@ class IngresoEmpleadoServiceTest {
 
     @Test
     void obtenerPorEmpleadoPeriodoTipo_deberiaLanzarExcepcionSiNoExiste() {
-        when(repository.findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(1L, "2025-09", 2L)).thenReturn(Optional.empty());
+        when(repository.findByEmpleadoIdAndPeriodoAndTipoIngresoId(1L, "2025-09", 2L)).thenReturn(Optional.empty());
         assertThrows(IngresoEmpleadoException.class, () -> service.obtenerPorEmpleadoPeriodoTipo(1L, "2025-09", 2L));
     }
 }

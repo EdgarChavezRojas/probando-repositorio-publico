@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.jobDescription.application.JobDescriptionService;
 import org.example.apprrhh.jobDescription.application.dto.JobDescriptionDTO;
 import org.example.apprrhh.jobDescription.application.dto.JobDescriptionRequest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -102,7 +103,7 @@ public class JobDescriptionController {
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
 
     @GetMapping("/page")
-    public ResponseEntity<?> listarPaginado(Pageable
+    public ResponseEntity<Page<JobDescriptionDTO>> listarPaginado(Pageable
                                             pageable) {
         return ResponseEntity.ok(service.listarPaginado(pageable));
     }
@@ -115,7 +116,7 @@ public class JobDescriptionController {
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
 
     @GetMapping("/fechas")
-    public ResponseEntity<?> buscarPorFechas(@RequestParam("desde") java.time.LocalDate desde,
+    public ResponseEntity<Page<JobDescriptionDTO>> buscarPorFechas(@RequestParam("desde") java.time.LocalDate desde,
                                              @RequestParam("hasta") java.time.LocalDate hasta,
                                              Pageable pageable) {
         return ResponseEntity.ok(service.buscarPorFechas(desde, hasta, pageable));

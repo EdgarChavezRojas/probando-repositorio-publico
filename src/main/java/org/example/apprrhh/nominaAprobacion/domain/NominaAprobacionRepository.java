@@ -11,8 +11,8 @@ public interface NominaAprobacionRepository {
     Optional<NominaAprobacion> findById(Long id);
     void deleteById(Long id);
     Page<NominaAprobacion> findAll(Pageable pageable);
-    Page<NominaAprobacion> findByNomina_IdNomina(Long idNomina, Pageable pageable);
-    boolean existsByNomina_IdNominaAndPaso_IdPaso(Long idNomina, Long idPaso);
-    Page<NominaAprobacion> findByUsuario_IdUsuarioAndFechaBetween(
+    Page<NominaAprobacion> findByNominaId(Long idNomina, Pageable pageable);
+    boolean existsByNominaIdAndPasoId(Long idNomina, Long idPaso);
+    Page<NominaAprobacion> findByUsuarioIdAndFechaBetween(
             Long idUsuario, LocalDateTime desde, LocalDateTime hasta, Pageable pageable);
 }

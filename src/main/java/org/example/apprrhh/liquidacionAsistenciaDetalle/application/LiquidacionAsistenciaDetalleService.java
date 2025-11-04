@@ -79,7 +79,7 @@ public class LiquidacionAsistenciaDetalleService {
         if (!empleadoRepository.existsById(idEmpleado)) {
             throw new LiquidacionAsistenciaDetalleException("No existe empleado con ID " + idEmpleado);
         }
-        return repository.findByEmpleado_IdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
+        return repository.findByEmpleadoId(idEmpleado, pageable).map(mapper::toDTO);
     }
 
     @Transactional(Transactional.TxType.SUPPORTS)
@@ -104,13 +104,13 @@ public class LiquidacionAsistenciaDetalleService {
         if (!liquidacionRepository.existsById(idLiq)) {
             throw new LiquidacionAsistenciaDetalleException("No existe liquidación con ID " + idLiq);
         }
-        return repository.findByLiquidacion_IdLiquidacionAsistencia(idLiq, pageable)
+        return repository.findByLiquidacionId(idLiq, pageable)
                 .map(mapper::toDTO);
     }
 
     @Transactional(Transactional.TxType.SUPPORTS)
     public LiquidacionAsistenciaDetalleDTO buscarPorLiquidacionYEmpleado(Long idLiq, Long idEmpleado) {
-        return repository.findByLiquidacion_IdLiquidacionAsistenciaAndEmpleado_IdEmpleado(idLiq, idEmpleado)
+        return repository.findByLiquidacionIdAndEmpleadoId(idLiq, idEmpleado)
                 .map(mapper::toDTO)
                 .orElseThrow(() -> new LiquidacionAsistenciaDetalleException(
                         "No existe detalle para liquidación " + idLiq + " y empleado " + idEmpleado));
@@ -119,10 +119,10 @@ public class LiquidacionAsistenciaDetalleService {
         if (request == null) {
             throw new LiquidacionAsistenciaDetalleException("El request no puede ser nulo");
         }
-        if (request.idEmpleado() == null || request.idEmpleado() <= 0) {
+        if ( request.idEmpleado() <= 0) {
             throw new LiquidacionAsistenciaDetalleException("El empleado es obligatorio y debe ser válido");
         }
-        if (request.idLiquidacionAsistencia() == null || request.idLiquidacionAsistencia() <= 0) {
+        if ( request.idLiquidacionAsistencia() <= 0) {
             throw new LiquidacionAsistenciaDetalleException("La liquidación es obligatoria y debe ser válida");
         }
 

@@ -28,23 +28,19 @@ public class NominaAprobacionService {
     private final UsuarioRepository usuarioRepository;
     private final NominaAprobacionMapper mapper;
 
-
-
-
-
     @Transactional
     public NominaAprobacionDTO crear(NominaAprobacionRequest request) {
         NominaAprobacionRequest safeRequest = sanitizeRequest(request);
         validarCreate(safeRequest);
         NominaAprobacion entity = mapper.toEntity(safeRequest);
         entity.setNomina(nominaRepository.findById(safeRequest.idNomina()).orElseThrow(
-                () -> new NominaAprobacionException("No existe nómina con ID " + safeRequest.idNomina())
+                () -> new NominaAprobacionException("No existe nómina con ID %d".formatted(safeRequest.idNomina()))
         ));
         entity.setPaso(pasoFlujoRepository.findById(safeRequest.idPaso()).orElseThrow(
-                () -> new NominaAprobacionException("No existe paso con ID " + safeRequest.idPaso())
+                () -> new NominaAprobacionException("No existe paso con ID %d".formatted(safeRequest.idPaso()))
         ));
         entity.setUsuario(usuarioRepository.findById(safeRequest.idUsuario()).orElseThrow(
-                () -> new NominaAprobacionException("No existe usuario con ID " + safeRequest.idUsuario())
+                () -> new NominaAprobacionException("No existe usuario con ID %d".formatted(safeRequest.idUsuario()))
         ));
         return mapper.toDTO(repository.save(entity));
     }
@@ -75,7 +71,7 @@ public class NominaAprobacionService {
     public NominaAprobacionDTO obtenerPorId(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new NominaAprobacionException("No existe aprobación con ID " + id));
+                .orElseThrow(() -> new NominaAprobacionException("No existe aprobación con ID %d".formatted(id)));
     }
 
     @Transactional(readOnly = true)
@@ -85,7 +81,7 @@ public class NominaAprobacionService {
 
     @Transactional(readOnly = true)
     public Page<NominaAprobacionDTO> listarPorNomina(Long idNomina, Pageable pageable) {
-        return repository.findByNomina_IdNomina(idNomina, pageable).map(mapper::toDTO);
+        return repository.findByNominaId(idNomina, pageable).map(mapper::toDTO);
     }
     @Transactional(readOnly = true)
     public Page<NominaAprobacionDTO> filtrarPorUsuarioYFecha(
@@ -114,20 +110,20 @@ public class NominaAprobacionService {
             throw new NominaAprobacionException("La fecha 'desde' no puede ser posterior a la fecha 'hasta'");
         }
 
-        return repository.findByUsuario_IdUsuarioAndFechaBetween(idUsuario, desde, hasta, pageable)
+        return repository.findByUsuarioIdAndFechaBetween(idUsuario, desde, hasta, pageable)
                 .map(mapper::toDTO);
     }
     private void validarCreate(NominaAprobacionRequest request) {
         if (nominaRepository.findById(request.idNomina()).isEmpty()) {
-            throw new NominaAprobacionException("No existe nómina con ID " + request.idNomina());
+            throw new NominaAprobacionException("No existe nómina con ID %d".formatted(request.idNomina()));
         }
         if (pasoFlujoRepository.findById(request.idPaso()).isEmpty()) {
-            throw new NominaAprobacionException("No existe paso con ID " + request.idPaso());
+            throw new NominaAprobacionException("No existe paso con ID %d".formatted(request.idPaso()));
         }
         if (usuarioRepository.findById(request.idUsuario()).isEmpty()) {
-            throw new NominaAprobacionException("No existe usuario con ID " + request.idUsuario());
+            throw new NominaAprobacionException("No existe usuario con ID %d".formatted(request.idUsuario()));
         }
-        if (repository.existsByNomina_IdNominaAndPaso_IdPaso(request.idNomina(), request.idPaso())) {
+        if (repository.existsByNominaIdAndPasoId(request.idNomina(), request.idPaso())) {
             throw new NominaAprobacionException("Ya existe una aprobación para esa nómina en ese paso");
         }
 

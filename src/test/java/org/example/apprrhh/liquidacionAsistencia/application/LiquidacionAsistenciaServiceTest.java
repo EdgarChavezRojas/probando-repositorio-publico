@@ -67,9 +67,9 @@ class LiquidacionAsistenciaServiceTest {
         LiquidacionAsistenciaDetalle detalle = mock(LiquidacionAsistenciaDetalle.class);
         when(detalle.getEmpleado()).thenReturn(mock(org.example.apprrhh.empleado.domain.Empleado.class));
         when(detalle.getEmpleado().getIdEmpleado()).thenReturn(2L);
-        when(detalleRepo.findByLiquidacion_IdLiquidacionAsistencia(eq(10L), any(Pageable.class)))
+        when(detalleRepo.findByLiquidacionId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(detalle)));
-        when(repository.existsByNomina_IdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
+        when(repository.existsByIdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
 
         LiquidacionAsistenciaDTO result = service.crear(request);
         assertEquals(dto, result);
@@ -83,7 +83,7 @@ class LiquidacionAsistenciaServiceTest {
         when(request.fechaProceso()).thenReturn(LocalDate.now());
         when(request.idNomina()).thenReturn(1L);
         when(request.periodo()).thenReturn("2025-09");
-        when(repository.existsByNomina_IdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
+        when(repository.existsByIdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
         assertThrows(LiquidacionAsistenciaException.class, () -> service.crear(request));
     }
 
@@ -94,7 +94,7 @@ class LiquidacionAsistenciaServiceTest {
         when(request.fechaProceso()).thenReturn(LocalDate.now().plusDays(1));
         when(request.idNomina()).thenReturn(1L);
         when(request.periodo()).thenReturn("2025-09");
-        when(repository.existsByNomina_IdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
+        when(repository.existsByIdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
         assertThrows(LiquidacionAsistenciaException.class, () -> service.crear(request));
     }
 
@@ -105,7 +105,7 @@ class LiquidacionAsistenciaServiceTest {
         when(request.fechaProceso()).thenReturn(LocalDate.now());
         when(request.idNomina()).thenReturn(1L);
         when(request.periodo()).thenReturn("2025-09");
-        when(repository.existsByNomina_IdNominaAndPeriodo(anyLong(), anyString())).thenReturn(true);
+        when(repository.existsByIdNominaAndPeriodo(anyLong(), anyString())).thenReturn(true);
         assertThrows(LiquidacionAsistenciaException.class, () -> service.crear(request));
     }
 
@@ -155,9 +155,9 @@ class LiquidacionAsistenciaServiceTest {
         LiquidacionAsistenciaDetalle detalle = mock(LiquidacionAsistenciaDetalle.class);
         when(detalle.getEmpleado()).thenReturn(mock(org.example.apprrhh.empleado.domain.Empleado.class));
         when(detalle.getEmpleado().getIdEmpleado()).thenReturn(2L);
-        when(detalleRepo.findByLiquidacion_IdLiquidacionAsistencia(eq(10L), any(Pageable.class)))
+        when(detalleRepo.findByLiquidacionId(eq(10L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(detalle)));
-        when(repository.existsByNomina_IdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
+        when(repository.existsByIdNominaAndPeriodo(anyLong(), anyString())).thenReturn(false);
 
         LiquidacionAsistenciaDTO result = service.actualizar(1L, request);
         assertEquals(dto, result);

@@ -1,6 +1,5 @@
 package org.example.apprrhh.liquidacionAsistencia.application.dto;
 
-import org.example.apprrhh.liquidacionAsistencia.domain.EstadoLiquidacion;
 
 import java.time.LocalDate;
 

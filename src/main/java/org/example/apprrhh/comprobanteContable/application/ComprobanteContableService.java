@@ -79,7 +79,7 @@ public class ComprobanteContableService {
 
     @Transactional(readOnly = true)
     public Page<ComprobanteContableDTO> filtrarPorNomina(Long idNomina, Pageable pageable) {
-        return repository.findByNomina_IdNomina(idNomina, pageable).map(mapper::toDTO);
+        return repository.findByIdNomina(idNomina, pageable).map(mapper::toDTO);
     }
 
     @Transactional
@@ -115,6 +115,30 @@ public class ComprobanteContableService {
 
         return comprobante.getTotalDebito().compareTo(comprobante.getTotalCredito()) == 0;
     }
+    @Transactional(readOnly = true)
+    public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
+        Nomina nomina = nominaRepository.findById(idNomina)
+                .orElseThrow(() -> new ComprobanteContableException(String.format("No existe nómina con ID %d", idNomina)));
+        String infoNomina = buildInfoNomina(nomina);
+        Page<ComprobanteContable> comprobantes = repository.findByIdNomina(idNomina, pageable);
+        if (comprobantes.isEmpty()) {
+            throw new ComprobanteContableException(String.format("No existen comprobantes para la nómina %d", idNomina));
+        }
+        try (PDDocument document = new PDDocument()) {
+            PDPage page = new PDPage();
+            document.addPage(page);
+            try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
+                writeComprobantesToPDF(comprobantes, infoNomina, contentStream);
+            }
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            document.save(baos);
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new ComprobanteContableException(String.format("Error al generar el PDF: %s", e.getMessage()));
+        }
+    }
+
+
     private void validarRequest(ComprobanteContableRequest request) {
         if (request.totalDebito().compareTo(request.totalCredito()) != 0) {
             throw new ComprobanteContableException("El comprobante no está balanceado: débitos ≠ créditos");
@@ -187,49 +211,29 @@ public class ComprobanteContableService {
         contentStream.newLineAtOffset(50, 750);
         contentStream.showText("Reporte de Comprobantes - Nómina");
         contentStream.newLineAtOffset(0, -20);
-        for (String line : infoNomina.split("\\n")) {
-            contentStream.showText(line);
+        for (String line : infoNomina.split("\\r?\\n")) {
+            String sanitized = line.replaceAll("\\p{Cntrl}", "");
+            contentStream.showText(sanitized);
             contentStream.newLineAtOffset(0, -20);
         }
         contentStream.endText();
         contentStream.setFont(PDType1Font.HELVETICA, 12);
-        int y = 750 - 20 * (infoNomina.split("\\n").length + 2);
+        int y = 750 - 20 * (infoNomina.split("\\r?\\n").length + 2);
         for (ComprobanteContable c : comprobantes.getContent()) {
             contentStream.beginText();
             contentStream.newLineAtOffset(50, y);
-            contentStream.showText(
-                    String.format("Comprobante %s | Fecha: %s | Débito: %.2f | Crédito: %.2f | Estado: %s",
-                            c.getNumero(),
-                            c.getFecha(),
-                            c.getTotalDebito(),
-                            c.getTotalCredito(),
-                            c.getEstado())
-            );
+            String text = String.format("Comprobante %s | Fecha: %s | Débito: %.2f | Crédito: %.2f | Estado: %s",
+                    c.getNumero(),
+                    c.getFecha(),
+                    c.getTotalDebito(),
+                    c.getTotalCredito(),
+                    c.getEstado());
+            text = text.replaceAll("\\p{Cntrl}", "");
+            contentStream.showText(text);
             contentStream.endText();
             y -= 20;
         }
     }
 
-    @Transactional(readOnly = true)
-    public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
-        Nomina nomina = nominaRepository.findById(idNomina)
-                .orElseThrow(() -> new ComprobanteContableException(String.format("No existe nómina con ID %d", idNomina)));
-        String infoNomina = buildInfoNomina(nomina);
-        Page<ComprobanteContable> comprobantes = repository.findByNomina_IdNomina(idNomina, pageable);
-        if (comprobantes.isEmpty()) {
-            throw new ComprobanteContableException(String.format("No existen comprobantes para la nómina %d", idNomina));
-        }
-        try (PDDocument document = new PDDocument()) {
-            PDPage page = new PDPage();
-            document.addPage(page);
-            try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
-                writeComprobantesToPDF(comprobantes, infoNomina, contentStream);
-            }
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            document.save(baos);
-            return baos.toByteArray();
-        } catch (IOException e) {
-            throw new ComprobanteContableException(String.format("Error al generar el PDF: %s", e.getMessage()));
-        }
-    }
+
 }

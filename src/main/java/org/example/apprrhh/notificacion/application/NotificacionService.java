@@ -15,7 +15,9 @@ import org.example.apprrhh.notificacion.application.mapper.NotificacionMapper;
 import org.example.apprrhh.notificacion.domain.*;
 import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,25 +42,43 @@ public class NotificacionService {
 
     private final ApplicationEventPublisher eventPublisher;
 
+    // Inyección automática del proxy de Spring para este servicio.
+    // Permite invocar métodos públicos anotados con @Transactional/@Async a través del proxy,
+    // evitando problemas de SonarQube y asegurando el correcto funcionamiento de las anotaciones.
+    @Autowired
+    public void setSelf(@Lazy NotificacionService self) {
+        this.self = self;
+    }
+    private NotificacionService self;
+
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req) {
-        return enviar(req, null, null, null);
+        // Llama a través del proxy para cumplir con SonarQube y el manejo correcto de @Transactional
+        if (self != null && self != this) {
+            return self.enviar(req, null, null, null);
+        }
+        // Si self no está disponible, ejecuta la lógica directamente (por ejemplo, en tests)
+        return enviarInterno(req, null, null, null);
     }
 
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req, String ipOrigen, String userAgent, String userEmail) {
+        return enviarInterno(req, ipOrigen, userAgent, userEmail);
+    }
+
+    private NotificacionDTO enviarInterno(@Valid EnviarNotificacionRequest req, String ipOrigen, String userAgent, String userEmail) {
         var emp = empleadoRepo.findById(req.idEmpleado())
-                .orElseThrow(() -> new NotificacionException("Empleado no existe: " + req.idEmpleado()));
+                .orElseThrow(() -> new NotificacionException("Empleado no existe: %d".formatted(req.idEmpleado())));
 
         ValidationUtils.notBlank(req.mensaje(), "El mensaje no puede estar vacío");
 
         String jsonData = null;
         if (req.dataJson() != null) {
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper objectMapper = new ObjectMapper(); // Renombrado para evitar shadowing
             try {
-                jsonData = mapper.writeValueAsString(req.dataJson());
+                jsonData = objectMapper.writeValueAsString(req.dataJson());
             } catch (Exception ex) {
-                throw new NotificacionException("Error al serializar dataJson: " + ex.getMessage());
+                throw new NotificacionException("Error al serializar dataJson: %s".formatted(ex.getMessage()));
             }
         }
 
@@ -131,7 +151,7 @@ public class NotificacionService {
     @Transactional
     public void registrarToken(@Valid RegistrarTokenRequest req) {
         var emp = empleadoRepo.findById(req.idEmpleado())
-                .orElseThrow(() -> new NotificacionException("Empleado no existe: " + req.idEmpleado()));
+                .orElseThrow(() -> new NotificacionException("Empleado no existe: %d".formatted(req.idEmpleado())));
         if (tokenRepo.existsByToken(req.token())) return; // idempotente
 
         var t = DeviceToken.builder()
@@ -167,8 +187,7 @@ public class NotificacionService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated()) {
             userInfo.setEmail(auth.getName());
-            // Asumiendo que tienes un método para obtener el ID del usuario
-            // userInfo.setUserId(getUserIdFromAuthentication(auth));
+
         }
 
         // Solo obtener datos del contexto web si están disponibles

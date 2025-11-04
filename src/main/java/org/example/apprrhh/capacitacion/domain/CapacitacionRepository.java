@@ -3,7 +3,6 @@ package org.example.apprrhh.capacitacion.domain;
 import org.example.apprrhh.capacitacion.application.dto.ConsolidadoCapacitacionDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;

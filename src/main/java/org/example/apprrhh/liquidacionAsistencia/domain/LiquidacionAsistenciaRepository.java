@@ -2,9 +2,7 @@ package org.example.apprrhh.liquidacionAsistencia.domain;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 public interface LiquidacionAsistenciaRepository {
@@ -21,7 +19,7 @@ public interface LiquidacionAsistenciaRepository {
     void deleteById(Long id);
     Page<LiquidacionAsistencia> findByFechaProceso(LocalDate fecha, Pageable pageable);
 
-    boolean existsByNomina_IdNominaAndPeriodo(Long idNomina, String periodo);
+    boolean existsByIdNominaAndPeriodo(Long idNomina, String periodo);
     Page<LiquidacionAsistencia> findAll(Pageable pageable);
     boolean existsById(Long id);
 }

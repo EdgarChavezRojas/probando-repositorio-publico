@@ -47,7 +47,7 @@ class JornadaDiariaControllerTest {
 
     @BeforeEach
     void setUp() {
-        JornadaDiariaRequest jornadaRequest = new JornadaDiariaRequest(
+        new JornadaDiariaRequest(
                 1L,
                 LocalDate.of(2024, 1, 15),
                 480,

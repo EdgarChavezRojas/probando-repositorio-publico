@@ -85,10 +85,13 @@ class CurriculumEmpleadoEmbeddingServiceTest {
         when(emb.getCvHashSha256()).thenReturn("hash1");
         when(emb.getIdCurriculumEmpleadoEmbedding()).thenReturn(5L);
         when(repository.findByCurriculumEmpleadoIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        when(repository.save(any())).thenReturn(mock(CurriculumEmpleadoEmbedding.class));
-        CurriculumEmpleadoEmbeddingService spyService = spy(service);
+        CurriculumEmpleadoEmbeddingService spyService = spy(new CurriculumEmpleadoEmbeddingService(repository, cvRepository));
         doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
-        spyService.regenerarEmbeddings(1L, "modelo");
+        // Simular el proxy de Spring
+        try (var mocked = mockStatic(org.springframework.aop.framework.AopContext.class)) {
+            mocked.when(org.springframework.aop.framework.AopContext::currentProxy).thenReturn(spyService);
+            spyService.regenerarEmbeddings(1L, "modelo");
+        }
         verify(repository).deleteById(5L);
         verify(spyService).generarEmbeddingAsync(1L, "modelo");
     }
@@ -101,9 +104,12 @@ class CurriculumEmpleadoEmbeddingServiceTest {
         when(cv.getHashSha256()).thenReturn("hash1");
         when(emb.getCvHashSha256()).thenReturn("hash1");
         when(repository.findByCurriculumEmpleadoIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        CurriculumEmpleadoEmbeddingService spyService = spy(service);
+        CurriculumEmpleadoEmbeddingService spyService = spy(new CurriculumEmpleadoEmbeddingService(repository, cvRepository));
         doNothing().when(spyService).generarEmbeddingAsync(anyLong(), anyString());
-        spyService.regenerarEmbeddings(1L, "modelo");
+        try (var mocked = mockStatic(org.springframework.aop.framework.AopContext.class)) {
+            mocked.when(org.springframework.aop.framework.AopContext::currentProxy).thenReturn(spyService);
+            spyService.regenerarEmbeddings(1L, "modelo");
+        }
         verify(repository, never()).deleteById(anyLong());
         verify(spyService, never()).generarEmbeddingAsync(anyLong(), anyString());
     }
@@ -114,9 +120,12 @@ class CurriculumEmpleadoEmbeddingServiceTest {
         when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
         when(cv.getHashSha256()).thenReturn("hash1");
         when(repository.findByCurriculumEmpleadoIdAndModelo(1L, "modelo")).thenReturn(Optional.empty());
-        CurriculumEmpleadoEmbeddingService spyService = spy(service);
+        CurriculumEmpleadoEmbeddingService spyService = spy(new CurriculumEmpleadoEmbeddingService(repository, cvRepository));
         doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
-        spyService.regenerarEmbeddings(1L, "modelo");
+        try (var mocked = mockStatic(org.springframework.aop.framework.AopContext.class)) {
+            mocked.when(org.springframework.aop.framework.AopContext::currentProxy).thenReturn(spyService);
+            spyService.regenerarEmbeddings(1L, "modelo");
+        }
         verify(spyService).generarEmbeddingAsync(1L, "modelo");
     }
 
@@ -126,9 +135,12 @@ class CurriculumEmpleadoEmbeddingServiceTest {
         when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
         when(cv.getHashSha256()).thenReturn("hash1");
         when(repository.findByCurriculumEmpleadoId(1L)).thenReturn(List.of());
-        CurriculumEmpleadoEmbeddingService spyService = spy(service);
+        CurriculumEmpleadoEmbeddingService spyService = spy(new CurriculumEmpleadoEmbeddingService(repository, cvRepository));
         doNothing().when(spyService).generarEmbeddingAsync(1L, null);
-        spyService.regenerarEmbeddings(1L, null);
+        try (var mocked = mockStatic(org.springframework.aop.framework.AopContext.class)) {
+            mocked.when(org.springframework.aop.framework.AopContext::currentProxy).thenReturn(spyService);
+            spyService.regenerarEmbeddings(1L, null);
+        }
         verify(spyService).generarEmbeddingAsync(1L, null);
     }
 
@@ -142,9 +154,12 @@ class CurriculumEmpleadoEmbeddingServiceTest {
         when(emb.getIdCurriculumEmpleadoEmbedding()).thenReturn(5L);
         when(emb.getModelo()).thenReturn("modelo");
         when(repository.findByCurriculumEmpleadoId(1L)).thenReturn(List.of(emb));
-        CurriculumEmpleadoEmbeddingService spyService = spy(service);
+        CurriculumEmpleadoEmbeddingService spyService = spy(new CurriculumEmpleadoEmbeddingService(repository, cvRepository));
         doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
-        spyService.regenerarEmbeddings(1L, null);
+        try (var mocked = mockStatic(org.springframework.aop.framework.AopContext.class)) {
+            mocked.when(org.springframework.aop.framework.AopContext::currentProxy).thenReturn(spyService);
+            spyService.regenerarEmbeddings(1L, null);
+        }
         verify(repository).deleteById(5L);
         verify(spyService).generarEmbeddingAsync(1L, "modelo");
     }

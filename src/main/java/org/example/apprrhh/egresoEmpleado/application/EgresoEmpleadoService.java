@@ -37,6 +37,16 @@ public class EgresoEmpleadoService {
     private final BoletaPagoRepository boletaPagoRepository;
     private final BoletaEgresoRepository boletaEgresoRepository;
 
+    private static final String NO_EGRESO_ID = "No existe egreso con ID %d";
+    private static final String EGRESO_NO_ENCONTRADO = "Egreso no encontrado";
+    private static final String SOLO_APROBADOS = "Solo los egresos aprobados pueden aplicarse a una boleta.";
+    private static final String BOLETA_PAGO_NO_ENCONTRADA = "Boleta de pago no encontrada";
+    private static final String ERROR_PDF = "Error al generar el PDF: %s";
+    private static final String MONTO_MAYOR_CERO = "El monto debe ser mayor a cero.";
+    private static final String EGRESO_DUPLICADO = "Ya existe un egreso de este tipo en el mismo período para este empleado.";
+    private static final String EMPLEADO_NO_EXISTE = "No existe empleado con ID %d";
+    private static final String EGRESO_SUPERA_SALARIO = "El egreso no puede superar el salario del empleado.";
+
     @Transactional
     public EgresoEmpleadoDTO crear(EgresoEmpleadoRequest request) {
         validarRequest(request);
@@ -48,7 +58,7 @@ public class EgresoEmpleadoService {
     public EgresoEmpleadoDTO actualizar(Long id, EgresoEmpleadoRequest request) {
         validarRequest(request);
         EgresoEmpleado existente = repository.findById(id)
-                .orElseThrow(() -> new EgresoEmpleadoException("No existe egreso con ID %d".formatted(id)));
+                .orElseThrow(() -> new EgresoEmpleadoException(NO_EGRESO_ID.formatted(id)));
         mapper.updateFromRequest(request, existente);
         return mapper.toDTO(repository.save(existente));
     }
@@ -57,13 +67,13 @@ public class EgresoEmpleadoService {
     public EgresoEmpleadoDTO obtenerPorId(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new EgresoEmpleadoException("No existe egreso con ID %d".formatted(id)));
+                .orElseThrow(() -> new EgresoEmpleadoException(NO_EGRESO_ID.formatted(id)));
     }
 
     @Transactional
     public void eliminar(Long id) {
         if (repository.findById(id).isEmpty()) {
-            throw new EgresoEmpleadoException("No existe egreso con ID %d".formatted(id));
+            throw new EgresoEmpleadoException(NO_EGRESO_ID.formatted(id));
         }
         repository.deleteById(id);
     }
@@ -75,7 +85,7 @@ public class EgresoEmpleadoService {
 
     @Transactional(readOnly = true)
     public Page<EgresoEmpleadoDTO> filtrarPorEmpleado(Long idEmpleado, Pageable pageable) {
-        return repository.findByEmpleado_IdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
+        return repository.findByIdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
@@ -96,13 +106,13 @@ public class EgresoEmpleadoService {
     @Transactional
     public void aplicarEgresoEnBoleta(Long idEgreso, Long idBoleta) {
         EgresoEmpleado egreso = repository.findById(idEgreso)
-                .orElseThrow(() -> new EgresoEmpleadoException("Egreso no encontrado"));
+                .orElseThrow(() -> new EgresoEmpleadoException(EGRESO_NO_ENCONTRADO));
 
         if (!egreso.getEstado().equals(EstadoEgreso.APROBADO)) {
-            throw new EgresoEmpleadoException("Solo los egresos aprobados pueden aplicarse a una boleta.");
+            throw new EgresoEmpleadoException(SOLO_APROBADOS);
         }
         BoletaPago boletaPago = boletaPagoRepository.findById(idBoleta).orElseThrow(
-                () -> new EgresoEmpleadoException("Boleta de pago no encontrada")
+                () -> new EgresoEmpleadoException(BOLETA_PAGO_NO_ENCONTRADA)
         );
         BoletaEgreso boletaEgreso = new BoletaEgreso();
         boletaEgreso.setBoletaPago(boletaPago);
@@ -111,6 +121,7 @@ public class EgresoEmpleadoService {
 
         boletaEgresoRepository.save(boletaEgreso);
     }
+
     @Transactional(readOnly = true)
     public byte[] generarReportePDF(String periodo) {
 
@@ -148,25 +159,26 @@ public class EgresoEmpleadoService {
 
             return baos.toByteArray();
         } catch (Exception e) {
-            throw new EgresoEmpleadoException("Error al generar el PDF: %s".formatted(e.getMessage()));
+            throw new EgresoEmpleadoException(ERROR_PDF.formatted(e.getMessage()));
         }
     }
+
     private void validarRequest(EgresoEmpleadoRequest request) {
         if (request.monto() == null || request.monto().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new EgresoEmpleadoException("El monto debe ser mayor a cero.");
+            throw new EgresoEmpleadoException(MONTO_MAYOR_CERO);
         }
 
         if (repository.existsByEmpleadoAndTipoAndPeriodo(
                 request.idEmpleado(),
                 request.idTipoEgreso(),
                 request.periodo())) {
-            throw new EgresoEmpleadoException("Ya existe un egreso de este tipo en el mismo período para este empleado.");
+            throw new EgresoEmpleadoException(EGRESO_DUPLICADO);
         }
 
         if (request.monto().compareTo(BigDecimal.valueOf(empleadoRepository.findById(request.idEmpleado()).orElseThrow(
-                () -> new EgresoEmpleadoException("No existe empleado con ID %d".formatted(request.idEmpleado()))
+                () -> new EgresoEmpleadoException(EMPLEADO_NO_EXISTE.formatted(request.idEmpleado()))
         ).getPuesto().getSalarioBase())) > 0) {
-            throw new EgresoEmpleadoException("El egreso no puede superar el salario del empleado.");
+            throw new EgresoEmpleadoException(EGRESO_SUPERA_SALARIO);
         }
     }
 }

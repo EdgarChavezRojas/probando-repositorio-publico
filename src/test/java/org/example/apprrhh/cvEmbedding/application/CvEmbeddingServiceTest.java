@@ -84,8 +84,8 @@ class CvEmbeddingServiceTest {
         when(emb.getCvHashSha256()).thenReturn("hash1");
         when(emb.getIdEmbedding()).thenReturn(5L);
         when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        when(repository.save(any())).thenReturn(mock(CvEmbedding.class));
-        CvEmbeddingService spyService = spy(service);
+        CvEmbeddingService spyService = spy(new CvEmbeddingService(repository, cvRepository));
+        spyService.setSelf(spyService);
         doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
         spyService.regenerarEmbeddings(1L, "modelo");
         verify(repository).deleteById(5L);
@@ -113,7 +113,8 @@ class CvEmbeddingServiceTest {
         when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
         when(cv.getHashSha256()).thenReturn("hash1");
         when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.empty());
-        CvEmbeddingService spyService = spy(service);
+        CvEmbeddingService spyService = spy(new CvEmbeddingService(repository, cvRepository));
+        spyService.setSelf(spyService);
         doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
         spyService.regenerarEmbeddings(1L, "modelo");
         verify(spyService).generarEmbeddingAsync(1L, "modelo");
@@ -125,7 +126,8 @@ class CvEmbeddingServiceTest {
         when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
         when(cv.getHashSha256()).thenReturn("hash1");
         when(repository.findByCvId(1L)).thenReturn(List.of());
-        CvEmbeddingService spyService = spy(service);
+        CvEmbeddingService spyService = spy(new CvEmbeddingService(repository, cvRepository));
+        spyService.setSelf(spyService);
         doNothing().when(spyService).generarEmbeddingAsync(1L, null);
         spyService.regenerarEmbeddings(1L, null);
         verify(spyService).generarEmbeddingAsync(1L, null);
@@ -141,7 +143,8 @@ class CvEmbeddingServiceTest {
         when(emb.getIdEmbedding()).thenReturn(5L);
         when(emb.getModelo()).thenReturn("modelo");
         when(repository.findByCvId(1L)).thenReturn(List.of(emb));
-        CvEmbeddingService spyService = spy(service);
+        CvEmbeddingService spyService = spy(new CvEmbeddingService(repository, cvRepository));
+        spyService.setSelf(spyService);
         doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
         spyService.regenerarEmbeddings(1L, null);
         verify(repository).deleteById(5L);

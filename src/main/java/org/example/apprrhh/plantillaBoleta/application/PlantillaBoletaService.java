@@ -24,6 +24,10 @@ public class PlantillaBoletaService {
     private final PlantillaBoletaRepository repository;
     private final PlantillaBoletaMapper mapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private static final String MSG_PLANTILLA_NO_ENCONTRADA = "Plantilla no encontrada";
+    private static final String MSG_ESTRUCTURA_JSON_INVALIDA = "Estructura JSON inválida";
+    private static final String MSG_JSON_ESTRUCTURA_INVALIDO = "JSON de estructura inválido";
+
     @Transactional
     public PlantillaBoletaDTO create(PlantillaBoletaRequest request) {
         PlantillaBoletaRequest safeRequest = sanitizeRequest(request);
@@ -31,37 +35,42 @@ public class PlantillaBoletaService {
         PlantillaBoleta entity = mapper.toEntity(safeRequest);
         return mapper.toResponse(repository.save(entity));
     }
+
     @Transactional(readOnly = true)
     public Page<PlantillaBoletaDTO> findAll(Pageable pageable) {
         return repository.findAll(pageable).map(mapper::toResponse);
     }
+
     @Transactional(readOnly = true)
     public PlantillaBoletaDTO findById(Long id) {
         return repository.findById(id).map(mapper::toResponse)
-                .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaBoletaException(MSG_PLANTILLA_NO_ENCONTRADA));
     }
+
     @Transactional
     public void delete(Long id) {
         repository.delete(id);
     }
+
     @Transactional
     public PlantillaBoletaDTO update(Long id, PlantillaBoletaRequest request) {
         PlantillaBoletaRequest safeRequest = sanitizeRequest(request);
         validarEstructuraJson(safeRequest.estructuraJson());
         PlantillaBoleta plantilla = repository.findById(id)
-                .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaBoletaException(MSG_PLANTILLA_NO_ENCONTRADA));
         mapper.updateEntityFromRequest(safeRequest, plantilla);
         return mapper.toResponse(repository.save(plantilla));
     }
+
     @Transactional
     public EstructuraBoleta previsualizarPlantilla(Long id) {
         var plantilla = repository.findById(id)
-                .orElseThrow(() -> new PlantillaBoletaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaBoletaException(MSG_PLANTILLA_NO_ENCONTRADA));
 
         try {
             return objectMapper.readValue(plantilla.getEstructuraJson(), EstructuraBoleta.class);
         } catch (Exception e) {
-            throw new PlantillaBoletaException("Estructura JSON inválida");
+            throw new PlantillaBoletaException(MSG_ESTRUCTURA_JSON_INVALIDA);
         }
     }
 
@@ -69,7 +78,7 @@ public class PlantillaBoletaService {
         try {
             objectMapper.readTree(json);
         } catch (Exception e) {
-            throw new PlantillaBoletaException("JSON de estructura inválido");
+            throw new PlantillaBoletaException(MSG_JSON_ESTRUCTURA_INVALIDO);
         }
     }
 

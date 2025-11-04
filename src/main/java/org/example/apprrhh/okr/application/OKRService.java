@@ -22,6 +22,14 @@ public class OKRService {
     private final EvaluacionDesempenoRepository evaluacionRepo;
     private final OKRMapper mapper;
 
+    private static final String MSG_OKR_NO_ENCONTRADO = "OKR no encontrado: %d";
+    private static final String MSG_EVALUACION_NO_EXISTE = "La evaluación no existe: %d";
+    private static final String MSG_KPI_YA_EXISTE = "El KPI ya existe para esta evaluación: %s";
+    private static final String MSG_KPI_YA_EXISTE_DESTINO = "El KPI ya existe para la evaluación destino";
+    private static final String MSG_OBJETIVO_OBLIGATORIO = "Objetivo es obligatorio";
+    private static final String MSG_IDEVALUACION_OBLIGATORIO = "idEvaluacion es obligatorio";
+    private static final String MSG_META_MAYOR_CERO = "La meta debe ser > 0";
+    private static final String MSG_RESULTADO_NEGATIVO = "El resultado no puede ser negativo";
 
 
     @Transactional
@@ -29,10 +37,10 @@ public class OKRService {
         validarRequest(request, true);
         String kpi = String.valueOf(calcularKpi(request));
         EvaluacionDesempeno eval = evaluacionRepo.findById(request.idEvaluacion())
-                .orElseThrow(() -> new OkrException("La evaluación no existe: " + request.idEvaluacion()));
+                .orElseThrow(() -> new OkrException(MSG_EVALUACION_NO_EXISTE.formatted(request.idEvaluacion())));
 
         if (repository.existsByEvaluacionAndKpi(request.idEvaluacion(), kpi)) {
-            throw new OkrException("El KPI ya existe para esta evaluación: " + kpi);
+            throw new OkrException(MSG_KPI_YA_EXISTE.formatted(kpi));
         }
 
         OKR entity = mapper.toEntity(request);
@@ -44,7 +52,7 @@ public class OKRService {
     @Transactional(readOnly = true)
     public OKRDTO obtener(Long idOkr) {
         return mapper.toDTO(
-                repository.findById(idOkr).orElseThrow(() -> new OkrException("OKR no encontrado: " + idOkr))
+                repository.findById(idOkr).orElseThrow(() -> new OkrException(MSG_OKR_NO_ENCONTRADO.formatted(idOkr)))
         );
     }
 
@@ -58,16 +66,16 @@ public class OKRService {
             validarRequest(request, false);
 
             OKR existente = repository.findById(idOkr)
-                .orElseThrow(() -> new OkrException("OKR no encontrado: " + idOkr));
+                .orElseThrow(() -> new OkrException(MSG_OKR_NO_ENCONTRADO.formatted(idOkr)));
 
-            if (request.idEvaluacion() != null && !request.idEvaluacion().equals(existente.getEvaluacion().getIdEvaluacion())) {
+            if ( !request.idEvaluacion().equals(existente.getEvaluacion().getIdEvaluacion())) {
 
             EvaluacionDesempeno nuevaEval = evaluacionRepo.findById(request.idEvaluacion())
-                    .orElseThrow(() -> new OkrException("La evaluación no existe: " + request.idEvaluacion()));
+                    .orElseThrow(() -> new OkrException(MSG_EVALUACION_NO_EXISTE.formatted(request.idEvaluacion())));
             String kpi = String.valueOf(calcularKpi(request));
             existente.setKpi(kpi);
             if (repository.existsByEvaluacionAndKpi(request.idEvaluacion(), kpi)) {
-                throw new OkrException("El KPI ya existe para la evaluación destino");
+                throw new OkrException(MSG_KPI_YA_EXISTE_DESTINO);
             }
             existente.setEvaluacion(nuevaEval);
             }
@@ -79,7 +87,7 @@ public class OKRService {
     @Transactional
     public void eliminar(Long idOkr) {
         if (repository.findById(idOkr).isEmpty()) {
-            throw new OkrException("OKR no encontrado: " + idOkr);
+            throw new OkrException(MSG_OKR_NO_ENCONTRADO.formatted(idOkr));
         }
         repository.deleteById(idOkr);
     }
@@ -113,22 +121,22 @@ public class OKRService {
 
     private void validarRequest(OKRRequest r, boolean crear) {
         try {
-            ValidationUtils.notBlank(r.objetivo(), "Objetivo es obligatorio");
+            ValidationUtils.notBlank(r.objetivo(), MSG_OBJETIVO_OBLIGATORIO);
             if (crear) {
-                ValidationUtils.notNull(r.idEvaluacion(), "idEvaluacion es obligatorio");
+                ValidationUtils.notNull(r.idEvaluacion(), MSG_IDEVALUACION_OBLIGATORIO);
             }
-            if (r.meta() == null || r.meta() <= 0) {
-                throw new OkrException("La meta debe ser > 0");
+            if ( r.meta() <= 0) {
+                throw new OkrException(MSG_META_MAYOR_CERO);
             }
             if (r.resultado() != null && r.resultado() < 0) {
-                throw new OkrException("El resultado no puede ser negativo");
+                throw new OkrException(MSG_RESULTADO_NEGATIVO);
             }
         } catch (IllegalArgumentException e) {
             throw new OkrException(e.getMessage());
         }
     }
     private double calcularKpi(OKRRequest okr) {
-        if (okr.meta() == null || okr.meta() == 0 || okr.resultado() == null) return 0;
+        if ( okr.meta() == 0 || okr.resultado() == null) return 0;
         return (okr.resultado() / okr.meta()) * 100;
     }
 }

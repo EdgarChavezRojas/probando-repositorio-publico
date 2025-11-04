@@ -11,8 +11,10 @@ import org.example.apprrhh.notificacion.domain.*;
 import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class NotificacionServiceTest {
     @Mock NotificacionRepository notiRepo;
     @Mock DeviceTokenRepository tokenRepo;
@@ -37,7 +40,6 @@ class NotificacionServiceTest {
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
         service = new NotificacionService(notiRepo, tokenRepo, empleadoRepo, mapper, auditoriaService, eventPublisher);
     }
 
@@ -147,6 +149,7 @@ class NotificacionServiceTest {
         Object[] row1 = new Object[]{EstadoNotificacion.ENVIADO, 5L};
         Object[] row2 = new Object[]{EstadoNotificacion.FALLIDO, 2L};
         when(notiRepo.conteoPorEstado(1L)).thenReturn(List.of(row1, row2));
+        // No dependencias de Spring, solo Mockito
         Map<EstadoNotificacion, Long> result = service.analyticsPorEstado(1L);
         assertEquals(2, result.size());
         assertEquals(5L, result.get(EstadoNotificacion.ENVIADO));
