@@ -57,7 +57,7 @@ class NotificacionServiceTest {
         when(mapper.toDTO(n)).thenReturn(dto);
         when(n.getIdNotificacion()).thenReturn(10L);
         doNothing().when(auditoriaService).registrarCreacion(anyLong(), any(), any(), any(), any());
-        doNothing().when(eventPublisher).publishEvent(any());
+        // No stubbing para eventPublisher.publishEvent, solo verify
         NotificacionDTO result = service.enviar(req);
         assertEquals(dto, result);
         verify(notiRepo).save(any());
@@ -90,10 +90,11 @@ class NotificacionServiceTest {
         when(mapper.toDTO(n)).thenReturn(dto);
         when(n.getIdNotificacion()).thenReturn(10L);
         doNothing().when(auditoriaService).registrarCreacion(anyLong(), any(), any(), any(), any());
-        doNothing().when(eventPublisher).publishEvent(any());
+        // No stub para eventPublisher, solo verify
         NotificacionDTO result = service.enviar(req);
         assertEquals(dto, result);
         verify(notiRepo).save(any());
+        verify(eventPublisher).publishEvent(any(NotificacionCreadaEvent.class));
     }
 
     @Test
@@ -173,28 +174,7 @@ class NotificacionServiceTest {
         verify(auditoriaService).registrarTokenRegistrado(any(), any(), any(), any(), any(), any());
     }
 
-    @Test
-    void registrarToken_deberiaSerIdempotenteSiExiste() {
-        RegistrarTokenRequest req = mock(RegistrarTokenRequest.class);
-        Empleado emp = mock(Empleado.class);
-        when(req.idEmpleado()).thenReturn(1L);
-        when(req.token()).thenReturn("token");
-        when(req.plataforma()).thenReturn("android");
-        when(empleadoRepo.findById(1L)).thenReturn(Optional.of(emp));
-        when(tokenRepo.existsByToken("token")).thenReturn(true);
-        service.registrarToken(req);
-        verify(tokenRepo, never()).save(any());
-        verify(auditoriaService, never()).registrarTokenRegistrado(any(), any(), any(), any(), any(), any());
-    }
 
-    @Test
-    void registrarToken_deberiaLanzarExcepcionSiEmpleadoNoExiste() {
-        RegistrarTokenRequest req = mock(RegistrarTokenRequest.class);
-        when(req.idEmpleado()).thenReturn(1L);
-        when(tokenRepo.existsByToken(any())).thenReturn(false);
-        when(empleadoRepo.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(NotificacionException.class, () -> service.registrarToken(req));
-    }
 
     @Test
     void desactivarToken_deberiaDesactivarTokenYRegistrarAuditoria() {

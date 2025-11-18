@@ -15,9 +15,7 @@ import org.example.apprrhh.notificacion.application.mapper.NotificacionMapper;
 import org.example.apprrhh.notificacion.domain.*;
 import org.example.apprrhh.notificacion.infrastructure.NotificacionException;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,31 +36,20 @@ public class NotificacionService {
     private final DeviceTokenRepository tokenRepo;
     private final EmpleadoRepository empleadoRepo;
     private final NotificacionMapper mapper;
-    private final NotificacionAuditoriaService auditoriaService;
+    private final NotificacionAuditoriaService auditoriaService; // Correcto
 
     private final ApplicationEventPublisher eventPublisher;
 
-    // Inyección automática del proxy de Spring para este servicio.
-    // Permite invocar métodos públicos anotados con @Transactional/@Async a través del proxy,
-    // evitando problemas de SonarQube y asegurando el correcto funcionamiento de las anotaciones.
-    @Autowired
-    public void setSelf(@Lazy NotificacionService self) {
-        this.self = self;
-    }
-    private NotificacionService self;
+
 
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req) {
-        // Llama a través del proxy para cumplir con SonarQube y el manejo correcto de @Transactional
-        if (self != null && self != this) {
-            return self.enviar(req, null, null, null);
-        }
-        // Si self no está disponible, ejecuta la lógica directamente (por ejemplo, en tests)
         return enviarInterno(req, null, null, null);
     }
 
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req, String ipOrigen, String userAgent, String userEmail) {
+        // Este método también llama a la lógica interna.
         return enviarInterno(req, ipOrigen, userAgent, userEmail);
     }
 
@@ -74,7 +61,7 @@ public class NotificacionService {
 
         String jsonData = null;
         if (req.dataJson() != null) {
-            ObjectMapper objectMapper = new ObjectMapper(); // Renombrado para evitar shadowing
+            ObjectMapper objectMapper = new ObjectMapper();
             try {
                 jsonData = objectMapper.writeValueAsString(req.dataJson());
             } catch (Exception ex) {
@@ -95,16 +82,17 @@ public class NotificacionService {
         n = notiRepo.save(n);
 
         log.info("[Notificacion] Creada id={} canal={} empleado={}, publicando evento para procesamiento asíncrono...",
-                 n.getIdNotificacion(), req.canal(), req.idEmpleado());
+                n.getIdNotificacion(), req.canal(), req.idEmpleado());
 
         // Registrar auditoría de creación - ASÍNCRONO
+        // Esto llama al NotificacionAuditoriaService, que a su vez delega a AsyncAuditoriaRecorder
         var userInfo = getCurrentUserInfo();
         if (ipOrigen != null) userInfo.setIpOrigen(ipOrigen);
         if (userAgent != null) userInfo.setUserAgent(userAgent);
         if (userEmail != null) userInfo.setEmail(userEmail);
 
         auditoriaService.registrarCreacion(n.getIdNotificacion(), userInfo.getUserId(), userInfo.getEmail(),
-                                         userInfo.getIpOrigen(), userInfo.getUserAgent());
+                userInfo.getIpOrigen(), userInfo.getUserAgent());
 
         // Publicar evento que se ejecutará DESPUÉS del commit de la transacción
         eventPublisher.publishEvent(new NotificacionCreadaEvent(n.getIdNotificacion()));

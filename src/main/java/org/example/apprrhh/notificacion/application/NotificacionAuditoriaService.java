@@ -10,8 +10,6 @@ import org.example.apprrhh.notificacion.domain.AccionAuditoria;
 import org.example.apprrhh.notificacion.domain.EstadoNotificacion;
 import org.example.apprrhh.notificacion.domain.NotificacionAuditoria;
 import org.example.apprrhh.notificacion.domain.NotificacionAuditoriaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
@@ -28,103 +26,44 @@ import java.util.List;
 public class NotificacionAuditoriaService {
 
     private final NotificacionAuditoriaRepository auditoriaRepo;
-
-    /**
-     * Inyección automática del proxy de Spring para este servicio.
-
-     * Spring utiliza proxies para manejar correctamente las anotaciones @Async y @Transactional.
-     * Cuando se llama a un método anotado con @Async o @Transactional desde otro método de la misma clase,
-     * la llamada directa (this.metodo()) no pasa por el proxy y las anotaciones no surten efecto.
-     * Por eso, se inyecta el propio bean proxy de Spring usando @Autowired y @Lazy en un setter.
-     * Así, los métodos públicos pueden llamarse entre sí usando 'self.metodo()', asegurando que las anotaciones
-     * funcionen correctamente. Este patrón es recomendado por Spring para casos donde se necesita self-injection.
-     * @param self el proxy de Spring para NotificacionAuditoriaService
-     */
-    @Autowired
-    public void setSelf(@Lazy NotificacionAuditoriaService self) {
-        this.self = self;
-    }
-    /**
-     * Referencia al proxy de Spring para este servicio.
-     * Se utiliza para invocar métodos anotados con @Async/@Transactional desde otros métodos públicos,
-     * asegurando que el proxy de Spring gestione correctamente las transacciones y la ejecución asíncrona.
-     */
-    private NotificacionAuditoriaService self;
-
-
-    @Async("taskExecutor")
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void registrarAuditoria(RegistrarAuditoriaParams params) {
-        if (self != null && self != this) {
-            self.registrarAuditoria(params);
-            return;
-        }
-        try {
-            var auditoria = NotificacionAuditoria.builder()
-                    .idNotificacion(params.idNotificacion())
-                    .accion(params.accion())
-                    .usuarioId(params.usuarioId())
-                    .usuarioEmail(params.usuarioEmail())
-                    .ipOrigen(params.ipOrigen())
-                    .userAgent(params.userAgent())
-                    .detalles(params.detalles())
-                    .estadoAnterior(params.estadoAnterior())
-                    .estadoNuevo(params.estadoNuevo())
-                    .fechaAuditoria(LocalDateTime.now())
-                    .build();
-            auditoriaRepo.save(auditoria);
-            log.info("Auditoría registrada: notificación={}, acción={}, usuario={}",
-                    auditoria.getIdNotificacion(), auditoria.getAccion(), auditoria.getUsuarioId());
-        } catch (Exception ex) {
-            log.error("Error registrando auditoría: notificación={}, acción={}, error={}",
-                    params.idNotificacion(), params.accion(), ex.getMessage(), ex);
-        }
-    }
+    private final AsyncAuditoriaRecorder recorder;
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER) // No necesita transacción, solo delega
     public void registrarCreacion(Long idNotificacion, Long usuarioId, String usuarioEmail,
-                                 String ipOrigen, String userAgent) {
-        if (self != null) {
-            self.registrarAuditoria(new RegistrarAuditoriaParams(
+                                  String ipOrigen, String userAgent) {
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
                 idNotificacion, AccionAuditoria.CREACION,
                 usuarioId, usuarioEmail, ipOrigen, userAgent,
                 "Notificación creada", null, EstadoNotificacion.PENDIENTE));
-        }
     }
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarEnvioExitoso(Long idNotificacion, String detalles) {
-        if (self != null) {
-            self.registrarAuditoria(new RegistrarAuditoriaParams(
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
                 idNotificacion, AccionAuditoria.ENVIO_EXITOSO,
                 null, null, null, null, detalles,
                 EstadoNotificacion.PENDIENTE, EstadoNotificacion.ENVIADO));
-        }
     }
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarEnvioFallido(Long idNotificacion, String error) {
-        if (self != null) {
-            self.registrarAuditoria(new RegistrarAuditoriaParams(
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
                 idNotificacion, AccionAuditoria.ENVIO_FALLIDO,
                 null, null, null, null, String.format("Error: %s", error),
                 EstadoNotificacion.PENDIENTE, EstadoNotificacion.FALLIDO));
-        }
     }
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarMarcadoLeido(Long idNotificacion, Long usuarioId, String usuarioEmail,
-                                     String ipOrigen, String userAgent) {
-        if (self != null) {
-            self.registrarAuditoria(new RegistrarAuditoriaParams(
+                                      String ipOrigen, String userAgent) {
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
                 idNotificacion, AccionAuditoria.MARCADO_LEIDO,
                 usuarioId, usuarioEmail, ipOrigen, userAgent,
                 "Notificación marcada como leída", EstadoNotificacion.ENVIADO, EstadoNotificacion.LEIDO));
-        }
     }
 
     @Async("taskExecutor")
@@ -159,25 +98,21 @@ public class NotificacionAuditoriaService {
         }
     }
 
-    @Async("taskExecutor")
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Async
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarTokenRegistrado(Long tokenId, Long usuarioId, String usuarioEmail,
-                                        String ipOrigen, String userAgent, String plataforma) {
-        if (self != null) {
-            self.registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_REGISTRADO,
+                                         String ipOrigen, String userAgent, String plataforma) {
+        recorder.registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_REGISTRADO,
                 usuarioId, usuarioEmail, ipOrigen, userAgent,
                 String.format("Token registrado para plataforma: %s", plataforma));
-        }
     }
 
-    @Async("taskExecutor")
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Async
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarTokenDesactivado(Long tokenId, String token) {
-        if (self != null) {
-            self.registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_DESACTIVADO,
+        recorder.registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_DESACTIVADO,
                 null, null, null, null,
                 String.format("Token desactivado: %s...", token.substring(0, Math.min(10, token.length()))));
-        }
     }
 
     /**
@@ -231,12 +166,14 @@ public class NotificacionAuditoriaService {
     @Transactional(readOnly = true)
     public AuditoriaStats obtenerEstadisticasAuditoria(LocalDateTime fechaInicio) {
         log.debug("Generando estadísticas de auditoría desde: {}", fechaInicio);
-        long creaciones = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.CREACION, fechaInicio) : 0;
-        long enviosExitosos = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.ENVIO_EXITOSO, fechaInicio) : 0;
-        long enviosFallidos = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, fechaInicio) : 0;
-        long marcadosLeidos = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.MARCADO_LEIDO, fechaInicio) : 0;
-        long tokensRegistrados = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.TOKEN_REGISTRADO, fechaInicio) : 0;
-        long tokensDesactivados = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.TOKEN_DESACTIVADO, fechaInicio) : 0;
+
+
+        long creaciones = contarAccionesDesdeFecha(AccionAuditoria.CREACION, fechaInicio);
+        long enviosExitosos = contarAccionesDesdeFecha(AccionAuditoria.ENVIO_EXITOSO, fechaInicio);
+        long enviosFallidos = contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, fechaInicio);
+        long marcadosLeidos = contarAccionesDesdeFecha(AccionAuditoria.MARCADO_LEIDO, fechaInicio);
+        long tokensRegistrados = contarAccionesDesdeFecha(AccionAuditoria.TOKEN_REGISTRADO, fechaInicio);
+        long tokensDesactivados = contarAccionesDesdeFecha(AccionAuditoria.TOKEN_DESACTIVADO, fechaInicio);
         return AuditoriaStats.builder()
                 .fechaInicio(fechaInicio)
                 .fechaConsulta(LocalDateTime.now())
@@ -257,8 +194,8 @@ public class NotificacionAuditoriaService {
     public List<AlertaSeguridad> detectarActividadSospechosa(LocalDateTime fechaInicio) {
         log.debug("Detectando actividad sospechosa desde: {}", fechaInicio);
         List<AlertaSeguridad> alertas = new java.util.ArrayList<>();
-        long fallos = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, fechaInicio) : 0;
-        long total = self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.CREACION, fechaInicio) : 0;
+        long fallos = contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, fechaInicio);
+        long total = contarAccionesDesdeFecha(AccionAuditoria.CREACION, fechaInicio);
         if (total > 0 && (double) fallos / total > 0.3) {
             alertas.add(AlertaSeguridad.builder()
                     .tipo("ALTA_TASA_FALLOS")
@@ -278,10 +215,10 @@ public class NotificacionAuditoriaService {
         LocalDateTime hace24Horas = LocalDateTime.now().minusHours(24);
         LocalDateTime hace7Dias = LocalDateTime.now().minusDays(7);
         return ResumenActividad.builder()
-                .notificacionesUltimas24h(self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.CREACION, hace24Horas) : 0)
-                .fallosUltimas24h(self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, hace24Horas) : 0)
-                .exitosUltimas24h(self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.ENVIO_EXITOSO, hace24Horas) : 0)
-                .tokensRegistradosUltimos7Dias(self != null ? self.contarAccionesDesdeFecha(AccionAuditoria.TOKEN_REGISTRADO, hace7Dias) : 0)
+                .notificacionesUltimas24h(contarAccionesDesdeFecha(AccionAuditoria.CREACION, hace24Horas))
+                .fallosUltimas24h(contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, hace24Horas))
+                .exitosUltimas24h(contarAccionesDesdeFecha(AccionAuditoria.ENVIO_EXITOSO, hace24Horas))
+                .tokensRegistradosUltimos7Dias(contarAccionesDesdeFecha(AccionAuditoria.TOKEN_REGISTRADO, hace7Dias))
                 .build();
     }
 

@@ -58,4 +58,5 @@ public class CvEmbeddingRepositoryAdapter implements CvEmbeddingRepository {
     public void deleteByCvId(Long idCv) {
         jpaRepository.deleteByCv_IdCv(idCv);
     }
+
 }

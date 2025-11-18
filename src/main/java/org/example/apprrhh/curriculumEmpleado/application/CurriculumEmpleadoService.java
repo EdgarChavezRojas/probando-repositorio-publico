@@ -6,6 +6,7 @@ import org.example.apprrhh.curriculumEmpleado.application.mapper.CurriculumEmple
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleado;
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleadoRepository;
 import org.example.apprrhh.curriculumEmpleado.infrastructure.CurriculumEmpleadoException;
+import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingGenerator;
 import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingService;
 import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
@@ -14,7 +15,6 @@ import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,7 +31,7 @@ public class CurriculumEmpleadoService extends BaseFileService {
     private final EmpleadoRepository empleadoRepository;
     private final CurriculumEmpleadoMapper mapper;
     private final CurriculumEmpleadoEmbeddingService embeddingService;
-
+    private final CurriculumEmpleadoEmbeddingGenerator embeddingGenerator;
     private static final Path STORAGE_ROOT = Path.of("data", "curriculums");
 
     private static final String CV_NO_ENCONTRADO = "CV no encontrado";
@@ -77,7 +77,7 @@ public class CurriculumEmpleadoService extends BaseFileService {
             desactivarCvAnterior(idEmpleado);
 
             CurriculumEmpleado entity = crearEntidadCv(empleado, destino, nuevaVersion, hash, file.getOriginalFilename());
-            embeddingService.generarEmbeddingAsync(entity.getIdCvEmp(), ValidationUtils.sanitizeXSS(modelo));
+            embeddingGenerator.generarEmbeddingAsync(entity.getIdCvEmp(), ValidationUtils.sanitizeXSS(modelo));
 
             return mapper.toDTO(entity);
         } catch (CurriculumEmpleadoException e) {

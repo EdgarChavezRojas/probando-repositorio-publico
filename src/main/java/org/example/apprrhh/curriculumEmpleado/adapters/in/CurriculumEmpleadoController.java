@@ -114,7 +114,7 @@ public class CurriculumEmpleadoController {
             byte[] pdfBytes = Files.readAllBytes(path);
             String nombreArchivo = path.getFileName().toString();
             return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=\"" + nombreArchivo + "\"")
+                .header("Content-Disposition", "attachment; filename=\"%s\"".formatted(nombreArchivo))
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdfBytes);
         } catch (Exception e) {

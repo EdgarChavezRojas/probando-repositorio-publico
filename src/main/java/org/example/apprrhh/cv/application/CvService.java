@@ -9,6 +9,7 @@ import org.example.apprrhh.cv.application.dto.CvSearchHit;
 import org.example.apprrhh.cv.application.mapper.CvMapper;
 import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
+import org.example.apprrhh.cvEmbedding.application.CvEmbeddingGenerator;
 import org.example.apprrhh.cvEmbedding.application.CvEmbeddingService;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
 import org.example.apprrhh.shared.application.BaseFileService;
@@ -33,6 +34,7 @@ public class CvService extends BaseFileService {
     private final CandidatoRepository candidatoRepository;
     private final CvMapper mapper;
     private final CvEmbeddingService embeddingService;
+    private final CvEmbeddingGenerator embeddingGenerator;
     private final CvEmbeddingRepository embeddingRepository;
 
     private static final Path STORAGE_ROOT = Path.of("data", "cvs");
@@ -75,7 +77,7 @@ public class CvService extends BaseFileService {
             desactivarCvAnterior(idCandidato);
 
             Cv entity = crearEntidadCv(candidato, destino, nuevaVersion, hash, file.getOriginalFilename());
-            embeddingService.generarEmbeddingAsync(entity.getIdCv(), modelo);
+            embeddingGenerator.generarEmbeddingAsync(entity.getIdCv(), modelo);
 
             return mapper.toDTO(entity);
         } catch (RuntimeException e) {

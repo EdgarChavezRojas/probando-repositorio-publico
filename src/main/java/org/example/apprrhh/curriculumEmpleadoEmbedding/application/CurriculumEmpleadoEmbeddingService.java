@@ -2,113 +2,80 @@ package org.example.apprrhh.curriculumEmpleadoEmbedding.application;
 
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleadoRepository;
-import org.example.apprrhh.curriculumEmpleadoEmbedding.domain.CurriculumEmpleadoEmbedding;
 import org.example.apprrhh.curriculumEmpleadoEmbedding.domain.CurriculumEmpleadoEmbeddingRepository;
 import org.example.apprrhh.curriculumEmpleadoEmbedding.infrastructure.CurriculumEmpleadoEmbeddingException;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional // Por defecto, el servicio es de solo lectura
 public class CurriculumEmpleadoEmbeddingService {
     private static final Logger log = LoggerFactory.getLogger(CurriculumEmpleadoEmbeddingService.class);
 
     private final CurriculumEmpleadoEmbeddingRepository repository;
     private final CurriculumEmpleadoRepository cvRepository;
 
-    @Async
-    public void generarEmbeddingAsync(Long idCvEmp, String modelo) {
-        log.info("[EMBEDDING] Iniciando generación de embedding para idCvEmp={}, modelo={}", idCvEmp, modelo);
-        var cv = cvRepository.findById(idCvEmp)
-                .orElseThrow(() -> new CurriculumEmpleadoEmbeddingException("CV empleado no encontrado"));
-        String modelName = (modelo != null && !modelo.isBlank()) ? modelo : "default-model";
-
-        var existingOpt = repository.findByCurriculumEmpleadoIdAndModelo(idCvEmp, modelName);
-        if (existingOpt.isPresent()) {
-            var existing = existingOpt.get();
-            if (cv.getHashSha256().equals(existing.getCvHashSha256())) {
-                log.info("[EMBEDDING] No hay cambios en el CV, no se regenera embedding");
-                return;
-            }
-            log.info("[EMBEDDING] Eliminando embedding previo id={}", existing.getIdCurriculumEmpleadoEmbedding());
-            repository.deleteById(existing.getIdCurriculumEmpleadoEmbedding());
-        }
-        float[] vector = new float[768];
-        ThreadLocalRandom rnd = ThreadLocalRandom.current();
-        for (int i = 0; i < vector.length; i++) {
-            vector[i] = rnd.nextFloat();
-        }
-
-        CurriculumEmpleadoEmbedding emb = CurriculumEmpleadoEmbedding.builder()
-                .curriculumEmpleado(cv)
-                .modelo(modelName)
-                .dim(vector.length)
-                .vector(vector)
-                .cvHashSha256(cv.getHashSha256())
-                .build();
-        try {
-            repository.save(emb);
-            log.info("[EMBEDDING] Embedding guardado correctamente para idCvEmp={}, modelo={}", idCvEmp, modelName);
-            // Verificación directa
-            var verificado = repository.findByCurriculumEmpleadoIdAndModelo(idCvEmp, modelName);
-            if (verificado.isPresent()) {
-                log.info("[EMBEDDING] Verificación: embedding existe en la base de datos para idCvEmp={}, modelo={}", idCvEmp, modelName);
-            } else {
-                log.error("[EMBEDDING] Verificación: embedding NO existe en la base de datos para idCvEmp={}, modelo={}", idCvEmp, modelName);
-            }
-        } catch (Exception e) {
-            log.error("[EMBEDDING] Error al guardar embedding: {}", e.getMessage(), e);
-        }
-    }
+    // ¡La inyección limpia!
+    private final CurriculumEmpleadoEmbeddingGenerator generator;
 
     /**
-     * Regenera los embeddings asociados a un CurriculumEmpleado.
-     * Si se especifica un modelo, verifica si el embedding existente para ese modelo tiene el mismo hash que el CV actual.
-     * Si el hash es diferente, elimina el embedding anterior y genera uno nuevo de forma asíncrona.
-     * Si no existe embedding para ese modelo, lo genera directamente.
-     * Si no se especifica modelo, revisa todos los embeddings asociados al CV. Si el hash del CV ha cambiado respecto al hash
-     * almacenado en el embedding, elimina el embedding y genera uno nuevo para cada modelo encontrado.
-     * El método utiliza el proxy de Spring para ejecutar el método asíncrono correctamente.
+     * Lanza la regeneración de embeddings.
+     * Este método es @Async para liberar al hilo que lo llama (ej. un Controller).
+     * Luego, delega el trabajo real de CADA embedding al Generator,
+     * que también es @Async (creando un patrón fan-out).
      */
     @Async
     public void regenerarEmbeddings(Long idCvEmp, String modelo) {
+        log.info("[ORQUESTADOR] Recibida solicitud de regeneración para idCvEmp={}, modelo={}", idCvEmp, modelo);
         var cv = cvRepository.findById(idCvEmp)
                 .orElseThrow(() -> new CurriculumEmpleadoEmbeddingException("CV empleado no encontrado"));
         String currentHash = cv.getHashSha256();
-        //Necesario para obtener el proxy de spring y llamar a la funcion asincrona correctamente
-        CurriculumEmpleadoEmbeddingService proxy = (CurriculumEmpleadoEmbeddingService) org.springframework.aop.framework.AopContext.currentProxy();
+
+        // Ya no se necesita AopContext.currentProxy()
+
         if (modelo != null && !modelo.isBlank()) {
-            // Si se especifica modelo, verifica y regenera solo ese embedding
+            // Caso 1: Modelo específico
             repository.findByCurriculumEmpleadoIdAndModelo(idCvEmp, modelo).ifPresentOrElse(existing -> {
                 if (!currentHash.equals(existing.getCvHashSha256())) {
-                    repository.deleteById(existing.getIdCurriculumEmpleadoEmbedding());
-                    proxy.generarEmbeddingAsync(idCvEmp, modelo);
+                    // El hash cambió, se lanza la tarea de regeneración.
+                    // No es necesario borrar aquí, el generator lo hará atómicamente.
+                    generator.generarEmbeddingAsync(idCvEmp, modelo);
+                } else {
+                    log.info("[ORQUESTADOR] Hash actual para modelo {}. No se regenera.", modelo);
                 }
-            }, () -> proxy.generarEmbeddingAsync(idCvEmp, modelo));
+            }, () -> {
+                // No existe, se lanza la tarea de generación.
+                log.info("[ORQUESTADOR] No existe embedding para modelo {}. Lanzando generación.", modelo);
+                generator.generarEmbeddingAsync(idCvEmp, modelo);
+            });
             return;
         }
-        // Si no se especifica modelo, revisa todos los embeddings del CV
+
+        // Caso 2: Sin modelo (todos los embeddings del CV)
         var lista = repository.findByCurriculumEmpleadoId(idCvEmp);
         if (lista.isEmpty()) {
-            proxy.generarEmbeddingAsync(idCvEmp, null);
+            log.info("[ORQUESTADOR] No existen embeddings. Lanzando generación default.");
+            generator.generarEmbeddingAsync(idCvEmp, null); // Genera el default
             return;
         }
+
+        log.info("[ORQUESTADOR] Revisando {} embeddings existentes para idCvEmp={}", lista.size(), idCvEmp);
         lista.forEach(existing -> {
             if (!currentHash.equals(existing.getCvHashSha256())) {
-                repository.deleteById(existing.getIdCurriculumEmpleadoEmbedding());
-                proxy.generarEmbeddingAsync(idCvEmp, existing.getModelo());
+                // El hash cambió, lanzar una tarea asíncrona por cada uno.
+                log.info("[ORQUESTADOR] Hash obsoleto para modelo {}. Lanzando regeneración.", existing.getModelo());
+                generator.generarEmbeddingAsync(idCvEmp, existing.getModelo());
             }
         });
     }
 
+    @Transactional // Sobrescribe el readOnly = true de la clase
     public void eliminarEmbeddingsPorCv(Long idCvEmp) {
+        log.info("Eliminando todos los embeddings para idCvEmp={}", idCvEmp);
         repository.deleteByCurriculumEmpleadoId(idCvEmp);
     }
-
-
 }

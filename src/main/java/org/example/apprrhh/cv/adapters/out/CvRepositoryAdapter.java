@@ -52,4 +52,9 @@ public class CvRepositoryAdapter implements CvRepository {
     public boolean existsByCandidatoIdAndHashSha256(Long idCandidato, String hash) {
         return jpaRepository.existsByCandidato_IdCandidatoAndHashSha256(idCandidato, hash);
     }
+
+    @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
+    }
 }

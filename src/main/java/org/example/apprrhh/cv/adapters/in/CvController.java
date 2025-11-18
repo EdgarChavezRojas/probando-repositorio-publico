@@ -121,7 +121,7 @@ public class CvController {
             if (!absPath.startsWith(root)) return ResponseEntity.notFound().build();
             byte[] bytes = Files.readAllBytes(absPath);
             return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=" + absPath.getFileName())
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=%s".formatted(absPath.getFileName()))
                     .contentType(MediaType.APPLICATION_PDF)
                     .contentLength(bytes.length)
                     .body(bytes);

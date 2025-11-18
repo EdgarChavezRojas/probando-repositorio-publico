@@ -5,6 +5,7 @@ import org.example.apprrhh.curriculumEmpleado.application.mapper.CurriculumEmple
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleado;
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleadoRepository;
 import org.example.apprrhh.curriculumEmpleado.infrastructure.CurriculumEmpleadoException;
+import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingGenerator;
 import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingService;
@@ -32,6 +33,8 @@ class CurriculumEmpleadoServiceTest {
     private CurriculumEmpleadoMapper mapper;
     @Mock
     private CurriculumEmpleadoEmbeddingService embeddingService;
+    @Mock
+    private CurriculumEmpleadoEmbeddingGenerator embeddingGenerator;
     @InjectMocks
     private CurriculumEmpleadoService service;
 
@@ -88,10 +91,10 @@ class CurriculumEmpleadoServiceTest {
         when(repository.save(any())).thenReturn(entity);
         when(entity.getIdCvEmp()).thenReturn(10L);
         when(mapper.toDTO(entity)).thenReturn(dto);
-        doNothing().when(embeddingService).generarEmbeddingAsync(10L, "modelo");
+        doNothing().when(embeddingGenerator).generarEmbeddingAsync(10L, "modelo");
         CurriculumEmpleadoDTO result = service.crearDesdeUpload(1L, file, "modelo");
         assertEquals(dto, result);
-        verify(embeddingService).generarEmbeddingAsync(10L, "modelo");
+        verify(embeddingGenerator).generarEmbeddingAsync(10L, "modelo");
     }
 
     @Test
