@@ -8,6 +8,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.interfaces.RSAPrivateKey;
@@ -23,6 +24,13 @@ public class KeyConfig {
     private final ResourceLoader resourceLoader;
 
 
+    @Value("${RSA_PUBLIC_KEY_BASE64:}")
+    private String publicKey;
+
+    @Value("${RSA_PRIVATE_KEY_BASE64:}")
+    private String privateKey;
+
+
     @Value("${jwt.certs.public-path:classpath:Certs/public.pem}")
     private String publicKeyPath;
 
@@ -31,111 +39,91 @@ public class KeyConfig {
 
     @Bean
     public RSAPublicKey jwtPublicKey() throws Exception {
-        Resource resource = resourceLoader.getResource(publicKeyPath);
-        boolean triedFile = false;
-        if (!resource.exists()) {
-            // Intentar con prefijo file: para rutas absolutas en Windows u otras rutas de FS
-            String fileResourcePath = String.format("file:%s", publicKeyPath);
-            resource = resourceLoader.getResource(fileResourcePath);
-            triedFile = true;
-        }
-        if (!resource.exists()) {
-            String msg = """
-                No se pudo encontrar el recurso de clave pública en: %s
-                Intenta usar 'classpath:Certs/public.pem' o 'file:C:/ruta/a/public.pem'
-                """.formatted(publicKeyPath);
-            log.error(msg);
-            throw new IllegalStateException(msg);
+        byte[] keyBytes;
+
+        if (publicKey != null && !publicKey.isBlank()) {
+            log.info(" Cargando Clave Pública desde Variable de Entorno");
+            // Esta función arreglará el error "extra data"
+            keyBytes = cleanAndDecode(publicKey);
+        } else {
+            log.info(" Cargando Clave Pública desde Archivo: {}", publicKeyPath);
+            String fileContent = loadFromFile(publicKeyPath);
+            keyBytes = cleanAndDecode(fileContent);
         }
 
-        String key = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
-
-        // Formatos esperados: -----BEGIN PUBLIC KEY----- (SubjectPublicKeyInfo)
-        if (!key.contains("-----BEGIN PUBLIC KEY-----")) {
-            String hint = """
-                La clave pública no contiene el encabezado '-----BEGIN PUBLIC KEY-----'.
-                Si tienes una clave en formato RSA PKCS#1 (-----BEGIN RSA PUBLIC KEY-----), conviértela a SubjectPublicKeyInfo con OpenSSL:
-                  openssl rsa -in private.pem -pubout -out public.pem
-                O genera la pública desde la privada PKCS#8 así:
-                  openssl pkey -in private_pkcs8.pem -pubout -out public.pem
-                Luego coloca el archivo en classpath o usa 'file:' en la propiedad jwt.certs.public-path
-                """;
-            log.error(hint);
-            throw new IllegalStateException(hint);
-        }
-
-        String publicKeyPEM = key
-                .replace("-----BEGIN PUBLIC KEY-----", "")
-                .replace("-----END PUBLIC KEY-----", "")
-                .replaceAll("\\s+", "");
-        byte[] decoded = Base64.getDecoder().decode(publicKeyPEM);
-        RSAPublicKey pub = (RSAPublicKey) KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decoded));
-
-        try {
-            String usedPath = resource.getURI().toString();
-            log.info("Loaded public key from {} (tried file fallback={})", usedPath, triedFile);
-        } catch (Exception e) {
-            log.info("Loaded public key (resource exists) - tried file fallback={}", triedFile);
-        }
-        log.info("Public key modulus bit-length: {}", pub.getModulus().bitLength());
-
-        return pub;
+        return (RSAPublicKey) KeyFactory.getInstance("RSA")
+                .generatePublic(new X509EncodedKeySpec(keyBytes));
     }
 
     @Bean
     public RSAPrivateKey jwtPrivateKey() throws Exception {
-        Resource resource = resourceLoader.getResource(privateKeyPath);
-        boolean triedFile = false;
-        if (!resource.exists()) {
-            // Usar String.format para mayor claridad y evitar concatenación directa
-            String fileResourcePath = String.format("file:%s", privateKeyPath);
-            resource = resourceLoader.getResource(fileResourcePath);
-            triedFile = true;
-        }
-        if (!resource.exists()) {
-            String msg = """
-                No se pudo encontrar el recurso de clave privada en: %s
-                Intenta usar 'classpath:Certs/private.pem' o 'file:C:/ruta/a/private.pem'
-                """.formatted(privateKeyPath);
-            log.error(msg);
-            throw new IllegalStateException(msg);
+        byte[] keyBytes;
+
+        if (privateKey != null && !privateKey.isBlank()) {
+            log.info(" Cargando Clave Privada desde Variable de Entorno");
+            keyBytes = cleanAndDecode(privateKey);
+        } else {
+            log.info(" Cargando Clave Privada desde Archivo: {}", privateKeyPath);
+            String fileContent = loadFromFile(privateKeyPath);
+            keyBytes = cleanAndDecode(fileContent);
         }
 
-        String key = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+        return (RSAPrivateKey) KeyFactory.getInstance("RSA")
+                .generatePrivate(new PKCS8EncodedKeySpec(keyBytes));
+    }
 
-        // Esperamos PKCS#8: -----BEGIN PRIVATE KEY-----
-        if (key.contains("-----BEGIN PRIVATE KEY-----")) {
-            String privateKeyPEM = key
-                    .replace("-----BEGIN PRIVATE KEY-----", "")
-                    .replace("-----END PRIVATE KEY-----", "")
-                    .replaceAll("\\s+", "");
-            byte[] decoded = Base64.getDecoder().decode(privateKeyPEM);
-            RSAPrivateKey priv = (RSAPrivateKey) KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(decoded));
 
-            try {
-                String usedPath = resource.getURI().toString();
-                log.info("Loaded private key from {} (tried file fallback={})", usedPath, triedFile);
-            } catch (Exception e) {
-                log.info("Loaded private key (resource exists) - tried file fallback={}", triedFile);
+    /**
+     * 1. Intenta decodificar Base64 directo.
+     * 2. Si el resultado parece ser texto PEM (comienza con -), lo limpia y vuelve a decodificar.
+     */
+    private byte[] cleanAndDecode(String input) {
+        // Paso 1: Limpieza básica de espacios
+        String cleaned = input.replaceAll("\\s+", "");
+
+        try {
+            // Intentamos decodificar directamente
+            byte[] decoded = Base64.getDecoder().decode(cleaned);
+
+
+            // Si el usuario subió el Base64 de un archivo PEM completo, el resultado 'decoded'
+            // será el texto ASCII del PEM (ej: "-----BEGIN...").
+            // Debemos detectar esto y limpiar los encabezados.
+            String content = new String(decoded, StandardCharsets.UTF_8);
+            if (content.contains("-----BEGIN")) {
+                log.info(" Detectado formato PEM anidado. Limpiando encabezados...");
+                return decodePemContent(content);
             }
-            log.info("Private key modulus bit-length: {}", priv.getModulus().bitLength());
-            return priv;
-        }
 
-        // Si el archivo es PKCS#1 (-----BEGIN RSA PRIVATE KEY-----) damos una guía de conversión
-        if (key.contains("-----BEGIN RSA PRIVATE KEY-----")) {
-            String hint = """
-                La clave privada está en formato PKCS#1 (-----BEGIN RSA PRIVATE KEY-----).
-                JJWT / KeyFactory espera PKCS#8 (-----BEGIN PRIVATE KEY-----). Conviértela con OpenSSL:
-                  openssl pkcs8 -topk8 -inform PEM -in private_pkcs1.pem -outform PEM -nocrypt -out private_pkcs8.pem
-                Luego usa private_pkcs8.pem como jwt.certs.private-path
-                """;
-            log.error(hint);
-            throw new IllegalStateException(hint);
-        }
+            // Si no tiene encabezados, asumimos que es la llave correcta
+            return decoded;
 
-        String hint = "Formato de clave privada no reconocido. Asegúrate de que el fichero contenga '-----BEGIN PRIVATE KEY-----' (PKCS#8) o conviértelo con OpenSSL.";
-        log.error(hint);
-        throw new IllegalStateException(hint);
+        } catch (IllegalArgumentException e) {
+            // Si falló la decodificación inicial, tal vez el input es texto plano PEM sin codificar en Base64
+            if (input.contains("-----BEGIN")) {
+                return decodePemContent(input);
+            }
+            throw e;
+        }
+    }
+
+    private byte[] decodePemContent(String pemContent) {
+        String content = pemContent
+                .replace("-----BEGIN PUBLIC KEY-----", "")
+                .replace("-----END PUBLIC KEY-----", "")
+                .replace("-----BEGIN PRIVATE KEY-----", "")
+                .replace("-----END PRIVATE KEY-----", "")
+                .replace("-----BEGIN RSA PRIVATE KEY-----", "")
+                .replace("-----END RSA PRIVATE KEY-----", "")
+                .replaceAll("\\s+", ""); // Elimina saltos de línea y espacios
+
+        return Base64.getDecoder().decode(content);
+    }
+
+    private String loadFromFile(String path) throws IOException {
+        Resource resource = resourceLoader.getResource(path);
+        if (!resource.exists()) resource = resourceLoader.getResource("file:%s".formatted(path));
+        if (!resource.exists()) throw new IllegalStateException("Key not found: %s".formatted(path));
+        return new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     }
 }
