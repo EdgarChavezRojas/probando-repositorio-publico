@@ -25,4 +25,6 @@ public interface GrupoPlanillaRepository {
     Page<GrupoPlanilla> findByTipoCiclo(TipoCiclo tipoCiclo, Pageable pageable);
 
     boolean existsNombreBySucursal(Long idSucursal, String nombre);
+    
+    Optional<GrupoPlanilla> findByIdWithEmpleados(Long id);
 }

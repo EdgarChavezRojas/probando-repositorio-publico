@@ -44,7 +44,7 @@ public class Nomina {
     private TipoPago tipoPago;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_plantillaPlanilla", nullable = false)
+    @JoinColumn(name = "id_plantilla_planilla", nullable = false)
     private PlantillaPlanilla plantillaPlanilla;
 
     @NotNull

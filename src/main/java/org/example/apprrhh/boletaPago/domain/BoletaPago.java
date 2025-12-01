@@ -42,7 +42,7 @@ public class BoletaPago {
     @JoinColumn(name = "id_empleado", nullable = false)
     private Empleado empleado;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_plantillaBoleta", nullable = false)
+    @JoinColumn(name = "id_plantilla_boleta", nullable = false)
     private PlantillaBoleta plantillaBoleta;
     @OneToMany(mappedBy = "boletaPago", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<BoletaDeduccion> boletasDeduccion = new ArrayList<>();

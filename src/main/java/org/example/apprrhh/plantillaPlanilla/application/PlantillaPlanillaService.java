@@ -25,7 +25,9 @@ public class PlantillaPlanillaService {
     private PlantillaPlanillaRequest sanitizeRequest(PlantillaPlanillaRequest request) {
         String safeNombre = ValidationUtils.sanitizeXSS(request.nombre());
         String safeDescripcion = request.descripcion() != null ? ValidationUtils.sanitizeXSS(request.descripcion()) : null;
-        String safeEstructuraJson = ValidationUtils.sanitizeXSS(request.estructuraJson());
+        // NO sanitizar estructuraJson con XSS porque es JSON y necesita mantener su estructura
+        // Solo validar que sea JSON válido (se hace en validarEstructuraJson)
+        String safeEstructuraJson = request.estructuraJson() != null ? request.estructuraJson().trim() : "{}";
         return new PlantillaPlanillaRequest(safeNombre, safeDescripcion, safeEstructuraJson);
     }
 

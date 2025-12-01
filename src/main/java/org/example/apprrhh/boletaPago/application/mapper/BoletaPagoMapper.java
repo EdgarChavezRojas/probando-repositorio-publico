@@ -10,10 +10,11 @@ import org.mapstruct.*;
 public interface BoletaPagoMapper {
 
     @Mapping(target = "idBoletaPago", ignore = true)
-    @Mapping(target = "nomina.idNomina", source = "idNomina")
-    @Mapping(target = "empleado.idEmpleado", source = "idEmpleado")
-    @Mapping(target = "plantillaBoleta.idPlantillaBoleta", source = "idPlantillaBoleta")
-    @Mapping(target = "neto", ignore = true)
+    @Mapping(target = "nomina", ignore = true)  // Se establece manualmente en el servicio
+    @Mapping(target = "empleado", ignore = true)  // Se establece manualmente en el servicio
+    @Mapping(target = "plantillaBoleta", ignore = true)  // Se establece manualmente en el servicio
+    @Mapping(target = "neto", ignore = true)  // Se calcula en el servicio
+    @Mapping(target = "boletasDeduccion", ignore = true)  // Se inicializa automáticamente
     BoletaPago toEntity(BoletaPagoRequest request);
 
     @Mapping(target = "idNomina", source = "nomina.idNomina")

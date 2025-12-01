@@ -64,9 +64,10 @@ public class ValidationUtils {
         if (json == null || json.isBlank()) {
             throw new IllegalArgumentException("El campo '" + campo + "' no puede estar vacío");
         }
-        // Bloquea secuencias peligrosas
-        if (json.contains("..") || json.contains("/") || json.contains("\\") || json.contains(":") || json.contains("%") || json.contains("$") || json.contains("#")) {
-            throw new IllegalArgumentException("El campo '" + campo + "' contiene caracteres o secuencias no permitidas");
+        // Bloquea secuencias peligrosas de Path Traversal, pero permite caracteres JSON válidos
+        // Permitir : (necesario para JSON), pero bloquear .. (path traversal)
+        if (json.contains("..") || json.contains("\\") || json.contains("%00")) {
+            throw new IllegalArgumentException("El campo '" + campo + "' contiene secuencias no permitidas");
         }
         // Debe comenzar y terminar con { } o [ ]
         String trimmed = json.trim();
@@ -78,7 +79,7 @@ public class ValidationUtils {
         try {
             objectMapper.readTree(trimmed); // Solo parsea, no deserializa a clase
         } catch (Exception e) {
-            throw new IllegalArgumentException("El campo '" + campo + "' no contiene un JSON válido");
+            throw new IllegalArgumentException("El campo '" + campo + "' no contiene un JSON válido: " + e.getMessage());
         }
     }
 

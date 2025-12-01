@@ -67,6 +67,16 @@ public class LogSistemaController {
             @RequestParam(required = false) String nivel,
             Pageable pageable
     ) {
+        // Si no hay filtros, usar listar() que es más eficiente y evita problemas con NULLs en la consulta JPQL
+        boolean tieneFiltros = desde != null || hasta != null || 
+                               (modulo != null && !modulo.isBlank()) || 
+                               (nivel != null && !nivel.isBlank());
+        
+        if (!tieneFiltros) {
+            return ResponseEntity.ok(service.listar(pageable));
+        }
+        
+        // Si hay filtros, usar buscar() con los parámetros
         return ResponseEntity.ok(service.buscar(desde, hasta, modulo, nivel, pageable));
     }
 }

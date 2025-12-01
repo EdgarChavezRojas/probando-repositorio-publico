@@ -125,6 +125,12 @@ public class BoletaPagoService {
                 .stream().map(mapper::toDTO).toList();
     }
 
+    @Transactional
+    public List<BoletaPagoDTO> listarPorNomina(Long idNomina) {
+        return repo.findByNomina(idNomina)
+                .stream().map(mapper::toDTO).toList();
+    }
+
 
     private void validarValores(Double base, Double extras, Double bonos, Double deducciones) {
         if (base == null || base < 0) {

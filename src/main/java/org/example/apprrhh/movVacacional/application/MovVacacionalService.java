@@ -123,7 +123,12 @@ public class MovVacacionalService {
     }
 
     private void validarRequest(MovVacacionalRequest request) {
-        if (request.fecha().isAfter(LocalDate.now())) throw new MovVacacionalException("La fecha no puede ser futura");
+        // Permitir fechas futuras solo cuando el origen es SOLICITUD (solicitudes de vacaciones aprobadas)
+        // Las solicitudes pueden ser aprobadas con fechas futuras
+        if (request.fecha().isAfter(LocalDate.now()) && 
+            (request.origen() == null || !request.origen().equalsIgnoreCase("SOLICITUD"))) {
+            throw new MovVacacionalException("La fecha no puede ser futura");
+        }
         if (request.tipo() == null) throw new MovVacacionalException("Debe especificar un tipo de movimiento");
         if (request.origen() == null) throw new MovVacacionalException("Debe especificar un origen válido");
     }

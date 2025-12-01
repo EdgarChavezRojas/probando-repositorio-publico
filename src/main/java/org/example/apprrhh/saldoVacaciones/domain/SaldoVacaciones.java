@@ -41,4 +41,26 @@ public class SaldoVacaciones {
     @Transient
     private Integer diasSaldo;
 
+    /**
+     * Calcula y retorna los días de saldo disponibles.
+     * El saldo es la diferencia entre días asignados y días tomados.
+     * 
+     * @return Días disponibles (asignados - tomados)
+     */
+    public Integer getDiasSaldo() {
+        if (diasAsignados == null || diasTomados == null) {
+            return 0;
+        }
+        return Math.max(0, diasAsignados - diasTomados);
+    }
+
+    /**
+     * Establece el saldo (método para compatibilidad, aunque el saldo se calcula automáticamente).
+     * 
+     * @param diasSaldo Días de saldo (no se persiste, se calcula automáticamente)
+     */
+    public void setDiasSaldo(Integer diasSaldo) {
+        this.diasSaldo = diasSaldo;
+    }
+
 }

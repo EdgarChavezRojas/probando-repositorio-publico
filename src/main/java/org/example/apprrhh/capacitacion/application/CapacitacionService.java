@@ -108,11 +108,21 @@ public class CapacitacionService {
         ValidationUtils.notNull(request, "El request no puede ser nulo");
         ValidationUtils.notNull(request.idEmpleado(), "El empleado es obligatorio");
         ValidationUtils.notNull(request.idCurso(), "El curso es obligatorio");
-        ValidationUtils.isTrue(request.resultado() == null,
-                "El resultado debe estar entre 0 y 100");
-
-        if (Boolean.TRUE.equals(request.certificado())) {
-            throw new CapacitacionException("No puede marcar como certificado si el resultado es menor a 70");
+        
+        // Validar que el resultado no sea nulo o vacío
+        ValidationUtils.notBlank(request.resultado(), "El resultado es obligatorio");
+        
+        // Validar que el resultado sea un número válido y esté entre 0 y 100
+        try {
+            double resultadoNum = Double.parseDouble(request.resultado().trim());
+            ValidationUtils.validarRango(resultadoNum, 0.0, 100.0, "resultado");
+            
+            // Validar que si certificado es true, el resultado debe ser >= 70
+            if (Boolean.TRUE.equals(request.certificado()) && resultadoNum < 70.0) {
+                throw new CapacitacionException("No puede marcar como certificado si el resultado es menor a 70");
+            }
+        } catch (NumberFormatException e) {
+            throw new CapacitacionException("El resultado debe ser un número válido entre 0 y 100");
         }
     }
 }
