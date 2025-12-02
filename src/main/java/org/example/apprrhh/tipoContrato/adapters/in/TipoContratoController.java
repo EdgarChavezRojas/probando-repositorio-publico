@@ -40,6 +40,18 @@ public class TipoContratoController {
         return ResponseEntity.ok(tipoContratoService.findAll(pageable));
     }
 
+    @Operation(summary = "Listar todos los tipos de contrato", description = "Lista todos los tipos de contrato sin paginación. Útil para dropdowns.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "OK"),
+        @ApiResponse(responseCode = "401", description = "No autorizado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @GetMapping("/all")
+    public ResponseEntity<List<TipoContratoDTO>> getAll() {
+        return ResponseEntity.ok(tipoContratoService.findAll());
+    }
+
     @Operation(summary = "Obtener tipo de contrato por ID", description = "Obtiene un tipo de contrato por su identificador.")
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "401", description = "No autorizado")

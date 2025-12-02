@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="088-rename-boleta-plantilla-column" author="auto">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="boleta_pago"/>
+                <columnExists tableName="boleta_pago" columnName="id_plantillaBoleta"/>
+            </and>
+        </preConditions>
+        <!-- Renombrar la columna de camelCase a snake_case para consistencia -->
+        <renameColumn tableName="boleta_pago"
+                      oldColumnName="id_plantillaBoleta"
+                      newColumnName="id_plantilla_boleta"
+                      columnDataType="BIGINT"/>
+        <!-- La foreign key se actualiza automáticamente al renombrar la columna -->
+    </changeSet>
+</databaseChangeLog>
+

@@ -4,8 +4,8 @@ services:
     image: pgvector/pgvector:0.8.1-pg17-trixie
     container_name: postgres-pgvector
     environment:
-      - POSTGRES_DB=prueba_liquibase
-      - POSTGRES_USER=${SPRING_DATASOURCE_USERNAME}
+      - POSTGRES_DB=rrhh
+      - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=root
     ports:
       - "5432:5432"

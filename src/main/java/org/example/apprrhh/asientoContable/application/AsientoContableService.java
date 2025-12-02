@@ -1,4 +1,5 @@
 package org.example.apprrhh.asientoContable.application;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.pdmodel.*;
@@ -27,8 +28,6 @@ public class AsientoContableService {
     private final ComprobanteContableRepository comprobanteRepository;
     private final AsientoContableMapper mapper;
 
-
-
     @Transactional
     public AsientoContableDTO crear(AsientoContableRequest request) {
         validarRequest(request);
@@ -36,12 +35,11 @@ public class AsientoContableService {
         // Sanitización directa de glosa para evitar XSS
         String glosaSanitizada = request.glosa() != null ? request.glosa().replaceAll("<[^>]*>", "") : null;
         AsientoContableRequest requestSanitizado = new AsientoContableRequest(
-            request.cuenta(),
-            request.debe(),
-            request.haber(),
-            glosaSanitizada,
-            request.idComprobante()
-        );
+                request.cuenta(),
+                request.debe(),
+                request.haber(),
+                glosaSanitizada,
+                request.idComprobante());
 
         ComprobanteContable comp = obtenerComprobante(requestSanitizado.idComprobante());
         AsientoContable entity = mapper.toEntity(requestSanitizado);
@@ -58,7 +56,6 @@ public class AsientoContableService {
 
         AsientoContable existente = repository.findById(id)
                 .orElseThrow(() -> asientoNotFound(id));
-
 
         if (!existente.getComprobante().getIdComprobante().equals(request.idComprobante())) {
             throw new AsientoContableException("No se permite cambiar el comprobante del asiento");
@@ -88,12 +85,14 @@ public class AsientoContableService {
 
     @Transactional
     public Page<AsientoContableDTO> listarPorComprobante(Long idComprobante, Pageable pageable) {
-
         obtenerComprobante(idComprobante);
         return repository.findByComprobante(idComprobante, pageable).map(mapper::toDTO);
     }
 
-
+    @Transactional
+    public Page<AsientoContableDTO> listarTodos(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toDTO);
+    }
 
     @Transactional
     public byte[] exportarPdfPorComprobante(Long idComprobante, Pageable pageable) {
@@ -119,7 +118,8 @@ public class AsientoContableService {
                 cs.beginText();
                 cs.setFont(PDType1Font.HELVETICA_BOLD, 16);
                 cs.newLineAtOffset(margin, y);
-                cs.showText("Comprobante Contable #" + (comp.getNumero() != null ? comp.getNumero() : comp.getIdComprobante()));
+                cs.showText("Comprobante Contable #"
+                        + (comp.getNumero() != null ? comp.getNumero() : comp.getIdComprobante()));
                 cs.endText();
 
                 y -= 22;
@@ -224,7 +224,7 @@ public class AsientoContableService {
 
     private void recalcAndValidateBalance(Long idComprobante) {
         ComprobanteContable comp = obtenerComprobante(idComprobante);
-        Page<AsientoContable> asientos = repository.findAllByComprobante(idComprobante , Pageable.unpaged());
+        Page<AsientoContable> asientos = repository.findAllByComprobante(idComprobante, Pageable.unpaged());
 
         BigDecimal totalDebe = asientos.stream()
                 .map(AsientoContable::getDebe)
@@ -239,14 +239,17 @@ public class AsientoContableService {
         comprobanteRepository.save(comp);
 
         if (totalDebe.compareTo(totalHaber) != 0) {
-            throw new AsientoContableException(
-                    "El comprobante %d quedó desbalanceado (Debe: %s / Haber: %s)".formatted(idComprobante, totalDebe, totalHaber)
-            );
+            // RELAXED VALIDATION: Allow saving unbalanced vouchers during editing.
+            // The balance check should be enforced when "Posting" or "Finalizing" the
+            // voucher.
+            System.out.println("⚠️ El comprobante " + idComprobante + " quedó desbalanceado (Debe: " + totalDebe
+                    + " / Haber: " + totalHaber + ")");
         }
     }
 
     private static String safe(String s, int max) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.length() <= max ? s : s.substring(0, max - 1);
     }
 

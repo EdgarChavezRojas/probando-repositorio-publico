@@ -1,6 +1,7 @@
 package org.example.apprrhh.solicitudVacaciones.application;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.feriado.domain.Feriado;
 import org.example.apprrhh.feriado.domain.FeriadoRepository;
@@ -22,6 +23,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SolicitudVacacionesService {
@@ -91,12 +93,22 @@ public class SolicitudVacacionesService {
         existente = repository.save(existente);
         // Publicar solo si cambió el estado
         if (prevEstado != existente.getEstado()) {
-            publisher.publishEvent(new SolicitudVacacionesEstadoEvent(
+            log.info("📢 [SERVICE] Publicando evento de cambio de estado - Solicitud: {}, Estado anterior: {}, Estado nuevo: {}", 
+                    existente.getIdSolicitud(), prevEstado, existente.getEstado());
+            
+            SolicitudVacacionesEstadoEvent event = new SolicitudVacacionesEstadoEvent(
                     existente.getEmpleado().getIdEmpleado(),
                     existente.getIdSolicitud(),
                     existente.getEstado(),
                     existente.getDesde() + " a " + existente.getHasta()
-            ));
+            );
+            
+            publisher.publishEvent(event);
+            log.info("✅ [SERVICE] Evento publicado exitosamente - Solicitud: {}, Empleado: {}, Estado: {}", 
+                    event.idSolicitud(), event.idEmpleado(), event.estado());
+        } else {
+            log.debug("ℹ️ [SERVICE] El estado no cambió, no se publica evento - Solicitud: {}, Estado: {}", 
+                    existente.getIdSolicitud(), existente.getEstado());
         }
         return mapper.toDTO(existente);
     }

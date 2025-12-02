@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface TipoContratoRepository {
     Page<TipoContrato> findAll(Pageable pageable);
+    List<TipoContrato> findAll();
     Optional<TipoContrato> findById(Long id);
     TipoContrato save(TipoContrato tipoContrato);
     void deleteById(Long id);

@@ -51,7 +51,7 @@ public class ComprobanteContableController {
     @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public ResponseEntity<ComprobanteContableDTO> actualizar(@PathVariable Long id,
-                                                             @Valid @RequestBody ComprobanteContableRequest request) {
+            @Valid @RequestBody ComprobanteContableRequest request) {
         return ResponseEntity.ok(service.actualizar(id, request));
     }
 
@@ -85,7 +85,7 @@ public class ComprobanteContableController {
     @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/estado/{estado}")
     public ResponseEntity<Page<ComprobanteContableDTO>> filtrarPorEstado(@PathVariable EstadoComprobante estado,
-                                                                         Pageable pageable) {
+            Pageable pageable) {
         return ResponseEntity.ok(service.filtrarPorEstado(estado, pageable));
     }
 
@@ -151,7 +151,8 @@ public class ComprobanteContableController {
         byte[] pdf = service.exportarComprobantesPorNomina(idNomina, pageable);
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=comprobantes_nomina_" + idNomina + ".pdf")
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=comprobantes_nomina_" + idNomina + ".pdf")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdf);
     }

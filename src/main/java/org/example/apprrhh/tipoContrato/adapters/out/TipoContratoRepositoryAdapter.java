@@ -19,6 +19,11 @@ public class TipoContratoRepositoryAdapter implements TipoContratoRepository {
     }
 
     @Override
+    public List<TipoContrato> findAll() {
+        return tipoContratoJpaRepository.findAll();
+    }
+
+    @Override
     public Optional<TipoContrato> findById(Long id) {
         return tipoContratoJpaRepository.findById(id);
     }

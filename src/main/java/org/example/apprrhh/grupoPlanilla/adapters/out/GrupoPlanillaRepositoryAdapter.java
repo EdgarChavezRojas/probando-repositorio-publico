@@ -59,4 +59,9 @@ public class GrupoPlanillaRepositoryAdapter implements GrupoPlanillaRepository {
     public boolean existsNombreBySucursal(Long idSucursal, String nombre) {
         return jpa.existsBySucursal_IdSucursalAndNombreIgnoreCase(idSucursal, nombre);
     }
+
+    @Override
+    public Optional<GrupoPlanilla> findByIdWithEmpleados(Long id) {
+        return jpa.findByIdWithEmpleados(id);
+    }
 }

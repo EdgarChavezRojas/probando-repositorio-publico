@@ -133,6 +133,11 @@ public class BoletaPagoService {
     }
 
     @Transactional
+    public List<BoletaPagoDTO> listarPorNomina(Long idNomina) {
+        return repo.findByNomina(idNomina)
+                .stream().map(mapper::toDTO).toList();
+    }
+
     public byte[] exportarPDF(Long idBoleta) {
         BoletaPago boleta = repo.findById(idBoleta)
                 .orElseThrow(() -> new BoletaPagoException("Boleta no encontrada"));

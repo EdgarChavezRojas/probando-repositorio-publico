@@ -33,7 +33,6 @@ public class ComprobanteContableService {
     private static final String NOMBRE_FORMAT = "  Nombre: %s%n";
     private static final String DESCRIPCION_FORMAT = "  Descripción: %s%n";
 
-
     @Transactional
     public ComprobanteContableDTO crear(ComprobanteContableRequest request) {
         validarRequest(request);
@@ -91,9 +90,7 @@ public class ComprobanteContableService {
             throw new ComprobanteContableException("El comprobante ya está anulado");
         }
 
-
         original.setEstado(EstadoComprobante.ANULADO);
-
 
         ComprobanteContable reversa = ComprobanteContable.builder()
                 .nomina(original.getNomina())
@@ -108,6 +105,29 @@ public class ComprobanteContableService {
         repository.save(original);
         return mapper.toDTO(repository.save(reversa));
     }
+
+    @Transactional
+    public ComprobanteContableDTO emitir(Long id) {
+        ComprobanteContable comprobante = repository.findById(id)
+                .orElseThrow(() -> new ComprobanteContableException("No existe comprobante con ID " + id));
+
+        if (comprobante.getEstado() != EstadoComprobante.BORRADOR) {
+            throw new ComprobanteContableException("Solo se pueden emitir comprobantes en estado BORRADOR");
+        }
+
+        if (comprobante.getTotalDebito().compareTo(comprobante.getTotalCredito()) != 0) {
+            throw new ComprobanteContableException("El comprobante no está balanceado: débitos ("
+                    + comprobante.getTotalDebito() + ") ≠ créditos (" + comprobante.getTotalCredito() + ")");
+        }
+
+        if (comprobante.getTotalDebito().doubleValue() == 0) {
+            throw new ComprobanteContableException("El comprobante no tiene asientos o los montos son 0");
+        }
+
+        comprobante.setEstado(EstadoComprobante.EMITIDO);
+        return mapper.toDTO(repository.save(comprobante));
+    }
+
     @Transactional(readOnly = true)
     public boolean estaBalanceado(Long id) {
         ComprobanteContable comprobante = repository.findById(id)
@@ -115,6 +135,7 @@ public class ComprobanteContableService {
 
         return comprobante.getTotalDebito().compareTo(comprobante.getTotalCredito()) == 0;
     }
+
     @Transactional(readOnly = true)
     public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
         Nomina nomina = nominaRepository.findById(idNomina)

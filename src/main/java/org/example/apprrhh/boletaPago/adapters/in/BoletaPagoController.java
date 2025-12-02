@@ -89,6 +89,16 @@ public class BoletaPagoController {
         return service.buscarPorEmpleadoDoc(nroDoc, pageable);
     }
 
+    @Operation(summary = "Listar boletas por nómina", description = "Obtiene todas las boletas de pago de una nómina específica.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Listado de boletas de pago", content = @Content(schema = @Schema(implementation = BoletaPagoDTO.class))),
+        @ApiResponse(responseCode = "401", description = "No autenticado"),
+        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @GetMapping("/nomina/{idNomina}")
+    public List<BoletaPagoDTO> listarPorNomina(@PathVariable Long idNomina) {
+        return service.listarPorNomina(idNomina);
     @Operation(summary = "Exportar boleta de pago en PDF", description = "Exporta la boleta de pago en formato PDF.", security = @SecurityRequirement(name = "bearerAuth"))
     @ApiResponse(responseCode = "200", description = "PDF generado correctamente", content = @Content(mediaType = "application/pdf"))
     @ApiResponse(responseCode = "404", description = "No encontrado")
