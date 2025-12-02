@@ -30,7 +30,6 @@ public class ComprobanteContableService {
     private final ComprobanteContableMapper mapper;
     private final NominaRepository nominaRepository;
 
-
     @Transactional
     public ComprobanteContableDTO crear(ComprobanteContableRequest request) {
         validarRequest(request);
@@ -93,9 +92,7 @@ public class ComprobanteContableService {
             throw new ComprobanteContableException("El comprobante ya está anulado");
         }
 
-
         original.setEstado(EstadoComprobante.ANULADO);
-
 
         ComprobanteContable reversa = ComprobanteContable.builder()
                 .nomina(original.getNomina())
@@ -110,6 +107,29 @@ public class ComprobanteContableService {
         repository.save(original);
         return mapper.toDTO(repository.save(reversa));
     }
+
+    @Transactional
+    public ComprobanteContableDTO emitir(Long id) {
+        ComprobanteContable comprobante = repository.findById(id)
+                .orElseThrow(() -> new ComprobanteContableException("No existe comprobante con ID " + id));
+
+        if (comprobante.getEstado() != EstadoComprobante.BORRADOR) {
+            throw new ComprobanteContableException("Solo se pueden emitir comprobantes en estado BORRADOR");
+        }
+
+        if (comprobante.getTotalDebito().compareTo(comprobante.getTotalCredito()) != 0) {
+            throw new ComprobanteContableException("El comprobante no está balanceado: débitos ("
+                    + comprobante.getTotalDebito() + ") ≠ créditos (" + comprobante.getTotalCredito() + ")");
+        }
+
+        if (comprobante.getTotalDebito().doubleValue() == 0) {
+            throw new ComprobanteContableException("El comprobante no tiene asientos o los montos son 0");
+        }
+
+        comprobante.setEstado(EstadoComprobante.EMITIDO);
+        return mapper.toDTO(repository.save(comprobante));
+    }
+
     @Transactional(readOnly = true)
     public boolean estaBalanceado(Long id) {
         ComprobanteContable comprobante = repository.findById(id)
@@ -117,6 +137,7 @@ public class ComprobanteContableService {
 
         return comprobante.getTotalDebito().compareTo(comprobante.getTotalCredito()) == 0;
     }
+
     @Transactional(readOnly = true)
     public byte[] exportarComprobantesPorNomina(Long idNomina, Pageable pageable) {
         Nomina nomina = nominaRepository.findById(idNomina)
@@ -130,34 +151,40 @@ public class ComprobanteContableService {
             var grupo = nomina.getGrupoPlanilla();
             infoNomina.append("GRUPO PLANILLA:").append("\n");
             infoNomina.append("  Nombre: ").append(grupo.getNombre()).append("\n");
-            if (grupo.getDescripcion() != null) infoNomina.append("  Descripción: ").append(grupo.getDescripcion()).append("\n");
+            if (grupo.getDescripcion() != null)
+                infoNomina.append("  Descripción: ").append(grupo.getDescripcion()).append("\n");
             if (grupo.getSucursal() != null) {
                 infoNomina.append("  Sucursal: ").append(grupo.getSucursal().getNombre()).append("\n");
                 infoNomina.append("  Direccion: ").append(grupo.getSucursal().getDireccion()).append("\n");
                 infoNomina.append("  Ciudad: ").append(grupo.getSucursal().getCiudad()).append("\n");
                 infoNomina.append("  Pais: ").append(grupo.getSucursal().getPais()).append("\n");
             }
-            if (grupo.getMoneda() != null) infoNomina.append("  Fecha creación: ").append(grupo.getMoneda()).append("\n");
-            if (grupo.getTipoCiclo() != null) infoNomina.append("  Fecha modificación: ").append(grupo.getTipoCiclo()).append("\n");
+            if (grupo.getMoneda() != null)
+                infoNomina.append("  Fecha creación: ").append(grupo.getMoneda()).append("\n");
+            if (grupo.getTipoCiclo() != null)
+                infoNomina.append("  Fecha modificación: ").append(grupo.getTipoCiclo()).append("\n");
         }
         if (nomina.getTipoPago() != null) {
             var tipoPago = nomina.getTipoPago();
             infoNomina.append("TIPO PAGO:").append("\n");
             infoNomina.append("  Nombre: ").append(tipoPago.getNombre()).append("\n");
-            if (tipoPago.getDescripcion() != null) infoNomina.append("  Descripción: ").append(tipoPago.getDescripcion()).append("\n");
+            if (tipoPago.getDescripcion() != null)
+                infoNomina.append("  Descripción: ").append(tipoPago.getDescripcion()).append("\n");
         }
         if (nomina.getPlantillaPlanilla() != null) {
             var plantilla = nomina.getPlantillaPlanilla();
             infoNomina.append("PLANTILLA PLANILLA:").append("\n");
             infoNomina.append("  Nombre: ").append(plantilla.getNombre()).append("\n");
-            if (plantilla.getDescripcion() != null) infoNomina.append("  Descripción: ").append(plantilla.getDescripcion()).append("\n");
+            if (plantilla.getDescripcion() != null)
+                infoNomina.append("  Descripción: ").append(plantilla.getDescripcion()).append("\n");
         }
         if (nomina.getFlujoAprobacion() != null) {
             var flujo = nomina.getFlujoAprobacion();
 
             infoNomina.append("FLUJO APROBACIÓN:").append("\n");
             infoNomina.append("  Nombre: ").append(flujo.getNombre()).append("\n");
-            if (flujo.getDescripcion() != null) infoNomina.append("  Descripción: ").append(flujo.getDescripcion()).append("\n");
+            if (flujo.getDescripcion() != null)
+                infoNomina.append("  Descripción: ").append(flujo.getDescripcion()).append("\n");
         }
 
         Page<ComprobanteContable> comprobantes = repository.findByNomina_IdNomina(idNomina, pageable);
@@ -191,8 +218,7 @@ public class ComprobanteContableService {
                                     c.getFecha(),
                                     c.getTotalDebito(),
                                     c.getTotalCredito(),
-                                    c.getEstado())
-                    );
+                                    c.getEstado()));
                     contentStream.endText();
                     y -= 20;
                 }
@@ -206,6 +232,7 @@ public class ComprobanteContableService {
             throw new RuntimeException("Error al generar el PDF: " + e.getMessage(), e);
         }
     }
+
     private void validarRequest(ComprobanteContableRequest request) {
         if (request.totalDebito().compareTo(request.totalCredito()) != 0) {
             throw new ComprobanteContableException("El comprobante no está balanceado: débitos ≠ créditos");
