@@ -49,7 +49,7 @@ public class AnticipoSueldoService {
         validarLimitePorEmpleado(empleado.getIdEmpleado(), request.monto());
 
 
-        if (repository.existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(
+        if (repository.existsByEmpleadoIdAndEstadoAprobacionIn(
                 empleado.getIdEmpleado(),
                 List.of(EstadoAnticipo.PENDIENTE, EstadoAnticipo.APROBADO))) {
             throw new AnticipoSueldoException("El empleado ya tiene anticipos pendientes/aprobados");
@@ -107,13 +107,13 @@ public class AnticipoSueldoService {
         validarRequest(request);
 
         AnticipoSueldo existente = repository.findById(id)
-                .orElseThrow(() -> new AnticipoSueldoException("No existe anticipo con ID " + id));
+                .orElseThrow(() -> new AnticipoSueldoException("No existe anticipo con ID %d".formatted(id)));
 
 
         if (existente.getEstadoAprobacion() == EstadoAnticipo.PAGADO ||
                 existente.getEstadoAprobacion() == EstadoAnticipo.RECHAZADO) {
-            throw new AnticipoSueldoException("No se puede actualizar un anticipo ya " +
-                    existente.getEstadoAprobacion().name().toLowerCase());
+            String estado = existente.getEstadoAprobacion().name().toLowerCase();
+            throw new AnticipoSueldoException("No se puede actualizar un anticipo ya %s".formatted(estado));
         }
 
 
@@ -121,7 +121,7 @@ public class AnticipoSueldoService {
                 .orElseThrow(() -> new AnticipoSueldoException("El empleado no existe"));
 
 
-        if (request.monto() != null && !request.monto().equals(existente.getMonto())) {
+        if (!request.monto().equals(existente.getMonto())) {
             validarLimitePorEmpleado(empleado.getIdEmpleado(), request.monto());
 
             BigDecimal salarioMensual = BigDecimal.valueOf(empleado.getPuesto().getSalarioBase());
@@ -195,45 +195,41 @@ public class AnticipoSueldoService {
 
     private int getY(List<AnticipoSueldoReporteDTO> consolidadoPorEstado, PDPageContentStream content, int y) throws IOException {
         content.endText();
-
         y -= 20;
         for (AnticipoSueldoReporteDTO dto : consolidadoPorEstado) {
             content.beginText();
             content.newLineAtOffset(50, y);
-            content.showText(dto.estado() + " | Cantidad: " + dto.cantidad() +
-                    " | Total: " + dto.totalMonto() +
-                    " | Promedio: " + dto.promedioMonto());
+            content.showText(String.format("%s | Cantidad: %d | Total: %s | Promedio: %s",
+                    dto.estado(),
+                    dto.cantidad(),
+                    dto.totalMonto(),
+                    dto.promedioMonto()));
             content.endText();
             y -= 20;
         }
         return y;
     }
 
-    private int getYMensual(List<AnticipoSueldoReporteMensualView> consolidadoMensual, PDPageContentStream content, int y) throws IOException {
+    private void getYMensual(List<AnticipoSueldoReporteMensualView> consolidadoMensual, PDPageContentStream content, int y) throws IOException {
         content.endText();
         y -= 20;
         for (AnticipoSueldoReporteMensualView dto : consolidadoMensual) {
             content.beginText();
             content.newLineAtOffset(50, y);
-            content.showText("Mes: " + dto.getMes() +
-                    " | Cantidad: " + dto.getCantidad() +
-                    " | Total: " + dto.getTotalMonto() +
-                    " | Promedio: " + dto.getPromedioMonto());
+            content.showText(String.format("Mes: %s | Cantidad: %d | Total: %s | Promedio: %s",
+                    dto.getMes(),
+                    dto.getCantidad(),
+                    dto.getTotalMonto(),
+                    dto.getPromedioMonto()));
             content.endText();
             y -= 20;
         }
-        return y;
     }
 
     private void validarRequest(AnticipoSueldoRequest request) {
         if (request == null) throw new AnticipoSueldoException("El request no puede ser nulo");
-
-        if (request.monto() == null || request.monto().compareTo(BigDecimal.ZERO) <= 0) {
+        if (request.monto().compareTo(BigDecimal.ZERO) <= 0) {
             throw new AnticipoSueldoException("El monto debe ser mayor a 0");
-        }
-
-        if (request.idEmpleado() == null) {
-            throw new AnticipoSueldoException("Debe especificar un empleado");
         }
 
         if (request.observacion() != null && request.observacion().length() > 500) {
@@ -246,7 +242,7 @@ public class AnticipoSueldoService {
         LocalDate inicioMes = LocalDate.now().withDayOfMonth(1);
         LocalDate finMes = inicioMes.plusMonths(1).minusDays(1);
 
-        Long conteo = repository.countByEmpleado_IdEmpleadoAndFechaSolicitudBetween(
+        Long conteo = repository.countByEmpleadoIdAndFechaSolicitudBetween(
                 idEmpleado, inicioMes, finMes);
 
         if (conteo >= 2) {

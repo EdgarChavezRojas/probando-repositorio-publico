@@ -3,7 +3,6 @@ package org.example.apprrhh.grupoPlanilla.domain;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleadoGrupo.domain.EmpleadoGrupo;
 import org.example.apprrhh.sucursal.domain.Sucursal;
 

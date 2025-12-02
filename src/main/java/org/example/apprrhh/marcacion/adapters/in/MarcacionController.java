@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -37,7 +36,9 @@ public class MarcacionController {
     private final MarcacionService service;
 
     @Operation(summary = "Crear marcación", description = "Registra una nueva marcación")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creada"), @ApiResponse(responseCode = "400", description = "Solicitud inválida"), @ApiResponse(responseCode = "500", description = "Error interno del servidor") })
+   @ApiResponse(responseCode = "201", description = "Creada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<MarcacionDTO> create(
             @RequestBody(description = "Datos de la marcación",
@@ -48,11 +49,12 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Actualizar marcación", description = "Actualiza una marcación existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizada"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Actualizada")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public ResponseEntity<MarcacionDTO> update(
             @Parameter(description = "ID de la marcación", required = true) @PathVariable Long id,
@@ -64,11 +66,11 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Eliminar marcación", description = "Elimina una marcación por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "204", description = "Eliminada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "ID de la marcación", required = true) @PathVariable Long id) {
@@ -77,11 +79,12 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Obtener marcación", description = "Obtiene una marcación por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{id}")
     public ResponseEntity<MarcacionDTO> findById(
             @Parameter(description = "ID de la marcación", required = true) @PathVariable Long id) {
@@ -89,11 +92,11 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Listar marcaciones", description = "Lista paginada de marcaciones")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<MarcacionDTO>> findAll(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -101,11 +104,11 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Buscar por empleado y fecha", description = "Lista marcaciones de un empleado en una fecha")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}/fecha/{fecha}")
     public ResponseEntity<List<MarcacionDTO>> findByEmpleadoAndFecha(
             @Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado,
@@ -115,11 +118,11 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Buscar por rango", description = "Lista marcaciones de un empleado en un rango de fechas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}/rango")
     public ResponseEntity<Page<MarcacionDTO>> findByEmpleadoAndRango(
             @Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado,
@@ -132,11 +135,11 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Calcular horas trabajadas", description = "Calcula horas trabajadas de un empleado en una fecha")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}/fecha/{fecha}/horas")
     public ResponseEntity<Long> calcularHorasTrabajadas(
             @Parameter(description = "ID del empleado", required = true) @PathVariable Long idEmpleado,
@@ -146,10 +149,11 @@ public class MarcacionController {
     }
 
     @Operation(summary = "Evaluar asistencia", description = "Evalúa asistencia de un empleado en una fecha")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/evaluar-asistencia")
     public ResponseEntity<EvaluarAsistenciaMarcacionResponse> evaluarAsistenciaMarcacion(
             @RequestBody(description = "Parámetros de evaluación",

@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -33,7 +33,7 @@ public class PlantillaBoletaController {
     private final PlantillaBoletaService service;
 
     @Operation(summary = "Crear plantilla de boleta", description = "Crea una nueva plantilla de boleta")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creada") })
+    @ApiResponse(responseCode = "201", description = "Creada")
     @PostMapping
     public ResponseEntity<PlantillaBoletaDTO> create(
             @RequestBody(description = "Datos de la plantilla de boleta",
@@ -44,7 +44,7 @@ public class PlantillaBoletaController {
     }
 
     @Operation(summary = "Listar plantillas de boleta", description = "Lista paginada de plantillas de boleta")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+   @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping
     public ResponseEntity<Page<PlantillaBoletaDTO>> findAll(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -52,7 +52,8 @@ public class PlantillaBoletaController {
     }
 
     @Operation(summary = "Obtener plantilla de boleta", description = "Obtiene una plantilla de boleta por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrada") })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
     @GetMapping("/{id}")
     public ResponseEntity<PlantillaBoletaDTO> findById(
             @Parameter(description = "ID de la plantilla", required = true)
@@ -61,7 +62,7 @@ public class PlantillaBoletaController {
     }
 
     @Operation(summary = "Eliminar plantilla de boleta", description = "Elimina una plantilla por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada") })
+    @ApiResponse(responseCode = "204", description = "Eliminada")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "ID de la plantilla a eliminar", required = true)
@@ -71,7 +72,7 @@ public class PlantillaBoletaController {
     }
 
     @Operation(summary = "Actualizar plantilla de boleta", description = "Actualiza una plantilla existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizada") })
+    @ApiResponse(responseCode = "200", description = "Actualizada")
     @PutMapping("/{id}")
     public PlantillaBoletaDTO update(
             @Parameter(description = "ID de la plantilla a actualizar", required = true)
@@ -85,7 +86,7 @@ public class PlantillaBoletaController {
     }
 
     @Operation(summary = "Previsualizar plantilla de boleta", description = "Devuelve la estructura de previsualización")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/{id}/preview")
     public ResponseEntity<EstructuraBoleta> preview(
             @Parameter(description = "ID de la plantilla", required = true)

@@ -32,8 +32,8 @@ public class BoletaPagoRepositoryAdapter implements BoletaPagoRepository {
     public Page<BoletaPago> findAll(Pageable pageable) { return jpa.findAll(pageable); }
 
     @Override
-    public Page<BoletaPago> findByEmpleadoNroDoc(String NroDoc, Pageable pageable) {
-        return jpa.findByEmpleado_NroDoc(NroDoc, pageable);
+    public Page<BoletaPago> findByEmpleadoNroDoc(String nroDocumento, Pageable pageable) {
+        return jpa.findByEmpleado_NroDoc(nroDocumento, pageable);
     }
 
     @Override
@@ -41,14 +41,10 @@ public class BoletaPagoRepositoryAdapter implements BoletaPagoRepository {
         return jpa.existsByNomina_IdNominaAndEmpleado_IdEmpleado(idNomina, idEmpleado);
     }
     @Override
-    public boolean existsByNomina_IdNomina(Long idNomina) {
+    public boolean existsByIdNomina(Long idNomina) {
         return jpa.existsByNomina_IdNomina(idNomina);
     }
 
-    @Override
-    public List<BoletaPago> findByNomina(Long idNomina) {
-        return jpa.findByNomina_IdNomina(idNomina);
-    }
 
     @Override
     public Page<BoletaPago> findByNomina(Long idNomina, Pageable pageable) {

@@ -115,7 +115,7 @@ public class PagoPersonalService {
     public PagoPersonalDTO actualizar(Long id, PagoPersonalRequest request) {
         validarRequest(request);
         PagoPersonal existente = repository.findById(id)
-                .orElseThrow(() -> new PagoPersonalException("Pago no encontrado con id " + id));
+                .orElseThrow(() -> new PagoPersonalException("Pago no encontrado con id %d".formatted(id)));
 
         var prevEstado = existente.getEstado();
         mapper.updateFromRequest(request, existente);
@@ -134,7 +134,7 @@ public class PagoPersonalService {
     @Transactional
     public void eliminar(Long id) {
         if (repository.findById(id).isEmpty()) {
-            throw new PagoPersonalException("No existe el pago con ID " + id);
+            throw new PagoPersonalException("No existe el pago con ID %d".formatted(id));
         }
         repository.deleteById(id);
     }

@@ -1,5 +1,6 @@
 package org.example.apprrhh.grupoPlanilla.application.mapper;
 
+
 import org.example.apprrhh.empleadoGrupo.application.dto.EmpleadoGrupoDTO;
 import org.example.apprrhh.empleadoGrupo.domain.EmpleadoGrupo;
 import org.example.apprrhh.grupoPlanilla.application.dto.GrupoPlanillaDTO;
@@ -8,7 +9,8 @@ import org.example.apprrhh.grupoPlanilla.domain.GrupoPlanilla;
 import org.mapstruct.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
+
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface GrupoPlanillaMapper {
@@ -33,6 +35,7 @@ public interface GrupoPlanillaMapper {
                 eg.getGrupoPlanilla().getIdGrupoPlanilla(),
                 eg.getVigenteDesde(),
                 eg.getVigenteHasta()
-            )).collect(Collectors.toList());
+            ))
+            .toList();
     }
 }

@@ -28,9 +28,9 @@ public interface AnticipoSueldoRepository {
     List<AnticipoSueldoReporteDTO> obtenerConsolidadoPorEstado();
     List<AnticipoSueldoReporteMensualView> obtenerConsolidadoMensual();
 
-    boolean existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(Long idEmpleado, List<EstadoAnticipo> estados);
+    boolean existsByEmpleadoIdAndEstadoAprobacionIn(Long idEmpleado, List<EstadoAnticipo> estados);
 
-    Long countByEmpleado_IdEmpleadoAndFechaSolicitudBetween(Long idEmpleado, LocalDate inicio, LocalDate fin);
+    Long countByEmpleadoIdAndFechaSolicitudBetween(Long idEmpleado, LocalDate inicio, LocalDate fin);
     Optional<BigDecimal> sumMontoByEmpleadoAndPeriodo(
            Long idEmpleado,
            LocalDate inicio,

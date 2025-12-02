@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,11 +34,11 @@ public class ReglaHorasExtraController {
 
 
     @Operation(summary = "Listar reglas", description = "Lista paginada de reglas de horas extra")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<ReglaHorasExtraDTO>> getAll(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -48,14 +47,14 @@ public class ReglaHorasExtraController {
     }
 
     @Operation(summary = "Obtener regla por ID", description = "Obtiene una regla por su ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "OK")
+        @ApiResponse(responseCode = "404", description = "No encontrada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @GetMapping("/{id}")
     public ResponseEntity<ReglaHorasExtraDTO> getById(
             @Parameter(description = "Identificador de la regla", required = true, example = "1")
@@ -66,14 +65,14 @@ public class ReglaHorasExtraController {
     }
 
     @Operation(summary = "Crear regla", description = "Crea una nueva regla de horas extra")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creada"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "201", description = "Creada")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PostMapping
     public ResponseEntity<ReglaHorasExtraDTO> create(
             @RequestBody(description = "Datos de la regla a crear",
@@ -85,14 +84,14 @@ public class ReglaHorasExtraController {
     }
 
     @Operation(summary = "Actualizar regla", description = "Actualiza una regla existente")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizada"),
-        @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "Actualizada")
+        @ApiResponse(responseCode = "404", description = "No encontrada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
             @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PutMapping("/{id}")
     public ResponseEntity<ReglaHorasExtraDTO> update(
             @Parameter(description = "ID de la regla a actualizar", required = true)
@@ -107,11 +106,11 @@ public class ReglaHorasExtraController {
     }
 
     @Operation(summary = "Eliminar regla", description = "Elimina una regla por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada") ,
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "204", description = "Eliminada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "ID de la regla a eliminar", required = true)
@@ -122,11 +121,12 @@ public class ReglaHorasExtraController {
 
 
     @Operation(summary = "Obtener por tipo de día", description = "Devuelve la regla por tipo de día (ej. LABORAL, FESTIVO)")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/tipo/{diaTipo}")
     public ResponseEntity<ReglaHorasExtraDTO> getByDiaTipo(
             @Parameter(description = "Tipo de día", example = "LABORAL")
@@ -136,10 +136,11 @@ public class ReglaHorasExtraController {
     }
 
     @Operation(summary = "Calcular pago de horas extra", description = "Calcula el pago de horas extra según la regla vigente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/calcular")
     public ResponseEntity<CalculoHorasExtraDTO> calcularPago(
             @RequestBody(description = "Datos para el cálculo de horas extra",

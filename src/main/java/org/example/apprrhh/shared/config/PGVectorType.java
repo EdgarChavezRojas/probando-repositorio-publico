@@ -41,7 +41,7 @@ public class PGVectorType implements UserType<float[]> {
     @Override
     public float[] nullSafeGet(ResultSet rs, int position, SharedSessionContractImplementor session, Object owner) throws SQLException {
         String value = rs.getString(position);
-        if (value == null) return null;
+        if (value == null) return new float[0]; // Devuelve arreglo vacío en vez de null
         // Elimina corchetes y espacios, y convierte el string a float[]
         value = value.replaceAll("[\\[\\] ]", "");
         String[] parts = value.split(",");

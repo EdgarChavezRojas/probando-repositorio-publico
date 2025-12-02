@@ -175,7 +175,7 @@ class ComprobanteContableServiceTest {
         ComprobanteContable comprobante = mock(ComprobanteContable.class);
         ComprobanteContableDTO dto = mock(ComprobanteContableDTO.class);
         Page<ComprobanteContable> page = new PageImpl<>(List.of(comprobante));
-        when(repository.findByNomina_IdNomina(1L, pageable)).thenReturn(page);
+        when(repository.findByIdNomina(1L, pageable)).thenReturn(page);
         when(mapper.toDTO(comprobante)).thenReturn(dto);
         Page<ComprobanteContableDTO> result = service.filtrarPorNomina(1L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -253,7 +253,7 @@ class ComprobanteContableServiceTest {
         when(comprobante.getTotalCredito()).thenReturn(BigDecimal.TEN);
         when(comprobante.getEstado()).thenReturn(EstadoComprobante.EMITIDO);
         Page<ComprobanteContable> page = new PageImpl<>(List.of(comprobante));
-        when(repository.findByNomina_IdNomina(1L, pageable)).thenReturn(page);
+        when(repository.findByIdNomina(1L, pageable)).thenReturn(page);
 
         // Mock Nomina y sus entidades relacionadas
         Nomina nomina = mock(Nomina.class);
@@ -265,6 +265,14 @@ class ComprobanteContableServiceTest {
         GrupoPlanilla grupo = mock(GrupoPlanilla.class);
         when(grupo.getNombre()).thenReturn("Grupo A");
         when(grupo.getDescripcion()).thenReturn("Desc grupo");
+        var sucursal = mock(org.example.apprrhh.sucursal.domain.Sucursal.class);
+        when(sucursal.getNombre()).thenReturn("Sucursal 1");
+        when(sucursal.getDireccion()).thenReturn("Calle 123");
+        when(sucursal.getCiudad()).thenReturn("Ciudad X");
+        when(sucursal.getPais()).thenReturn("País Y");
+        when(grupo.getSucursal()).thenReturn(sucursal);
+        when(grupo.getMoneda()).thenReturn("USD");
+        when(grupo.getTipoCiclo()).thenReturn(org.example.apprrhh.grupoPlanilla.domain.TipoCiclo.MENSUAL);
         when(nomina.getGrupoPlanilla()).thenReturn(grupo);
 
         TipoPago tipoPago = mock(TipoPago.class);

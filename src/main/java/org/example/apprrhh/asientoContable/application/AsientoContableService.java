@@ -55,7 +55,7 @@ public class AsientoContableService {
         validarRequest(request);
 
         AsientoContable existente = repository.findById(id)
-                .orElseThrow(() -> new AsientoContableException("No existe asiento con ID " + id));
+                .orElseThrow(() -> asientoNotFound(id));
 
         if (!existente.getComprobante().getIdComprobante().equals(request.idComprobante())) {
             throw new AsientoContableException("No se permite cambiar el comprobante del asiento");
@@ -79,7 +79,7 @@ public class AsientoContableService {
     @Transactional
     public AsientoContableDTO obtenerPorId(Long id) {
         AsientoContable e = repository.findById(id)
-                .orElseThrow(() -> new AsientoContableException("No existe asiento con ID " + id));
+                .orElseThrow(() -> asientoNotFound(id));
         return mapper.toDTO(e);
     }
 
@@ -148,11 +148,9 @@ public class AsientoContableService {
                 for (AsientoContable a : asientos) {
                     y -= 14;
                     if (y < margin + 80) { // salto de página simple
-                        cs.close();
                         page = new PDPage(PDRectangle.LETTER);
                         doc.addPage(page);
                         y = page.getMediaBox().getHeight() - margin;
-
                         break; // corta; para tablas largas, implementa paginación real de PDF
                     }
                     cs.beginText();
@@ -199,13 +197,10 @@ public class AsientoContableService {
 
     private ComprobanteContable obtenerComprobante(Long idComprobante) {
         return comprobanteRepository.findById(idComprobante)
-                .orElseThrow(() -> new AsientoContableException("No existe comprobante con ID " + idComprobante));
+                .orElseThrow(() -> new AsientoContableException("No existe comprobante con ID %d".formatted(idComprobante)));
     }
 
     private void validarRequest(AsientoContableRequest r) {
-        if (r.debe() == null || r.haber() == null) {
-            throw new AsientoContableException("Debe y haber son obligatorios");
-        }
         if (r.debe().compareTo(BigDecimal.ZERO) < 0 || r.haber().compareTo(BigDecimal.ZERO) < 0) {
             throw new AsientoContableException("Debe/Haber no pueden ser negativos");
         }
@@ -217,9 +212,6 @@ public class AsientoContableService {
         }
         if (!r.cuenta().matches("^[A-Za-z0-9._-]{1,50}$")) {
             throw new AsientoContableException("Código de cuenta inválido (use letras/números . _ -)");
-        }
-        if (r.idComprobante() == null) {
-            throw new AsientoContableException("idComprobante es obligatorio");
         }
         // Sanitización básica de glosa para evitar XSS
         if (r.glosa() != null && !r.glosa().isBlank()) {
@@ -260,4 +252,9 @@ public class AsientoContableService {
             return "";
         return s.length() <= max ? s : s.substring(0, max - 1);
     }
+
+    private static AsientoContableException asientoNotFound(Long id) {
+        return new AsientoContableException("No existe asiento con ID %d".formatted(id));
+    }
 }
+

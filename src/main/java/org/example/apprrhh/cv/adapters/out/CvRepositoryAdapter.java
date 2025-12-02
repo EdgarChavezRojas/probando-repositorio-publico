@@ -1,6 +1,5 @@
 package org.example.apprrhh.cv.adapters.out;
 
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
@@ -52,5 +51,10 @@ public class CvRepositoryAdapter implements CvRepository {
     @Override
     public boolean existsByCandidatoIdAndHashSha256(Long idCandidato, String hash) {
         return jpaRepository.existsByCandidato_IdCandidatoAndHashSha256(idCandidato, hash);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
     }
 }

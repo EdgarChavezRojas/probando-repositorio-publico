@@ -1,15 +1,13 @@
 package org.example.apprrhh.liquidacionAsistenciaDetalle.adapters.out;
 
 import lombok.RequiredArgsConstructor;
-import org.example.apprrhh.liquidacionAsistencia.adapters.out.LiquidacionAsistenciaJpaRepository;
+
 import org.example.apprrhh.liquidacionAsistenciaDetalle.application.dto.ConsolidadoEmpleadoDTO;
 import org.example.apprrhh.liquidacionAsistenciaDetalle.domain.LiquidacionAsistenciaDetalle;
 import org.example.apprrhh.liquidacionAsistenciaDetalle.domain.LiquidacionAsistenciaDetalleRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -39,7 +37,7 @@ public class LiquidacionAsistenciaDetalleRepositoryAdapter implements Liquidacio
     }
 
     @Override
-    public Page<LiquidacionAsistenciaDetalle> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable) {
+    public Page<LiquidacionAsistenciaDetalle> findByEmpleadoId(Long idEmpleado, Pageable pageable) {
         return jpa.findByEmpleado_IdEmpleado(idEmpleado, pageable);
     }
 
@@ -59,12 +57,12 @@ public class LiquidacionAsistenciaDetalleRepositoryAdapter implements Liquidacio
     }
 
     @Override
-    public Page<LiquidacionAsistenciaDetalle> findByLiquidacion_IdLiquidacionAsistencia(Long idLiq, Pageable pageable) {
+    public Page<LiquidacionAsistenciaDetalle> findByLiquidacionId(Long idLiq, Pageable pageable) {
         return jpa.findByLiquidacionAsistencia_IdLiquidacionAsistencia(idLiq, pageable);
     }
 
     @Override
-    public Optional<LiquidacionAsistenciaDetalle> findByLiquidacion_IdLiquidacionAsistenciaAndEmpleado_IdEmpleado(Long idLiq, Long idEmpleado) {
+    public Optional<LiquidacionAsistenciaDetalle> findByLiquidacionIdAndEmpleadoId(Long idLiq, Long idEmpleado) {
         return jpa.findByLiquidacionAsistencia_IdLiquidacionAsistenciaAndEmpleado_IdEmpleado(idLiq, idEmpleado);
     }
 }

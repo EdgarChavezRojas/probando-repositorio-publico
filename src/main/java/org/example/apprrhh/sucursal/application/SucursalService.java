@@ -23,12 +23,23 @@ public class SucursalService {
     private final SucursalRepository repository;
     private final SucursalMapper mapper;
 
+    private static final String MSG_SUCURSAL_NO_ENCONTRADA = "Sucursal no encontrada";
+    private static final String MSG_SUCURSAL_YA_ACTIVA = "La sucursal ya está activa";
+    private static final String MSG_SUCURSAL_INACTIVA = "No se puede eliminar una sucursal inactiva";
+    private static final String MSG_SUCURSAL_YA_EXISTE = "Ya existe una sucursal con los mismos datos clave";
+    private static final String MSG_SUCURSAL_NO_MODIFICAR_INACTIVA = "No se puede modificar una sucursal inactiva";
+    private static final String MSG_SUCURSAL_YA_EXISTE_OTRA = "Ya existe otra sucursal con los mismos datos clave";
+    private static final String MSG_CIUDAD_FORMATO = "La ciudad solo puede contener letras y espacios";
+    private static final String MSG_PAIS_INVALIDO = "El país especificado no es válido";
+    private static final String MSG_SUCURSAL_NO_ENCONTRADA_RUNTIME = "Sucursal no encontrada";
+
+
     @Transactional
     public void activarSucursal(Long id) {
         Sucursal sucursal = repository.findById(id)
-            .orElseThrow(() -> new SucursalBusinessException("Sucursal no encontrada"));
+            .orElseThrow(() -> new SucursalBusinessException(MSG_SUCURSAL_NO_ENCONTRADA));
         if (Boolean.TRUE.equals(sucursal.getEstado())) {
-            throw new SucursalBusinessException("La sucursal ya está activa");
+            throw new SucursalBusinessException(MSG_SUCURSAL_YA_ACTIVA);
         }
         sucursal.setEstado(true);
         repository.save(sucursal);
@@ -38,9 +49,9 @@ public class SucursalService {
     @Transactional
     public void eliminar(Long id) {
         Sucursal sucursal = repository.findById(id)
-            .orElseThrow(() -> new SucursalBusinessException("Sucursal no encontrada"));
+            .orElseThrow(() -> new SucursalBusinessException(MSG_SUCURSAL_NO_ENCONTRADA));
         if (Boolean.FALSE.equals(sucursal.getEstado())) {
-            throw new SucursalBusinessException("No se puede eliminar una sucursal inactiva");
+            throw new SucursalBusinessException(MSG_SUCURSAL_INACTIVA);
         }
         sucursal.setEstado(false);
         repository.save(sucursal);
@@ -54,7 +65,7 @@ public class SucursalService {
         if (repository.findByNombreAndDireccionAndCiudadAndPais(
                 safeRequest.nombre(), safeRequest.direccion(), safeRequest.ciudad(), safeRequest.pais()
         ).isPresent()) {
-            throw new SucursalBusinessException("Ya existe una sucursal con los mismos datos clave");
+            throw new SucursalBusinessException(MSG_SUCURSAL_YA_EXISTE);
         }
         Sucursal sucursal = mapper.toEntity(safeRequest);
         sucursal.setEstado(true); // Por defecto activa
@@ -66,15 +77,15 @@ public class SucursalService {
         SucursalRequest safeRequest = sanitizeRequest(request);
         validateSucursalBusinessRules(safeRequest);
         Sucursal existente = repository.findById(id)
-                .orElseThrow(() -> new SucursalBusinessException("Sucursal no encontrada"));
+                .orElseThrow(() -> new SucursalBusinessException(MSG_SUCURSAL_NO_ENCONTRADA));
         if (Boolean.FALSE.equals(existente.getEstado())) {
-            throw new SucursalBusinessException("No se puede modificar una sucursal inactiva");
+            throw new SucursalBusinessException(MSG_SUCURSAL_NO_MODIFICAR_INACTIVA);
         }
         repository.findByNombreAndDireccionAndCiudadAndPais(
                 safeRequest.nombre(), safeRequest.direccion(), safeRequest.ciudad(), safeRequest.pais()
         ).ifPresent(otra -> {
             if (!otra.getIdSucursal().equals(id)) {
-                throw new SucursalBusinessException("Ya existe otra sucursal con los mismos datos clave");
+                throw new SucursalBusinessException(MSG_SUCURSAL_YA_EXISTE_OTRA);
             }
         });
         mapper.updateEntityFromRequest(safeRequest, existente);
@@ -89,7 +100,7 @@ public class SucursalService {
     @Transactional(readOnly = true)
     public SucursalDTO obtenerPorId(Long id) {
         return repository.findById(id).map(mapper::toDto)
-                .orElseThrow(() -> new RuntimeException("Sucursal no encontrada"));
+                .orElseThrow(() -> new RuntimeException(MSG_SUCURSAL_NO_ENCONTRADA_RUNTIME));
     }
 
 
@@ -98,14 +109,14 @@ public class SucursalService {
         // Validar formato de ciudad (solo letras y espacios)
         if (!request.ciudad().matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+")) {
             throw new SucursalBusinessException(
-                    "La ciudad solo puede contener letras y espacios"
+                    MSG_CIUDAD_FORMATO
             );
         }
 
         // Validar que el país sea válido (podría ser contra una lista de países)
         if (!esPaisValido(request.pais())) {
             throw new SucursalBusinessException(
-                    "El país especificado no es válido"
+                    MSG_PAIS_INVALIDO
             );
         }
 

@@ -97,10 +97,9 @@ public class PermisoEspecialService {
             throw new PermisoEspecialException("La fecha de inicio no puede ser posterior a la fecha fin");
         }
 
-        if (request.ventanaInicio() != null && request.ventanaFin() != null) {
-            if (request.ventanaInicio().isAfter(request.ventanaFin())) {
+        if (request.ventanaInicio() != null && request.ventanaFin() != null && request.ventanaInicio().isAfter(request.ventanaFin())) {
                 throw new PermisoEspecialException("La hora de inicio no puede ser posterior a la hora fin");
-            }
+
         }
 
         if (request.diasSemana().stream().anyMatch(d -> d < 0 || d > 6)) {

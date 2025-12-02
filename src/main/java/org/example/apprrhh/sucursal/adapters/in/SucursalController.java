@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,13 +29,13 @@ public class SucursalController {
     private final SucursalService service;
 
     @Operation(summary = "Crear sucursal", description = "Crea una nueva sucursal.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creado exitosamente"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "201", description = "Creado exitosamente")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PostMapping
     public ResponseEntity<SucursalDTO> crear(
             @RequestBody(description = "Datos de la sucursal a crear",
@@ -47,14 +46,14 @@ public class SucursalController {
     }
 
     @Operation(summary = "Actualizar sucursal", description = "Actualiza una sucursal existente.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizado exitosamente"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "Actualizado exitosamente")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PutMapping("/{id}")
     public ResponseEntity<SucursalDTO> actualizar(
             @Parameter(description = "Identificador de la sucursal a actualizar", required = true, example = "1")
@@ -67,12 +66,12 @@ public class SucursalController {
     }
 
     @Operation(summary = "Listar sucursales", description = "Lista todas las sucursales paginadas.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "OK")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @GetMapping
     public ResponseEntity<Page<SucursalDTO>> listar(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -80,13 +79,13 @@ public class SucursalController {
     }
 
     @Operation(summary = "Obtener sucursal por ID", description = "Obtiene una sucursal por su identificador.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "OK")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @GetMapping("/{id}")
     public ResponseEntity<SucursalDTO> obtener(
             @Parameter(description = "Identificador de la sucursal", required = true, example = "1")
@@ -95,11 +94,11 @@ public class SucursalController {
     }
 
     @Operation(summary = "Activar sucursal", description = "Activa una sucursal inactiva.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Sucursal activada"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "Sucursal activada")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "400", description = "Solicitud inválida")
-    })
+
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/activar")
     public ResponseEntity<Void> activarSucursal(@PathVariable Long id) {
@@ -109,11 +108,11 @@ public class SucursalController {
 
 
     @Operation(summary = "Eliminar sucursal", description = "Elimina lógicamente una sucursal (la marca como inactiva).")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Sucursal eliminada lógicamente"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "Sucursal eliminada lógicamente")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "400", description = "Solicitud inválida")
-    })
+
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {

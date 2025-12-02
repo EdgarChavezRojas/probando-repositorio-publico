@@ -13,5 +13,5 @@ public interface ComprobanteContableRepository {
     Page<ComprobanteContable> findAll(Pageable pageable);
     Page<ComprobanteContable> findByEstado(EstadoComprobante estado, Pageable pageable);
     Page<ComprobanteContable> findByFechaBetween(LocalDate desde, LocalDate hasta, Pageable pageable);
-    Page<ComprobanteContable> findByNomina_IdNomina(Long idNomina, Pageable pageable);
+    Page<ComprobanteContable> findByIdNomina(Long idNomina, Pageable pageable);
 }

@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -32,13 +31,13 @@ public class FlujoAprobacionController {
     private final FlujoAprobacionService service;
 
     @Operation(summary = "Crear flujo", description = "Crea un nuevo flujo de aprobación")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "201", description = "Creado")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+        @ApiResponse(responseCode = "401", description = "No autenticado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PostMapping
     public ResponseEntity<FlujoAprobacionDTO> create(
             @RequestBody(description = "Datos del flujo",
@@ -49,25 +48,25 @@ public class FlujoAprobacionController {
     }
 
     @Operation(summary = "Listar flujos", description = "Lista paginada de flujos de aprobación")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "OK")
+        @ApiResponse(responseCode = "401", description = "No autenticado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @GetMapping
     public ResponseEntity<Page<FlujoAprobacionDTO>> listar(@Parameter(description = "Parámetros de paginación") Pageable pageable) {
         return ResponseEntity.ok(service.listar(pageable));
     }
 
     @Operation(summary = "Eliminar flujo", description = "Elimina un flujo por ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Eliminado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "204", description = "Eliminado")
+        @ApiResponse(responseCode = "401", description = "No autenticado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@Parameter(description = "ID del flujo", required = true) @PathVariable Long id) {
         service.delete(id);
@@ -75,14 +74,14 @@ public class FlujoAprobacionController {
     }
 
     @Operation(summary = "Cambiar estado", description = "Activa o desactiva un flujo de aprobación")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
+
+        @ApiResponse(responseCode = "200", description = "Actualizado")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+        @ApiResponse(responseCode = "401", description = "No autenticado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PatchMapping("/{id}/estado")
     public ResponseEntity<FlujoAprobacionDTO> cambiarEstado(
             @Parameter(description = "ID del flujo", required = true) @PathVariable Long id,
@@ -91,27 +90,26 @@ public class FlujoAprobacionController {
     }
 
     @Operation(summary = "Obtener flujo por ID", description = "Obtiene un flujo de aprobación por su ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+        @ApiResponse(responseCode = "200", description = "OK")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
+        @ApiResponse(responseCode = "401", description = "No autenticado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @GetMapping("/{id}")
     public ResponseEntity<FlujoAprobacionDTO> obtenerPorId(@Parameter(description = "ID del flujo", required = true) @PathVariable Long id) {
         return ResponseEntity.ok(service.obtenerPorId(id));
     }
 
     @Operation(summary = "Actualizar flujo", description = "Actualiza los datos de un flujo de aprobación")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "Actualizado")
+        @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+        @ApiResponse(responseCode = "404", description = "No encontrado")
+        @ApiResponse(responseCode = "401", description = "No autenticado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @PutMapping("/{id}")
     public ResponseEntity<FlujoAprobacionDTO> actualizar(
             @Parameter(description = "ID del flujo", required = true) @PathVariable Long id,

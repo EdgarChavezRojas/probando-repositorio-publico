@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,11 +34,11 @@ public class RecomendacionCursoController {
     private final RecomendacionCursoService service;
 
     @Operation(summary = "Crear recomendación", description = "Crea una nueva recomendación de curso")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "201", description = "Creada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<RecomendacionCursoDTO> crear(
             @RequestBody(description = "Datos de la recomendación",
@@ -50,11 +49,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Recomendar usando IA", description = "Genera una recomendación automática")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/recomendar")
     public ResponseEntity<RecomendacionCursoDTO> recomendar(
             @RequestBody(description = "Parámetros para recomendación",
@@ -66,11 +65,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Actualizar recomendación", description = "Actualiza una recomendación existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "Actualizada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public ResponseEntity<RecomendacionCursoDTO> actualizar(
             @Parameter(description = "ID de la recomendación", required = true)
@@ -84,11 +83,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Eliminar recomendación", description = "Elimina una recomendación por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "204", description = "Eliminada")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @Parameter(description = "ID de la recomendación", required = true)
@@ -98,11 +97,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Listar recomendaciones", description = "Lista paginada de recomendaciones")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<RecomendacionCursoDTO>> listar(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -110,11 +109,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Listar por empleado", description = "Lista recomendaciones por empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}")
     public ResponseEntity<Page<RecomendacionCursoDTO>> listarPorEmpleado(
             @Parameter(description = "ID del empleado", required = true)
@@ -123,11 +122,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Listar por curso", description = "Lista recomendaciones por curso")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/curso/{idCurso}")
     public ResponseEntity<Page<RecomendacionCursoDTO>> listarPorCurso(
             @Parameter(description = "ID del curso", required = true)
@@ -136,11 +135,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Listar por modelo", description = "Lista recomendaciones por modelo de IA")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/modelo/{idModelo}")
     public ResponseEntity<Page<RecomendacionCursoDTO>> listarPorModelo(
             @Parameter(description = "ID del modelo", required = true)
@@ -149,22 +148,22 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Top cursos por duración", description = "Devuelve los cursos más recomendados por duración")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/top-cursos")
     public ResponseEntity<List<CursoDuracionDTO>> topCursosPorDuracion() {
         return ResponseEntity.ok(service.topCursosPorDuracion());
     }
 
     @Operation(summary = "Actualizar decisión", description = "Acepta o rechaza una recomendación")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PatchMapping("/{id}/decision")
     public ResponseEntity<RecomendacionCursoDTO> decision(
             @Parameter(description = "ID de la recomendación", required = true)
@@ -175,11 +174,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Filtrar por duración", description = "Filtra recomendaciones por rango de duración")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/duracion")
     public ResponseEntity<Page<RecomendacionCursoDTO>> porDuracion(
             @Parameter(description = "Duración mínima en horas", example = "1")
@@ -191,11 +190,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Filtrar por periodo", description = "Filtra recomendaciones por rango de fechas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/periodo")
     public ResponseEntity<Page<RecomendacionCursoDTO>> porPeriodo(
             @Parameter(description = "Fecha desde (YYYY-MM-DD)", example = "2024-01-01")
@@ -207,11 +206,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Aceptadas por empleado", description = "Lista recomendaciones aceptadas de un empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/aceptadas/{idEmpleado}")
     public ResponseEntity<Page<RecomendacionCursoDTO>> aceptadas(
             @Parameter(description = "ID del empleado", required = true)
@@ -220,11 +219,11 @@ public class RecomendacionCursoController {
     }
 
     @Operation(summary = "Rechazadas", description = "Lista recomendaciones rechazadas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/rechazadas")
     public ResponseEntity<Page<RecomendacionCursoDTO>> rechazadas(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {

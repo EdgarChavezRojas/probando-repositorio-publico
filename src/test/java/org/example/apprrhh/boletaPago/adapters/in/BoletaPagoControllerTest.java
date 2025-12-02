@@ -9,15 +9,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
-import java.util.Optional;
+
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -149,6 +148,26 @@ class BoletaPagoControllerTest {
         verify(service).actualizar(eq(1L), any(BoletaPagoRequest.class));
     }
 
+    @Test
+    void exportarPDF_DeberiaRetornarPDF() throws Exception {
+        byte[] pdfBytes = new byte[]{1, 2, 3, 4, 5};
+        when(service.exportarPDF(1L)).thenReturn(pdfBytes);
 
+        mockMvc.perform(get("/api/boleta-pago/1/pdf"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/pdf"))
+                .andExpect(content().bytes(pdfBytes));
 
+        verify(service).exportarPDF(1L);
+    }
+
+    @Test
+    void exportarPDF_DeberiaRetornar404SiNoExiste() throws Exception {
+        when(service.exportarPDF(99L)).thenThrow(new RuntimeException("No existe boleta"));
+
+        mockMvc.perform(get("/api/boleta-pago/99/pdf"))
+                .andExpect(status().isInternalServerError());
+
+        verify(service).exportarPDF(99L);
+    }
 }

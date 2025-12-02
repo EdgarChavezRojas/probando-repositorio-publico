@@ -13,8 +13,8 @@ public interface EgresoEmpleadoRepository {
     void deleteById(Long id);
     Page<EgresoEmpleado> findAll(Pageable pageable);
 
-    // filtros avanzados
-    Page<EgresoEmpleado> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable);
+
+    Page<EgresoEmpleado> findByIdEmpleado(Long idEmpleado, Pageable pageable);
     Page<EgresoEmpleado> findByPeriodo(String periodo, Pageable pageable);
     Page<EgresoEmpleado> findByEstado(String estado, Pageable pageable);
     List<ConsolidadoEgresoDTO> obtenerConsolidadoPorPeriodo(String periodo);

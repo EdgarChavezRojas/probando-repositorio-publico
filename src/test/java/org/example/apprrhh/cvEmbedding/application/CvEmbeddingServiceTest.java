@@ -22,6 +22,8 @@ class CvEmbeddingServiceTest {
     private CvEmbeddingRepository repository;
     @Mock
     private CvRepository cvRepository;
+    @Mock
+    private CvEmbeddingGenerator generator;
     @InjectMocks
     private CvEmbeddingService service;
 
@@ -31,121 +33,37 @@ class CvEmbeddingServiceTest {
     }
 
     @Test
-    void generarEmbeddingAsync_deberiaCrearNuevoEmbeddingSiNoExiste() {
-        Cv cv = mock(Cv.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash1");
-        when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.empty());
-        when(repository.save(any())).thenReturn(mock(CvEmbedding.class));
-        service.generarEmbeddingAsync(1L, "modelo");
-        verify(repository).save(any(CvEmbedding.class));
-    }
-
-    @Test
-    void generarEmbeddingAsync_noRegeneraSiHashIgual() {
-        Cv cv = mock(Cv.class);
-        CvEmbedding emb = mock(CvEmbedding.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash1");
-        when(emb.getCvHashSha256()).thenReturn("hash1");
-        when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        assertThrows(CvEmbeddingService.SkipEmbedding.class, () -> service.generarEmbeddingAsync(1L, "modelo"));
-        verify(repository, never()).save(any());
-        verify(repository, never()).deleteById(anyLong());
-    }
-
-    @Test
-    void generarEmbeddingAsync_regeneraSiHashDistinto() {
-        Cv cv = mock(Cv.class);
-        CvEmbedding emb = mock(CvEmbedding.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash2");
-        when(emb.getCvHashSha256()).thenReturn("hash1");
-        when(emb.getIdEmbedding()).thenReturn(5L);
-        when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        when(repository.save(any())).thenReturn(mock(CvEmbedding.class));
-        service.generarEmbeddingAsync(1L, "modelo");
-        verify(repository).deleteById(5L);
-        verify(repository).save(any(CvEmbedding.class));
-    }
-
-    @Test
-    void generarEmbeddingAsync_lanzaExcepcionSiCvNoExiste() {
-        when(cvRepository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> service.generarEmbeddingAsync(1L, "modelo"));
-    }
-
-    @Test
-    void regenerarEmbeddings_conModelo_regeneraSiHashDistinto() {
-        Cv cv = mock(Cv.class);
-        CvEmbedding emb = mock(CvEmbedding.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash2");
-        when(emb.getCvHashSha256()).thenReturn("hash1");
-        when(emb.getIdEmbedding()).thenReturn(5L);
-        when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        when(repository.save(any())).thenReturn(mock(CvEmbedding.class));
-        CvEmbeddingService spyService = spy(service);
-        doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
-        spyService.regenerarEmbeddings(1L, "modelo");
-        verify(repository).deleteById(5L);
-        verify(spyService).generarEmbeddingAsync(1L, "modelo");
-    }
-
-    @Test
-    void regenerarEmbeddings_conModelo_noRegeneraSiHashIgual() {
-        Cv cv = mock(Cv.class);
-        CvEmbedding emb = mock(CvEmbedding.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash1");
-        when(emb.getCvHashSha256()).thenReturn("hash1");
-        when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.of(emb));
-        CvEmbeddingService spyService = spy(service);
-        doNothing().when(spyService).generarEmbeddingAsync(anyLong(), anyString());
-        spyService.regenerarEmbeddings(1L, "modelo");
-        verify(repository, never()).deleteById(anyLong());
-        verify(spyService, never()).generarEmbeddingAsync(anyLong(), anyString());
-    }
-
-    @Test
-    void regenerarEmbeddings_conModelo_generaSiNoExiste() {
-        Cv cv = mock(Cv.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash1");
-        when(repository.findByCvIdAndModelo(1L, "modelo")).thenReturn(Optional.empty());
-        CvEmbeddingService spyService = spy(service);
-        doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
-        spyService.regenerarEmbeddings(1L, "modelo");
-        verify(spyService).generarEmbeddingAsync(1L, "modelo");
+    void regenerarEmbeddings_conModelo_llamaGenerador() {
+        when(cvRepository.existsById(1L)).thenReturn(true);
+        service.regenerarEmbeddings(1L, "modelo");
+        verify(generator).generarEmbeddingAsync(1L, "modelo");
     }
 
     @Test
     void regenerarEmbeddings_sinModelo_listaVacia_generaNuevo() {
-        Cv cv = mock(Cv.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash1");
+        when(cvRepository.existsById(1L)).thenReturn(true);
         when(repository.findByCvId(1L)).thenReturn(List.of());
-        CvEmbeddingService spyService = spy(service);
-        doNothing().when(spyService).generarEmbeddingAsync(1L, null);
-        spyService.regenerarEmbeddings(1L, null);
-        verify(spyService).generarEmbeddingAsync(1L, null);
+        service.regenerarEmbeddings(1L, null);
+        verify(generator).generarEmbeddingAsync(1L, null);
     }
 
     @Test
-    void regenerarEmbeddings_sinModelo_listaConEmbeddings_regeneraSiHashDistinto() {
-        Cv cv = mock(Cv.class);
-        CvEmbedding emb = mock(CvEmbedding.class);
-        when(cvRepository.findById(1L)).thenReturn(Optional.of(cv));
-        when(cv.getHashSha256()).thenReturn("hash2");
-        when(emb.getCvHashSha256()).thenReturn("hash1");
-        when(emb.getIdEmbedding()).thenReturn(5L);
-        when(emb.getModelo()).thenReturn("modelo");
-        when(repository.findByCvId(1L)).thenReturn(List.of(emb));
-        CvEmbeddingService spyService = spy(service);
-        doNothing().when(spyService).generarEmbeddingAsync(1L, "modelo");
-        spyService.regenerarEmbeddings(1L, null);
-        verify(repository).deleteById(5L);
-        verify(spyService).generarEmbeddingAsync(1L, "modelo");
+    void regenerarEmbeddings_sinModelo_listaConEmbeddings_regeneraTodos() {
+        when(cvRepository.existsById(1L)).thenReturn(true);
+        CvEmbedding emb1 = mock(CvEmbedding.class);
+        CvEmbedding emb2 = mock(CvEmbedding.class);
+        when(emb1.getModelo()).thenReturn("modelo1");
+        when(emb2.getModelo()).thenReturn("modelo2");
+        when(repository.findByCvId(1L)).thenReturn(List.of(emb1, emb2));
+        service.regenerarEmbeddings(1L, null);
+        verify(generator).generarEmbeddingAsync(1L, "modelo1");
+        verify(generator).generarEmbeddingAsync(1L, "modelo2");
+    }
+
+    @Test
+    void regenerarEmbeddings_lanzaExcepcionSiNoExisteCv() {
+        when(cvRepository.existsById(1L)).thenReturn(false);
+        assertThrows(IllegalArgumentException.class, () -> service.regenerarEmbeddings(1L, "modelo"));
     }
 
     @Test

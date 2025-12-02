@@ -9,7 +9,6 @@ import org.example.apprrhh.pagoPersonal.domain.PagoPersonalRepository;
 import org.example.apprrhh.pagoPersonal.infrastructure.PagoPersonalException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.context.ApplicationEventPublisher;

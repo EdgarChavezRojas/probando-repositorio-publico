@@ -9,7 +9,11 @@ import org.example.apprrhh.LogSistema.domain.LogSistema;
 import org.example.apprrhh.LogSistema.domain.LogSistemaRepository;
 import org.example.apprrhh.LogSistema.infrastructure.LogSistemaException;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,30 +25,15 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class LogSistemaService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(LogSistemaService.class);
+
     private final LogSistemaRepository repo;
     private final LogSistemaMapper mapper;
+    private LogSistemaService self; // Proxy para llamadas transaccionales internas
 
-    /**
-     * Sanitiza los campos String de LogSistemaRequest y devuelve un nuevo request seguro.
-     */
-    private LogSistemaRequest sanitizeRequest(LogSistemaRequest request) {
-        String safeNivel = ValidationUtils.sanitizeXSS(request.nivel());
-        String safeModulo = ValidationUtils.sanitizeXSS(request.modulo());
-        String safeMensaje = ValidationUtils.sanitizeXSS(request.mensaje());
-        String safeUsuario = request.usuarioAfectedado() != null ? ValidationUtils.sanitizeXSS(request.usuarioAfectedado()) : null;
-        String safeRequestId = request.requestId() != null ? ValidationUtils.sanitizeXSS(request.requestId()) : null;
-        String safeStacktrace = request.stacktrace() != null ? ValidationUtils.sanitizeXSS(request.stacktrace()) : null;
-        String safeEndpoint = request.endpoint() != null ? ValidationUtils.sanitizeXSS(request.endpoint()) : null;
-        return LogSistemaRequest.builder()
-                .nivel(safeNivel)
-                .modulo(safeModulo)
-                .mensaje(safeMensaje)
-                .usuarioAfectedado(safeUsuario)
-                .requestId(safeRequestId)
-                .stacktrace(safeStacktrace)
-                .fecha(request.fecha())
-                .endpoint(safeEndpoint)
-                .build();
+    @Autowired
+    public void setSelf(@Lazy LogSistemaService self) {
+        this.self = self;
     }
 
     @Transactional
@@ -93,14 +82,17 @@ public class LogSistemaService {
     }
     @Transactional
     public void registrarError(Exception ex, HttpServletRequest request, String modulo) {
-        System.out.println("[DEBUG] Entrando a registrarError en LogSistemaService");
+        LOGGER.debug("Entrando a registrarError en LogSistemaService");
         String usuario = null;
         try {
             var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.isAuthenticated()) {
                 usuario = auth.getName();
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            // Se ignora la excepción porque el usuario autenticado es opcional para el log de errores
+            LOGGER.debug("No se pudo obtener el usuario autenticado", e);
+        }
         String requestId = request != null ? request.getHeader("X-Request-Id") : null;
         String stackTrace = getStackTrace(ex);
         String endpoint = request != null ? request.getRequestURI() : null;
@@ -114,7 +106,7 @@ public class LogSistemaService {
                 .fecha(java.time.LocalDateTime.now())
                 .endpoint(endpoint)
                 .build();
-        crear(logRequest);
+        self.crear(logRequest); // Usar proxy para evitar problemas con transacciones
     }
 
     public String getStackTrace(Throwable ex) {
@@ -122,5 +114,27 @@ public class LogSistemaService {
         java.io.PrintWriter pw = new java.io.PrintWriter(sw);
         ex.printStackTrace(pw);
         return sw.toString();
+    }
+    /**
+     * Sanitiza los campos String de LogSistemaRequest y devuelve un nuevo request seguro.
+     */
+    private LogSistemaRequest sanitizeRequest(LogSistemaRequest request) {
+        String safeNivel = ValidationUtils.sanitizeXSS(request.nivel());
+        String safeModulo = ValidationUtils.sanitizeXSS(request.modulo());
+        String safeMensaje = ValidationUtils.sanitizeXSS(request.mensaje());
+        String safeUsuario = request.usuarioAfectedado() != null ? ValidationUtils.sanitizeXSS(request.usuarioAfectedado()) : null;
+        String safeRequestId = request.requestId() != null ? ValidationUtils.sanitizeXSS(request.requestId()) : null;
+        String safeStacktrace = request.stacktrace() != null ? ValidationUtils.sanitizeXSS(request.stacktrace()) : null;
+        String safeEndpoint = request.endpoint() != null ? ValidationUtils.sanitizeXSS(request.endpoint()) : null;
+        return LogSistemaRequest.builder()
+                .nivel(safeNivel)
+                .modulo(safeModulo)
+                .mensaje(safeMensaje)
+                .usuarioAfectedado(safeUsuario)
+                .requestId(safeRequestId)
+                .stacktrace(safeStacktrace)
+                .fecha(request.fecha())
+                .endpoint(safeEndpoint)
+                .build();
     }
 }

@@ -47,7 +47,7 @@ public class HistorialAntiguedadEmpService {
 
     @Transactional(readOnly = true)
     public Page<HistorialAntiguedadEmpDTO> listarPorEmpleado(Long idEmpleado, Pageable pageable) {
-        return repository.findByEmpleado_IdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
+        return repository.findByEmpleadoId(idEmpleado, pageable).map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
@@ -70,18 +70,22 @@ public class HistorialAntiguedadEmpService {
     @Transactional
     public void eliminar(Long id) {
         if (!repository.existsById(id))
-            throw new HistorialAntiguedadEmpException("No existe historial con ID " + id);
+            throw new HistorialAntiguedadEmpException("No existe historial con ID %d".formatted(id));
         repository.deleteById(id);
     }
 
 
     @Transactional(readOnly = true)
     public byte[] generarReportePorEmpleado(Long idEmpleado) {
-        List<HistorialAntiguedadEmp> historial = repository.findByEmpleado_IdEmpleado(idEmpleado, Pageable.unpaged()).getContent();
+        List<HistorialAntiguedadEmp> historial = repository.findByEmpleadoId(idEmpleado, Pageable.unpaged()).getContent();
         if (historial.isEmpty()) {
-            throw new HistorialAntiguedadEmpException("No hay historial para el empleado con ID " + idEmpleado);
+            throw new HistorialAntiguedadEmpException("No hay historial para el empleado con ID %d".formatted(idEmpleado));
         }
+        return generarPdfHistorialAntiguedad(idEmpleado, historial);
+    }
 
+    // Método extraído para facilitar el test y el mockeo
+    private byte[] generarPdfHistorialAntiguedad(Long idEmpleado, List<HistorialAntiguedadEmp> historial) {
         try (PDDocument doc = new PDDocument(); ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             PDPage page = new PDPage(PDRectangle.A4);
             doc.addPage(page);
@@ -91,14 +95,12 @@ public class HistorialAntiguedadEmpService {
             content.beginText();
             content.setLeading(14.5f);
             content.newLineAtOffset(50, 750);
-            content.showText("Reporte de Antigüedad - Empleado " + idEmpleado);
+            content.showText("Reporte de Antigüedad - Empleado %d".formatted(idEmpleado));
             content.newLine();
 
             content.setFont(PDType1Font.HELVETICA, 12);
             for (HistorialAntiguedadEmp h : historial) {
-                content.showText("Periodo: " + h.getPeriodo() +
-                        " | Años: " + h.getAniosCalc() +
-                        " | %: " + h.getPorcentajeAplicado());
+                content.showText("Periodo: %s | Años: %d | %%: %s".formatted(h.getPeriodo(), h.getAniosCalc(), h.getPorcentajeAplicado()));
                 content.newLine();
             }
 
@@ -108,13 +110,13 @@ public class HistorialAntiguedadEmpService {
             doc.save(baos);
             return baos.toByteArray();
         } catch (Exception e) {
-            throw new HistorialAntiguedadEmpException("Error al generar PDF: " + e.getMessage());
+            throw new HistorialAntiguedadEmpException("Error al generar PDF: %s".formatted(e.getMessage()));
         }
     }
     @Transactional
     public ResumenAntiguedadDTO obtenerResumenEmpleado(Long idEmpleado) {
         ResumenAntiguedadDTO resumen = repository.obtenerResumenPorEmpleado(idEmpleado)
-                .orElseThrow(() -> new HistorialAntiguedadEmpException("No existe historial para el empleado " + idEmpleado));
+                .orElseThrow(() -> new HistorialAntiguedadEmpException("No existe historial para el empleado %d".formatted(idEmpleado)));
 
         List<BigDecimal> porcentajes = repository.findUltimoPorcentajeByEmpleado(idEmpleado);
         BigDecimal ultimoPorcentaje = porcentajes.isEmpty() ? BigDecimal.ZERO : porcentajes.getFirst();
@@ -135,10 +137,9 @@ public class HistorialAntiguedadEmpService {
         if (request.porcentajeAplicado().compareTo(java.math.BigDecimal.ZERO) < 0) {
             throw new HistorialAntiguedadEmpException("El porcentaje aplicado no puede ser negativo");
         }
-        if (repository.existsByEmpleado_IdEmpleadoAndPeriodo(request.idEmpleado(), request.periodo())) {
+        if (repository.existsByEmpleadoIdAndPeriodo(request.idEmpleado(), request.periodo())) {
             throw new HistorialAntiguedadEmpException(
-                    "Ya existe un registro para el empleado " + request.idEmpleado() +
-                            " en el período " + request.periodo()
+                    "Ya existe un registro para el empleado %d en el período %s".formatted(request.idEmpleado(), request.periodo())
             );
         }
     }

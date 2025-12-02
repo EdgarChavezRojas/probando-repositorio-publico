@@ -1,6 +1,5 @@
 package org.example.apprrhh.optimTurnos.application.mapper;
 
-import org.example.apprrhh.modeloIA.domain.ModeloIA;
 import org.example.apprrhh.optimTurnos.application.dto.OptimTurnosDTO;
 import org.example.apprrhh.optimTurnos.application.dto.OptimTurnosRequest;
 import org.example.apprrhh.optimTurnos.domain.OptimTurnos;

@@ -115,7 +115,7 @@ class EmpleadoFeatureServiceTest {
     void obtenerUltimoValor_deberiaRetornarDTO() {
         EmpleadoFeature entity = mock(EmpleadoFeature.class);
         EmpleadoFeatureDTO dto = mock(EmpleadoFeatureDTO.class);
-        when(repository.findTopById_IdEmpleadoAndId_IdFeatureOrderByTsDesc(1L, 2L)).thenReturn(Optional.of(entity));
+        when(repository.findLatestByEmpleadoIdAndFeatureId(1L, 2L)).thenReturn(Optional.of(entity));
         when(mapper.toDTO(entity)).thenReturn(dto);
         Optional<EmpleadoFeatureDTO> result = service.obtenerUltimoValor(1L, 2L);
         assertTrue(result.isPresent());
@@ -124,7 +124,7 @@ class EmpleadoFeatureServiceTest {
 
     @Test
     void obtenerUltimoValor_deberiaRetornarVacioSiNoExiste() {
-        when(repository.findTopById_IdEmpleadoAndId_IdFeatureOrderByTsDesc(1L, 2L)).thenReturn(Optional.empty());
+        when(repository.findLatestByEmpleadoIdAndFeatureId(1L, 2L)).thenReturn(Optional.empty());
         Optional<EmpleadoFeatureDTO> result = service.obtenerUltimoValor(1L, 2L);
         assertTrue(result.isEmpty());
     }
@@ -137,7 +137,7 @@ class EmpleadoFeatureServiceTest {
         Page<EmpleadoFeature> page = new PageImpl<>(List.of(entity));
         LocalDateTime desde = LocalDateTime.now().minusDays(10);
         LocalDateTime hasta = LocalDateTime.now();
-        when(repository.findById_IdEmpleadoAndTsBetween(1L, desde, hasta, pageable)).thenReturn(page);
+        when(repository.findByEmpleadoIdAndTimestampBetween(1L, desde, hasta, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<EmpleadoFeatureDTO> result = service.filtrarPorEmpleadoYFechas(1L, desde, hasta, pageable);
         assertEquals(1, result.getTotalElements());
@@ -150,7 +150,7 @@ class EmpleadoFeatureServiceTest {
         EmpleadoFeature entity = mock(EmpleadoFeature.class);
         EmpleadoFeatureDTO dto = mock(EmpleadoFeatureDTO.class);
         Page<EmpleadoFeature> page = new PageImpl<>(List.of(entity));
-        when(repository.findById_IdEmpleado(1L, pageable)).thenReturn(page);
+        when(repository.findByEmpleadoId(1L, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<EmpleadoFeatureDTO> result = service.listarPorEmpleado(1L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -170,7 +170,7 @@ class EmpleadoFeatureServiceTest {
         EmpleadoFeature entity = mock(EmpleadoFeature.class);
         EmpleadoFeatureDTO dto = mock(EmpleadoFeatureDTO.class);
         Page<EmpleadoFeature> page = new PageImpl<>(List.of(entity));
-        when(repository.findById_IdFeature(2L, pageable)).thenReturn(page);
+        when(repository.findByFeatureId(2L, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<EmpleadoFeatureDTO> result = service.listarPorFeature(2L, pageable);
         assertEquals(1, result.getTotalElements());

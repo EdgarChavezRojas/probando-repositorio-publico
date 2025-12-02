@@ -8,8 +8,6 @@ import org.example.apprrhh.egresoEmpleado.application.dto.ConsolidadoEgresoDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
-
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,7 +53,7 @@ public class BoletaEgresoRepositoryAdapter implements BoletaEgresoRepository {
     }
 
     @Override
-    public boolean existsById_IdBoletaAndId_IdEgreso(Long idBoleta, Long idEgreso) {
+    public boolean existsByIdIdBoletaAndIdIdEgreso(Long idBoleta, Long idEgreso) {
         return jpa.existsByIdBoletaEgreso_IdBoletaAndIdBoletaEgreso_IdEgreso(idBoleta, idEgreso);
     }
 
@@ -65,7 +63,7 @@ public class BoletaEgresoRepositoryAdapter implements BoletaEgresoRepository {
     }
 
     @Override
-    public List<BoletaEgreso> findById_IdBoleta(Long idBoletaPago) {
+    public List<BoletaEgreso> findByIdIdBoleta(Long idBoletaPago) {
         return jpa.findByBoletaPago_IdBoletaPago(idBoletaPago);
     }
 }

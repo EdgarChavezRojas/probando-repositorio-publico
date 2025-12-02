@@ -47,18 +47,18 @@ public class EmpleadoFeatureService {
     }
     @Transactional(readOnly = true)
     public Optional<EmpleadoFeatureDTO> obtenerUltimoValor(Long idEmpleado, Long idFeature) {
-        return repository.findTopById_IdEmpleadoAndId_IdFeatureOrderByTsDesc(idEmpleado, idFeature).map(mapper::toDTO);
+        return repository.findLatestByEmpleadoIdAndFeatureId(idEmpleado, idFeature).map(mapper::toDTO);
     }
     @Transactional(readOnly = true)
     public Page<EmpleadoFeatureDTO> filtrarPorEmpleadoYFechas(Long idEmpleado, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
-        return repository.findById_IdEmpleadoAndTsBetween(idEmpleado, desde, hasta, pageable).map(mapper::toDTO);
+        return repository.findByEmpleadoIdAndTimestampBetween(idEmpleado, desde, hasta, pageable).map(mapper::toDTO);
     }
     @Transactional(readOnly = true)
     public Page<EmpleadoFeatureDTO> listarPorEmpleado(Long idEmpleado, Pageable pageable) {
         if (idEmpleado == null || idEmpleado <= 0) {
             throw new EmpleadoFeatureException("El idEmpleado debe ser válido");
         }
-        return repository.findById_IdEmpleado(idEmpleado, pageable).map(mapper::toDTO);
+        return repository.findByEmpleadoId(idEmpleado, pageable).map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
@@ -66,7 +66,7 @@ public class EmpleadoFeatureService {
         if (idFeature == null || idFeature <= 0) {
             throw new EmpleadoFeatureException("El idFeature debe ser válido");
         }
-        return repository.findById_IdFeature(idFeature, pageable).map(mapper::toDTO);
+        return repository.findByFeatureId(idFeature, pageable).map(mapper::toDTO);
     }
     @Transactional
     public EmpleadoFeatureDTO actualizar(Long idEmpleado, Long idFeature, EmpleadoFeatureRequest request) {
@@ -86,7 +86,7 @@ public class EmpleadoFeatureService {
         try {
             objectMapper.readTree(request.valorJson());
         } catch (Exception e) {
-            throw new EmpleadoFeatureException("El valor JSON no es válido: " + e.getMessage());
+            throw new EmpleadoFeatureException("El valor JSON no es válido: %s".formatted(e.getMessage()));
         }
     }
 }

@@ -11,10 +11,10 @@ public interface IngresoEmpleadoRepository {
     void deleteById(Long id);
     Page<IngresoEmpleado> findAll(Pageable pageable);
 
-    // ✅ métodos requeridos
-    Page<IngresoEmpleado> findByEmpleado_IdEmpleado(Long idEmpleado, Pageable pageable);
+
+    Page<IngresoEmpleado> findByEmpleadoId(Long idEmpleado, Pageable pageable);
     Page<IngresoEmpleado> findByPeriodo(String periodo, Pageable pageable);
-    Optional<IngresoEmpleado> findByEmpleado_IdEmpleadoAndPeriodoAndTipoIngreso_IdTipoIng(Long idEmpleado, String periodo, Long idTipoIng);
+    Optional<IngresoEmpleado> findByEmpleadoIdAndPeriodoAndTipoIngresoId(Long idEmpleado, String periodo, Long idTipoIng);
 
 
 

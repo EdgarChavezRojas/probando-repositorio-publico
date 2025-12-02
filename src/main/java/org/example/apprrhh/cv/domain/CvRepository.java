@@ -16,4 +16,5 @@ public interface CvRepository {
     List<Cv> findByCandidatoId(Long idCandidato);
     Optional<Cv> findActivoByCandidatoId(Long idCandidato);
     boolean existsByCandidatoIdAndHashSha256(Long idCandidato, String hash);
+    boolean existsById(Long id);
 }

@@ -9,6 +9,7 @@ import org.example.apprrhh.cv.application.dto.CvSearchHit;
 import org.example.apprrhh.cv.application.mapper.CvMapper;
 import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
+import org.example.apprrhh.cvEmbedding.application.CvEmbeddingGenerator;
 import org.example.apprrhh.cvEmbedding.application.CvEmbeddingService;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
 import org.example.apprrhh.shared.application.BaseFileService;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -32,13 +34,21 @@ public class CvService extends BaseFileService {
     private final CandidatoRepository candidatoRepository;
     private final CvMapper mapper;
     private final CvEmbeddingService embeddingService;
+    private final CvEmbeddingGenerator embeddingGenerator;
     private final CvEmbeddingRepository embeddingRepository;
 
     private static final Path STORAGE_ROOT = Path.of("data", "cvs");
 
+    private static final String ERR_CANDIDATO_NO_ENCONTRADO = "Candidato no encontrado";
+    private static final String ERR_CV_NO_ENCONTRADO = "CV no encontrado";
+    private static final String ERR_CV_ACTIVO_NO_ENCONTRADO = "No existe CV activo para el candidato";
+    private static final String ERR_ARCHIVO_YA_EXISTE = "El archivo ya existe para este candidato";
+    private static final String ERR_ALMACENANDO_ARCHIVO = "Error almacenando archivo: ";
+    private static final String ERR_ACTUALIZANDO_PDF = "Error actualizando el archivo PDF: ";
+
     @Override
     protected String generarNombreSeguro(Long entityId, int version) {
-        return "cv-cand-" + entityId + "-v" + version + ".pdf";
+        return "cv-cand-%d-v%d.pdf".formatted(entityId, version);
     }
 
     @Override
@@ -51,7 +61,7 @@ public class CvService extends BaseFileService {
         validarParametrosBasicos(idCandidato, file);
 
         var candidato = candidatoRepository.findById(idCandidato)
-                .orElseThrow(() -> new IllegalArgumentException("Candidato no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CANDIDATO_NO_ENCONTRADO));
 
         int nuevaVersion = obtenerNuevaVersion(idCandidato);
         Path destino = null;
@@ -67,21 +77,21 @@ public class CvService extends BaseFileService {
             desactivarCvAnterior(idCandidato);
 
             Cv entity = crearEntidadCv(candidato, destino, nuevaVersion, hash, file.getOriginalFilename());
-            embeddingService.generarEmbeddingAsync(entity.getIdCv(), modelo);
+            embeddingGenerator.generarEmbeddingAsync(entity.getIdCv(), modelo);
 
             return mapper.toDTO(entity);
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
             limpiarArchivo(destino);
-            throw new IllegalArgumentException("Error almacenando archivo: " + e.getMessage());
+            throw new IllegalArgumentException(ERR_ALMACENANDO_ARCHIVO + e.getMessage());
         }
     }
 
     @Transactional(readOnly = true)
     public CvDTO obtener(Long id, boolean includePdf) {
         var dto = cvRepository.findById(id).map(mapper::toDTO)
-                .orElseThrow(() -> new IllegalArgumentException("CV no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CV_NO_ENCONTRADO));
         return includePdf ? enrichWithPdf(dto) : dto;
     }
 
@@ -95,7 +105,7 @@ public class CvService extends BaseFileService {
     public CvDTO obtenerActivoPorCandidato(Long idCandidato, boolean includePdf) {
         var dto = cvRepository.findActivoByCandidatoId(idCandidato)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new IllegalArgumentException("No existe CV activo para el candidato"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CV_ACTIVO_NO_ENCONTRADO));
         return includePdf ? enrichWithPdf(dto) : dto;
     }
 
@@ -110,14 +120,14 @@ public class CvService extends BaseFileService {
     @Transactional(readOnly = true)
     public Path obtenerRutaArchivo(Long idCv) {
         var cv = cvRepository.findById(idCv)
-                .orElseThrow(() -> new IllegalArgumentException("CV no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CV_NO_ENCONTRADO));
         return Path.of(cv.getRutaArchivo());
     }
 
     @Transactional
     public void eliminar(Long id) {
         var cv = cvRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("CV no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CV_NO_ENCONTRADO));
 
         embeddingService.eliminarEmbeddingsPorCv(id);
         limpiarArchivo(Path.of(cv.getRutaArchivo()));
@@ -126,14 +136,14 @@ public class CvService extends BaseFileService {
     @Transactional(readOnly = true)
     public void reprocesarEmbeddings(Long idCv, String modelo) {
         cvRepository.findById(idCv)
-                .orElseThrow(() -> new IllegalArgumentException("CV no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CV_NO_ENCONTRADO));
         embeddingService.regenerarEmbeddings(idCv, modelo);
     }
 
     @Transactional
     public CvDTO actualizarConArchivo(Long idCv, MultipartFile file) {
         var cv = cvRepository.findById(idCv)
-                .orElseThrow(() -> new IllegalArgumentException("CV no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException(ERR_CV_NO_ENCONTRADO));
         Candidato candidato = cv.getCandidato();
         int version = cv.getVersion();
         Path destino = Path.of(cv.getRutaArchivo());
@@ -157,7 +167,7 @@ public class CvService extends BaseFileService {
             cvRepository.save(actualizado);
             return mapper.toDTO(actualizado);
         } catch (Exception e) {
-            throw new IllegalArgumentException("Error actualizando el archivo PDF: " + e.getMessage());
+            throw new IllegalArgumentException(ERR_ACTUALIZANDO_PDF + e.getMessage());
         }
     }
 
@@ -172,7 +182,7 @@ public class CvService extends BaseFileService {
     private void verificarHashUnico(Long idCandidato, String hash, Path destino) {
         if (cvRepository.existsByCandidatoIdAndHashSha256(idCandidato, hash)) {
             limpiarArchivo(destino);
-            throw new IllegalArgumentException("El archivo ya existe para este candidato");
+            throw new IllegalArgumentException(ERR_ARCHIVO_YA_EXISTE);
         }
     }
 
@@ -183,7 +193,7 @@ public class CvService extends BaseFileService {
         });
     }
 
-    private Cv crearEntidadCv(Candidato candidato, Path destino, int version, String hash, String originalName) throws Exception {
+    private Cv crearEntidadCv(Candidato candidato, Path destino, int version, String hash, String originalName) throws IOException {
         return cvRepository.save(Cv.builder()
                 .candidato(candidato)
                 .rutaArchivo(destino.toString())
@@ -224,7 +234,7 @@ public class CvService extends BaseFileService {
         float[] vector = new float[768];
         int hash = texto.hashCode();
         for (int i = 0; i < vector.length; i++) {
-            vector[i] = (float) ((hash * (i + 1)) % 1000) / 1000f;
+            vector[i] = ((hash * (i + 1)) % 1000) / 1000f;
         }
         return vector;
     }

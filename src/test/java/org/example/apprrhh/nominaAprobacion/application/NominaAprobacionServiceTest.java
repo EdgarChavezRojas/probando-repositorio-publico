@@ -16,7 +16,6 @@ import org.example.apprrhh.auth.domain.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -62,7 +61,7 @@ class NominaAprobacionServiceTest {
         when(nominaRepository.findById(1L)).thenReturn(Optional.of(nomina));
         when(pasoFlujoRepository.findById(2L)).thenReturn(Optional.of(paso));
         when(usuarioRepository.findById(3L)).thenReturn(Optional.of(usuario));
-        when(repository.existsByNomina_IdNominaAndPaso_IdPaso(1L, 2L)).thenReturn(false);
+        when(repository.existsByNominaIdAndPasoId(1L, 2L)).thenReturn(false);
         when(mapper.toEntity(any())).thenReturn(entity);
         when(mapper.toDTO(any())).thenReturn(dto);
         when(repository.save(entity)).thenReturn(entity);
@@ -85,7 +84,7 @@ class NominaAprobacionServiceTest {
         when(nominaRepository.findById(1L)).thenReturn(Optional.empty());
         when(pasoFlujoRepository.findById(2L)).thenReturn(Optional.of(mock(PasoFlujo.class)));
         when(usuarioRepository.findById(3L)).thenReturn(Optional.of(mock(Usuario.class)));
-        when(repository.existsByNomina_IdNominaAndPaso_IdPaso(1L, 2L)).thenReturn(false);
+        when(repository.existsByNominaIdAndPasoId(1L, 2L)).thenReturn(false);
         assertThrows(NominaAprobacionException.class, () -> service.crear(req));
     }
 
@@ -98,7 +97,7 @@ class NominaAprobacionServiceTest {
         when(nominaRepository.findById(1L)).thenReturn(Optional.of(mock(Nomina.class)));
         when(pasoFlujoRepository.findById(2L)).thenReturn(Optional.empty());
         when(usuarioRepository.findById(3L)).thenReturn(Optional.of(mock(Usuario.class)));
-        when(repository.existsByNomina_IdNominaAndPaso_IdPaso(1L, 2L)).thenReturn(false);
+        when(repository.existsByNominaIdAndPasoId(1L, 2L)).thenReturn(false);
         assertThrows(NominaAprobacionException.class, () -> service.crear(req));
     }
 
@@ -111,7 +110,7 @@ class NominaAprobacionServiceTest {
         when(nominaRepository.findById(1L)).thenReturn(Optional.of(mock(Nomina.class)));
         when(pasoFlujoRepository.findById(2L)).thenReturn(Optional.of(mock(PasoFlujo.class)));
         when(usuarioRepository.findById(3L)).thenReturn(Optional.empty());
-        when(repository.existsByNomina_IdNominaAndPaso_IdPaso(1L, 2L)).thenReturn(false);
+        when(repository.existsByNominaIdAndPasoId(1L, 2L)).thenReturn(false);
         assertThrows(NominaAprobacionException.class, () -> service.crear(req));
     }
 
@@ -124,7 +123,7 @@ class NominaAprobacionServiceTest {
         when(nominaRepository.findById(1L)).thenReturn(Optional.of(mock(Nomina.class)));
         when(pasoFlujoRepository.findById(2L)).thenReturn(Optional.of(mock(PasoFlujo.class)));
         when(usuarioRepository.findById(3L)).thenReturn(Optional.of(mock(Usuario.class)));
-        when(repository.existsByNomina_IdNominaAndPaso_IdPaso(1L, 2L)).thenReturn(true);
+        when(repository.existsByNominaIdAndPasoId(1L, 2L)).thenReturn(true);
         assertThrows(NominaAprobacionException.class, () -> service.crear(req));
     }
 
@@ -200,7 +199,7 @@ class NominaAprobacionServiceTest {
         NominaAprobacionDTO dto = mock(NominaAprobacionDTO.class);
         Pageable pageable = PageRequest.of(0, 10);
         Page<NominaAprobacion> page = new PageImpl<>(List.of(entity));
-        when(repository.findByNomina_IdNomina(1L, pageable)).thenReturn(page);
+        when(repository.findByNominaId(1L, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<NominaAprobacionDTO> result = service.listarPorNomina(1L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -215,7 +214,7 @@ class NominaAprobacionServiceTest {
         LocalDateTime desde = LocalDateTime.now().minusDays(10);
         LocalDateTime hasta = LocalDateTime.now();
         Page<NominaAprobacion> page = new PageImpl<>(List.of(entity));
-        when(repository.findByUsuario_IdUsuarioAndFechaBetween(1L, desde, hasta, pageable)).thenReturn(page);
+        when(repository.findByUsuarioIdAndFechaBetween(1L, desde, hasta, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<NominaAprobacionDTO> result = service.filtrarPorUsuarioYFecha(1L, desde, hasta, pageable);
         assertEquals(1, result.getTotalElements());

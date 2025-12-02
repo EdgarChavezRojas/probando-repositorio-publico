@@ -7,7 +7,6 @@ import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.modeloIA.domain.ModeloIA;
 import org.example.apprrhh.modeloIA.domain.ModeloIARepository;
 import org.example.apprrhh.notificacion.application.NotificacionService;
-import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
 import org.example.apprrhh.recomendacionCurso.application.dto.CursoDuracionDTO;
 import org.example.apprrhh.recomendacionCurso.application.dto.RecomendacionCursoDTO;
 import org.example.apprrhh.recomendacionCurso.application.dto.RecomendacionCursoRequest;
@@ -294,7 +293,7 @@ class RecomendacionCursoServiceTest {
         RecomendacionCurso entity = mock(RecomendacionCurso.class);
         RecomendacionCursoDTO dto = mock(RecomendacionCursoDTO.class);
         Page<RecomendacionCurso> page = new PageImpl<>(Collections.singletonList(entity));
-        when(repository.findByCurso_DuracionHorasBetween(10, 20, pageable)).thenReturn(page);
+        when(repository.findByDuracionHorasBetween(10, 20, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<RecomendacionCursoDTO> result = service.filtrarPorDuracion(10, 20, pageable);
         assertEquals(1, result.getTotalElements());

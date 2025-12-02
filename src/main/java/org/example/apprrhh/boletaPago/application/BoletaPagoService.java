@@ -18,6 +18,13 @@ import org.example.apprrhh.plantillaBoleta.domain.PlantillaBoletaRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+
+import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 @Service
@@ -131,6 +138,29 @@ public class BoletaPagoService {
                 .stream().map(mapper::toDTO).toList();
     }
 
+    public byte[] exportarPDF(Long idBoleta) {
+        BoletaPago boleta = repo.findById(idBoleta)
+                .orElseThrow(() -> new BoletaPagoException("Boleta no encontrada"));
+        try (PDDocument doc = new PDDocument(); ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage(PDRectangle.A4);
+            doc.addPage(page);
+            try (PDPageContentStream content = new PDPageContentStream(doc, page)) {
+                content.setFont(PDType1Font.HELVETICA_BOLD, 16);
+                content.beginText();
+                content.setLeading(18f);
+                content.newLineAtOffset(50, 750);
+                escribirTitulo(content);
+                escribirDatosBoleta(content, boleta);
+                escribirDatosNomina(content, boleta.getNomina());
+                escribirDatosEmpleado(content, boleta.getEmpleado());
+                content.endText();
+            }
+            doc.save(baos);
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new BoletaPagoException("Error al generar PDF: %s".formatted(e.getMessage()));
+        }
+    }
 
     private void validarValores(Double base, Double extras, Double bonos, Double deducciones) {
         if (base == null || base < 0) {
@@ -165,5 +195,40 @@ public class BoletaPagoService {
             throw new BoletaPagoException("El neto no puede ser negativo");
         }
         return neto;
+    }
+
+
+
+    private void escribirTitulo(PDPageContentStream content) throws Exception {
+        content.showText("Boleta de Pago");
+        content.newLine();
+        content.setFont(PDType1Font.HELVETICA, 12);
+    }
+
+    private void escribirDatosBoleta(PDPageContentStream content, BoletaPago boleta) throws Exception {
+        content.showText("ID Boleta: %d".formatted(boleta.getIdBoletaPago()));
+        content.newLine();
+        content.showText("Salario Base: %.2f".formatted(boleta.getSalarioBase()));
+        content.newLine();
+        content.showText("Horas Extras: %.2f".formatted(boleta.getHorasExtras()));
+        content.newLine();
+        content.showText("Bonos: %.2f".formatted(boleta.getBonos()));
+        content.newLine();
+        content.showText("Deducciones: %.2f".formatted(boleta.getDeducciones()));
+        content.newLine();
+        content.showText("Neto: %.2f".formatted(boleta.getNeto()));
+        content.newLine();
+    }
+
+    private void escribirDatosNomina(PDPageContentStream content, Nomina nomina) throws Exception {
+        content.showText("Periodo Nómina: %s".formatted(nomina.getPeriodo()));
+        content.newLine();
+        content.showText("Estado Nómina: %s".formatted(nomina.getEstado()));
+        content.newLine();
+    }
+
+    private void escribirDatosEmpleado(PDPageContentStream content, Empleado empleado) throws Exception {
+        content.showText("Empleado: Documento %s, Tipo %s".formatted(empleado.getNroDoc(), empleado.getTipoDoc()));
+        content.newLine();
     }
 }

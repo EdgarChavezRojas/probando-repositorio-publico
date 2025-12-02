@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +28,10 @@ public class BeneficioController {
 
     @Operation(summary = "Listar todos los beneficios", description = "Obtiene todos los beneficios paginados.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado de beneficios", content = @Content(schema = @Schema(implementation = BeneficioDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado de beneficios", content = @Content(schema = @Schema(implementation = BeneficioDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<List<BeneficioDTO>> getAll(Pageable pageable) {
         List<BeneficioDTO> beneficios = beneficioService.findAll(pageable);
@@ -43,13 +40,11 @@ public class BeneficioController {
 
     @Operation(summary = "Obtener beneficio por ID", description = "Obtiene un beneficio por su ID.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Beneficio encontrado", content = @Content(schema = @Schema(implementation = BeneficioDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Beneficio encontrado", content = @Content(schema = @Schema(implementation = BeneficioDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{id}")
     public ResponseEntity<BeneficioDTO> getById(@PathVariable Long id) {
         return beneficioService.findById(id)
@@ -59,13 +54,11 @@ public class BeneficioController {
 
     @Operation(summary = "Buscar beneficios por nombre", description = "Busca beneficios por nombre.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado de beneficios", content = @Content(schema = @Schema(implementation = BeneficioDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado de beneficios", content = @Content(schema = @Schema(implementation = BeneficioDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/buscar/{nombre}")
     public ResponseEntity<Page<BeneficioDTO>> getByNombre(@PathVariable String nombre, Pageable pageable) {
         Page<BeneficioDTO> beneficios = beneficioService.searchByNombre(nombre, pageable);
@@ -74,13 +67,11 @@ public class BeneficioController {
 
     @Operation(summary = "Buscar beneficios por tipo", description = "Busca beneficios por tipo.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado de beneficios", content = @Content(schema = @Schema(implementation = BeneficioDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado de beneficios", content = @Content(schema = @Schema(implementation = BeneficioDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/tipo/{tipo}")
     public ResponseEntity<Page<BeneficioDTO>> getByTipos(@PathVariable String tipo, Pageable pageable) {
         Page<BeneficioDTO> beneficios = beneficioService.searchByTipo(tipo, pageable);
@@ -89,13 +80,11 @@ public class BeneficioController {
 
     @Operation(summary = "Crear beneficio", description = "Crea un nuevo beneficio.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Beneficio creado", content = @Content(schema = @Schema(implementation = BeneficioDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "201", description = "Beneficio creado", content = @Content(schema = @Schema(implementation = BeneficioDTO.class)))
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<BeneficioDTO> create(@Valid @RequestBody BeneficioRequest request) {
         BeneficioDTO nuevoBeneficio = beneficioService.create(request);
@@ -104,14 +93,12 @@ public class BeneficioController {
 
     @Operation(summary = "Actualizar beneficio", description = "Actualiza un beneficio existente.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Beneficio actualizado", content = @Content(schema = @Schema(implementation = BeneficioDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Beneficio actualizado", content = @Content(schema = @Schema(implementation = BeneficioDTO.class)))
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public ResponseEntity<BeneficioDTO> update(
             @PathVariable Long id,
@@ -123,13 +110,11 @@ public class BeneficioController {
 
     @Operation(summary = "Eliminar beneficio", description = "Elimina un beneficio por su ID.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Beneficio eliminado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "204", description = "Beneficio eliminado")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         beneficioService.deleteById(id);

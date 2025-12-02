@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,14 +37,12 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Crear anticipo de sueldo", description = "Crea un nuevo anticipo de sueldo.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Anticipo creado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "201", description = "Anticipo creado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<AnticipoSueldoDTO> crear(@Valid @RequestBody AnticipoSueldoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.crear(request));
@@ -53,14 +50,12 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Actualizar estado de anticipo", description = "Actualiza el estado de un anticipo de sueldo.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Estado actualizado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Estado actualizado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}/estado")
     public ResponseEntity<AnticipoSueldoDTO> actualizarEstado(@PathVariable Long id,
                                                               @RequestParam EstadoAnticipo estado) {
@@ -69,14 +64,12 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Actualizar anticipo de sueldo", description = "Actualiza un anticipo de sueldo existente.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Anticipo actualizado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Anticipo actualizado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public ResponseEntity<AnticipoSueldoDTO> actualizar(
             @PathVariable Long id,
@@ -86,12 +79,10 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Listar anticipos de sueldo", description = "Lista todos los anticipos de sueldo paginados.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<AnticipoSueldoDTO>> listar(Pageable pageable) {
         return ResponseEntity.ok(service.listar(pageable));
@@ -99,13 +90,11 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Listar anticipos por empleado", description = "Lista anticipos de sueldo por ID de empleado.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/empleado/{idEmpleado}")
     public ResponseEntity<Page<AnticipoSueldoDTO>> listarPorEmpleado(@PathVariable Long idEmpleado, Pageable pageable) {
         return ResponseEntity.ok(service.listarPorEmpleado(idEmpleado, pageable));
@@ -113,13 +102,11 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Listar anticipos por estado", description = "Lista anticipos de sueldo por estado.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/estado/{estado}")
     public ResponseEntity<Page<AnticipoSueldoDTO>> listarPorEstado(@PathVariable EstadoAnticipo estado,
                                                                    Pageable pageable) {
@@ -128,13 +115,11 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Listar anticipos por rango de fechas", description = "Lista anticipos de sueldo por rango de fechas.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class))),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Listado paginado", content = @Content(schema = @Schema(implementation = AnticipoSueldoDTO.class)))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/rango")
     public ResponseEntity<Page<AnticipoSueldoDTO>> listarPorRango(@RequestParam LocalDate desde,
                                                                   @RequestParam LocalDate hasta,
@@ -144,12 +129,10 @@ public class AnticipoSueldoController {
 
     @Operation(summary = "Generar reporte PDF", description = "Genera un reporte en PDF de los anticipos de sueldo.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Reporte generado", content = @Content(mediaType = "application/pdf")),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Reporte generado", content = @Content(mediaType = "application/pdf"))
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/reportes/pdf")
     public ResponseEntity<Resource> generarReporte() throws IOException {
         File file = service.generarReportePDF();

@@ -56,7 +56,7 @@ public class CalendarioLaboralService {
                 publisher.publishEvent(new CalendarioLaboralEvent(
                         e.getIdEmpleado(),
                         "Calendario laboral vigente",
-                        "Se publicó/actualizó el calendario: " + finalEntity.getNombre()
+                        String.format("Se publicó/actualizó el calendario: %s", finalEntity.getNombre())
                 ))
             );
             page++;
@@ -85,7 +85,6 @@ public class CalendarioLaboralService {
         }
         cal.setVigenteHasta(fechaFin);
         repo.save(cal);
-
         int page = 0;
         Page<Empleado> empleados;
         do {
@@ -94,7 +93,7 @@ public class CalendarioLaboralService {
                 publisher.publishEvent(new CalendarioLaboralEvent(
                         e.getIdEmpleado(),
                         "Calendario laboral cerrado",
-                        "El calendario " + cal.getNombre() + " fue cerrado al " + fechaFin
+                        String.format("El calendario %s fue cerrado al %s", cal.getNombre(), fechaFin)
                 ))
             );
             page++;
@@ -104,7 +103,7 @@ public class CalendarioLaboralService {
     public CalendarioLaboralDTO update(Long id, CalendarioLaboralRequest req) {
         CalendarioLaboralRequest reqSanitizado = sanitizarRequest(req);
         validarCalendario(reqSanitizado);
-        var entity = repo.findById(id).orElseThrow(() -> new CalendarioLaboralException("No existe calendario con ID " + id));
+        var entity = repo.findById(id).orElseThrow(() -> new CalendarioLaboralException(String.format("No existe calendario con ID %d", id)));
         updateEntityFromRequest(entity, reqSanitizado);
         entity = repo.save(entity);
         return mapper.toDTO(entity);
@@ -124,9 +123,6 @@ public class CalendarioLaboralService {
         );
     }
     private void validarCalendario(CalendarioLaboralRequest req) {
-        if (req.vigenteDesde() == null || req.vigenteHasta() == null) {
-            throw new CalendarioLaboralException("Las fechas de vigencia no pueden ser nulas");
-        }
         if (req.vigenteHasta().isBefore(req.vigenteDesde())) {
             throw new CalendarioLaboralException("La fecha de fin no puede ser anterior a la de inicio");
         }

@@ -22,6 +22,8 @@ public class PlantillaPlanillaService {
     private final PlantillaPlanillaRepository repository;
     private final PlantillaPlanillaMapper mapper;
 
+    private static final String MSG_PLANTILLA_NO_ENCONTRADA = "Plantilla no encontrada";
+
     private PlantillaPlanillaRequest sanitizeRequest(PlantillaPlanillaRequest request) {
         String safeNombre = ValidationUtils.sanitizeXSS(request.nombre());
         String safeDescripcion = request.descripcion() != null ? ValidationUtils.sanitizeXSS(request.descripcion()) : null;
@@ -44,7 +46,7 @@ public class PlantillaPlanillaService {
     public PlantillaPlanillaDTO update(Long id, PlantillaPlanillaRequest request) {
         PlantillaPlanillaRequest safeRequest = sanitizeRequest(request);
         PlantillaPlanilla entity = repository.findById(id)
-                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaPlanillaException(MSG_PLANTILLA_NO_ENCONTRADA));
 
         entity.setNombre(safeRequest.nombre());
         entity.setDescripcion(safeRequest.descripcion());
@@ -59,7 +61,7 @@ public class PlantillaPlanillaService {
     public PlantillaPlanillaDTO findById(Long id) {
         return repository.findById(id)
                 .map(mapper::toResponse)
-                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaPlanillaException(MSG_PLANTILLA_NO_ENCONTRADA));
     }
 
     @Transactional(readOnly = true)
@@ -72,14 +74,14 @@ public class PlantillaPlanillaService {
     @Transactional
     public void delete(Long id) {
         PlantillaPlanilla entity = repository.findById(id)
-                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaPlanillaException(MSG_PLANTILLA_NO_ENCONTRADA));
         repository.delete(entity);
     }
 
     @Transactional
     public PlantillaPlanillaDTO clonar(Long id) {
         PlantillaPlanilla original = repository.findById(id)
-                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaPlanillaException(MSG_PLANTILLA_NO_ENCONTRADA));
 
         PlantillaPlanilla clon = new PlantillaPlanilla();
         clon.setNombre(original.getNombre() + " (Clon)");
@@ -93,7 +95,7 @@ public class PlantillaPlanillaService {
     @Transactional(readOnly = true)
     public String previsualizar(Long id) {
         PlantillaPlanilla entity = repository.findById(id)
-                .orElseThrow(() -> new PlantillaPlanillaException("Plantilla no encontrada"));
+                .orElseThrow(() -> new PlantillaPlanillaException(MSG_PLANTILLA_NO_ENCONTRADA));
         return entity.getEstructuraJson();
     }
 

@@ -9,7 +9,7 @@ import org.example.apprrhh.solicitud.domain.TipoSolicitud;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Repository;
+
 
 import java.time.LocalDate;
 import java.util.List;

@@ -57,7 +57,7 @@ public class RecomendacionCursoRepositoryAdapter implements RecomendacionCursoRe
 
 
     @Override
-    public Page<RecomendacionCurso> findByCurso_DuracionHorasBetween(Integer min, Integer max, Pageable pageable) {
+    public Page<RecomendacionCurso> findByDuracionHorasBetween(Integer min, Integer max, Pageable pageable) {
         return jpa.findByCurso_DuracionHorasBetween(min, max, pageable);
     }
 

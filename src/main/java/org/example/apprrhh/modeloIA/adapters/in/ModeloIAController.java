@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -39,11 +38,11 @@ public class ModeloIAController {
 
 
     @Operation(summary = "Crear modelo IA", description = "Crea un nuevo modelo de IA")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "201", description = "Creado")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autorizado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<ModeloIADTO> crear(
             @RequestBody(description = "Datos del modelo IA",
@@ -55,11 +54,12 @@ public class ModeloIAController {
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
     @Operation(summary = "Rollback de versión", description = "Revierte a una versión anterior del modelo IA")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+   @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping("/{nombre}/rollback/{version}")
     public ResponseEntity<ModeloIADTO> rollback(
             @Parameter(description = "Nombre del modelo", required = true) @PathVariable String nombre,
@@ -70,11 +70,11 @@ public class ModeloIAController {
 
 
     @Operation(summary = "Listar modelos IA", description = "Lista paginada de modelos IA")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public ResponseEntity<Page<ModeloIADTO>> listar(@Parameter(description = "Parámetros de paginación") Pageable pageable) {
         log.debug("📥 Listando modelos IA con pageable {}", pageable);
@@ -83,11 +83,12 @@ public class ModeloIAController {
 
 
     @Operation(summary = "Obtener modelo IA", description = "Obtiene un modelo IA por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{id}")
     public ResponseEntity<ModeloIADTO> obtenerPorId(@Parameter(description = "ID del modelo IA", required = true) @PathVariable Long id) {
         log.debug("📥 Consultando modelo IA con id={}", id);
@@ -96,11 +97,11 @@ public class ModeloIAController {
 
 
     @Operation(summary = "Actualizar modelo IA", description = "Actualiza un modelo IA existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "Actualizado")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{id}")
     public ResponseEntity<ModeloIADTO> actualizar(
             @Parameter(description = "ID del modelo IA", required = true) @PathVariable Long id,
@@ -114,11 +115,11 @@ public class ModeloIAController {
 
 
     @Operation(summary = "Eliminar modelo IA", description = "Elimina un modelo IA por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminado"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "204", description = "Eliminado")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@Parameter(description = "ID del modelo IA", required = true) @PathVariable Long id) {
         log.warn("🗑️ Eliminando modelo IA con id={}", id);
@@ -127,11 +128,12 @@ public class ModeloIAController {
     }
 
     @Operation(summary = "Buscar por tipo", description = "Lista modelos IA por tipo de modelo")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "400", description = "Tipo inválido"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+     @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "400", description = "Tipo inválido")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/tipo/{tipo}")
     public ResponseEntity<Page<ModeloIADTO>> buscarporTipo(
             @Parameter(description = "Tipo de modelo", example = "CLASIFICACION") @PathVariable String tipo, @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -141,11 +143,11 @@ public class ModeloIAController {
 
 
     @Operation(summary = "Listar versiones", description = "Lista versiones de un modelo por nombre")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{nombre}/versiones")
     public ResponseEntity<List<ModeloIADTO>> listarVersiones(@Parameter(description = "Nombre del modelo", required = true) @PathVariable String nombre) {
         log.debug("📥 Listando versiones del modelo nombre={}", nombre);
@@ -153,22 +155,22 @@ public class ModeloIAController {
     }
 
     @Operation(summary = "Estadísticas", description = "Obtiene estadísticas de modelos IA")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/estadisticas")
     public ResponseEntity<List<ModeloIAEstadisticasDTO>> estadisticas() {
         return ResponseEntity.ok(service.obtenerEstadisticas());
     }
 
     @Operation(summary = "Listar recientes", description = "Lista modelos IA más recientes")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-            @ApiResponse(responseCode = "401", description = "No autorizado"),
-            @ApiResponse(responseCode = "403", description = "Prohibido"),
-            @ApiResponse(responseCode = "500", description = "Error interno del servidor")})
+    @ApiResponse(responseCode = "200", description = "OK")
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+            @ApiResponse(responseCode = "401", description = "No autorizado")
+            @ApiResponse(responseCode = "403", description = "Prohibido")
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/recientes")
     public ResponseEntity<Page<ModeloIADTO>> listarRecientes(@Parameter(description = "Parámetros de paginación") Pageable pageable) {
         log.debug("📥 Listando modelos IA más recientes");

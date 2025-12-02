@@ -6,9 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.example.apprrhh.empleado.domain.Empleado;
-
 import java.time.Instant;
-import java.util.UUID;
 
 
 @Entity

@@ -5,7 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 
 public interface CursoJpaRepository extends JpaRepository<Curso,Long> {
     boolean existsByTituloAndProveedor(String titulo, String proveedor);

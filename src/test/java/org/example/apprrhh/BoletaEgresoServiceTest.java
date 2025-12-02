@@ -22,10 +22,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -96,7 +94,7 @@ class BoletaEgresoServiceTest {
     void crearThrowsExceptionWhenDuplicateExists() {
         BoletaEgresoRequest request = new BoletaEgresoRequest(1L, 2L, BigDecimal.TEN);
 
-        when(repository.existsById_IdBoletaAndId_IdEgreso(request.idBoleta(), request.idEgreso())).thenReturn(true);
+        when(repository.existsByIdIdBoletaAndIdIdEgreso(request.idBoleta(), request.idEgreso())).thenReturn(true);
 
         BoletaEgresoException exception = assertThrows(BoletaEgresoException.class, () -> {
             service.crear(request);
@@ -119,7 +117,7 @@ class BoletaEgresoServiceTest {
         when(egreso.getMonto()).thenReturn(BigDecimal.TEN);
         when(boletaPagoRepository.findById(request.idBoleta())).thenReturn(Optional.of(boleta));
         when(egresoEmpleadoRepository.findById(request.idEgreso())).thenReturn(Optional.of(egreso));
-        when(repository.existsById_IdBoletaAndId_IdEgreso(request.idBoleta(), request.idEgreso())).thenReturn(false);
+        when(repository.existsByIdIdBoletaAndIdIdEgreso(request.idBoleta(), request.idEgreso())).thenReturn(false);
         when(mapper.toEntity(request)).thenReturn(entity);
         when(repository.save(entity)).thenReturn(entity);
         when(mapper.toDTO(entity)).thenReturn(dto);
@@ -289,7 +287,7 @@ class BoletaEgresoServiceTest {
         BoletaEgreso egreso = mock(BoletaEgreso.class);
         when(egreso.getEgresoEmpleado()).thenReturn(egresoEmpleado);
         when(egreso.getMonto()).thenReturn(BigDecimal.TEN);
-        when(repository.findById_IdBoleta(idBoletaPago)).thenReturn(List.of(egreso));
+        when(repository.findByIdIdBoleta(idBoletaPago)).thenReturn(List.of(egreso));
         byte[] pdf = service.generarReportePorBoleta(idBoletaPago);
         assertNotNull(pdf);
         assertTrue(pdf.length > 0);

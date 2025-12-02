@@ -240,7 +240,7 @@ class MarcacionControllerTest {
         );
 
         ResultadoAsistencia resultado = ResultadoAsistencia.A_TIEMPO;
-        EvaluarAsistenciaMarcacionResponse response = new EvaluarAsistenciaMarcacionResponse(resultado);
+        new EvaluarAsistenciaMarcacionResponse(resultado);
 
         when(marcacionService.evaluarAsistenciaPorEmpleadoYFecha(any(EvaluarAsistenciaMarcacionRequest.class)))
                 .thenReturn(resultado);

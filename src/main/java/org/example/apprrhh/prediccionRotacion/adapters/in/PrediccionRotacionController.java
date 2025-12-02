@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,7 +34,7 @@ public class PrediccionRotacionController {
     private final PrediccionRotacionService service;
 
     @Operation(summary = "Crear predicción", description = "Crea una nueva predicción de rotación")
-    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Creada") })
+    @ApiResponse(responseCode = "201", description = "Creada")
     @PostMapping
     public ResponseEntity<PrediccionRotacionDTO> crear(
             @RequestBody(description = "Datos de la predicción",
@@ -46,7 +45,7 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Listar por empleado", description = "Lista predicciones por empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/empleado/{idEmpleado}")
     public ResponseEntity<Page<PrediccionRotacionDTO>> listarPorEmpleado(
             @Parameter(description = "ID del empleado", required = true)
@@ -55,7 +54,7 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Listar por modelo", description = "Lista predicciones por modelo")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/modelo/{idModelo}")
     public ResponseEntity<Page<PrediccionRotacionDTO>> listarPorModelo(
             @Parameter(description = "ID del modelo", required = true)
@@ -64,7 +63,7 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Promedio por modelo", description = "Obtiene el promedio de riesgo por modelo")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/modelo/{idModelo}/promedio")
     public ResponseEntity<Double> promedioPorModelo(
             @Parameter(description = "ID del modelo", required = true)
@@ -73,14 +72,14 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Consolidado de riesgo", description = "Retorna consolidado de riesgo por empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+     @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/consolidado")
     public ResponseEntity<List<Map<String, Object>>> consolidadoRiesgoPorEmpleado() {
         return ResponseEntity.ok(service.consolidadoRiesgoPorEmpleado());
     }
 
     @Operation(summary = "Listar por rango de fechas", description = "Lista predicciones por rango de fechas para un empleado")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/empleado/{idEmpleado}/rango-fechas")
     public ResponseEntity<Page<PrediccionRotacionDTO>> listarPorRangoFechas(
             @Parameter(description = "ID del empleado", required = true)
@@ -96,7 +95,7 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Empleados en riesgo", description = "Lista empleados en riesgo de rotación sobre un umbral")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+     @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/riesgo")
     public ResponseEntity<Page<PrediccionRotacionDTO>> empleadosEnRiesgo(
             @Parameter(description = "Umbral de riesgo", example = "0.8")
@@ -106,14 +105,15 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Distribución por modelo", description = "Distribución de predicciones por modelo")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping("/distribucion-modelo")
     public ResponseEntity<List<Map<String, Object>>> distribucionPorModelo() {
         return ResponseEntity.ok(service.distribucionPorModelo());
     }
 
     @Operation(summary = "Explicabilidad de predicción", description = "Obtiene la explicabilidad de una predicción")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK"), @ApiResponse(responseCode = "404", description = "No encontrada") })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "404", description = "No encontrada")
     @GetMapping("/{idPred}/explicabilidad")
     public ResponseEntity<Map<String, Double>> obtenerExplicabilidad(
             @Parameter(description = "ID de la predicción", required = true)
@@ -122,7 +122,7 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Actualizar predicción", description = "Actualiza una predicción existente")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Actualizada") })
+    @ApiResponse(responseCode = "200", description = "Actualizada")
     @PutMapping("/{id}")
     public ResponseEntity<PrediccionRotacionDTO> actualizar(
             @Parameter(description = "ID de la predicción a actualizar", required = true)
@@ -136,7 +136,7 @@ public class PrediccionRotacionController {
     }
 
     @Operation(summary = "Eliminar predicción", description = "Elimina una predicción por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada") })
+    @ApiResponse(responseCode = "204", description = "Eliminada")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @Parameter(description = "ID de la predicción a eliminar", required = true)

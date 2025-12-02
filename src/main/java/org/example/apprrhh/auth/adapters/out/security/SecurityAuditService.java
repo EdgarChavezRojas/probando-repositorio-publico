@@ -6,7 +6,6 @@ import org.springframework.security.authentication.event.AuthenticationFailureBa
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.security.authorization.event.AuthorizationDeniedEvent;
 import org.springframework.stereotype.Component;
-import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -16,7 +15,6 @@ public class SecurityAuditService {
 
     // Tracking de intentos fallidos por IP
     private final ConcurrentHashMap<String, AtomicInteger> failedAttempts = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Instant> lastFailedAttempt = new ConcurrentHashMap<>();
 
     @EventListener
     public void handleAuthenticationSuccess(AuthenticationSuccessEvent event) {
@@ -42,9 +40,8 @@ public class SecurityAuditService {
                 username, clientIP, event.getException().getMessage());
 
         // Incrementar contador de intentos fallidos
-        AtomicInteger attempts = failedAttempts.computeIfAbsent(clientIP, k -> new AtomicInteger(0));
+        AtomicInteger attempts = failedAttempts.computeIfAbsent(clientIP, _ -> new AtomicInteger(0));
         int currentAttempts = attempts.incrementAndGet();
-        lastFailedAttempt.put(clientIP, Instant.now());
 
         if (currentAttempts >= 5) {
             log.error("SECURITY_ALERT: IP {} ha excedido el límite de intentos fallidos ({}). " +
@@ -70,45 +67,8 @@ public class SecurityAuditService {
                 username, resource);
     }
 
-    public void logSuspiciousActivity(String activity, String username, String clientIP) {
-        log.warn("SECURITY_ALERT: Actividad sospechosa detectada - Actividad: {}, Usuario: {}, IP: {}",
-                activity, username, clientIP);
-    }
-
-    public void logPrivilegedOperation(String operation, String username, String targetResource) {
-        log.info("SECURITY_AUDIT: Operación privilegiada - Operación: {}, Usuario: {}, Recurso: {}",
-                operation, username, targetResource);
-    }
-
-    public boolean isIPBlocked(String clientIP) {
-        AtomicInteger attempts = failedAttempts.get(clientIP);
-        if (attempts == null) {
-            return false;
-        }
-
-        Instant lastAttempt = lastFailedAttempt.get(clientIP);
-        if (lastAttempt == null) {
-            return false;
-        }
-
-        // Bloquear por 15 minutos después de 10 intentos fallidos
-        if (attempts.get() >= 10 &&
-            lastAttempt.isAfter(Instant.now().minusSeconds(900))) {
-            return true;
-        }
-
-        // Limpiar intentos antiguos (más de 1 hora)
-        if (lastAttempt.isBefore(Instant.now().minusSeconds(3600))) {
-            failedAttempts.remove(clientIP);
-            lastFailedAttempt.remove(clientIP);
-        }
-
-        return false;
-    }
-
     private void resetFailedAttempts(String clientIP) {
         failedAttempts.remove(clientIP);
-        lastFailedAttempt.remove(clientIP);
     }
 
     private String getClientIP(String details) {

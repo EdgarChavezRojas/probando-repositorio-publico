@@ -36,29 +36,36 @@ public class NotificacionService {
     private final DeviceTokenRepository tokenRepo;
     private final EmpleadoRepository empleadoRepo;
     private final NotificacionMapper mapper;
-    private final NotificacionAuditoriaService auditoriaService;
+    private final NotificacionAuditoriaService auditoriaService; // Correcto
 
     private final ApplicationEventPublisher eventPublisher;
 
+
+
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req) {
-        return enviar(req, null, null, null);
+        return enviarInterno(req, null, null, null);
     }
 
     @Transactional
     public NotificacionDTO enviar(@Valid EnviarNotificacionRequest req, String ipOrigen, String userAgent, String userEmail) {
+        // Este método también llama a la lógica interna.
+        return enviarInterno(req, ipOrigen, userAgent, userEmail);
+    }
+
+    private NotificacionDTO enviarInterno(@Valid EnviarNotificacionRequest req, String ipOrigen, String userAgent, String userEmail) {
         var emp = empleadoRepo.findById(req.idEmpleado())
-                .orElseThrow(() -> new NotificacionException("Empleado no existe: " + req.idEmpleado()));
+                .orElseThrow(() -> new NotificacionException("Empleado no existe: %d".formatted(req.idEmpleado())));
 
         ValidationUtils.notBlank(req.mensaje(), "El mensaje no puede estar vacío");
 
         String jsonData = null;
         if (req.dataJson() != null) {
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper objectMapper = new ObjectMapper();
             try {
-                jsonData = mapper.writeValueAsString(req.dataJson());
+                jsonData = objectMapper.writeValueAsString(req.dataJson());
             } catch (Exception ex) {
-                throw new NotificacionException("Error al serializar dataJson: " + ex.getMessage());
+                throw new NotificacionException("Error al serializar dataJson: %s".formatted(ex.getMessage()));
             }
         }
 
@@ -75,16 +82,17 @@ public class NotificacionService {
         n = notiRepo.save(n);
 
         log.info("[Notificacion] Creada id={} canal={} empleado={}, publicando evento para procesamiento asíncrono...",
-                 n.getIdNotificacion(), req.canal(), req.idEmpleado());
+                n.getIdNotificacion(), req.canal(), req.idEmpleado());
 
         // Registrar auditoría de creación - ASÍNCRONO
+        // Esto llama al NotificacionAuditoriaService, que a su vez delega a AsyncAuditoriaRecorder
         var userInfo = getCurrentUserInfo();
         if (ipOrigen != null) userInfo.setIpOrigen(ipOrigen);
         if (userAgent != null) userInfo.setUserAgent(userAgent);
         if (userEmail != null) userInfo.setEmail(userEmail);
 
         auditoriaService.registrarCreacion(n.getIdNotificacion(), userInfo.getUserId(), userInfo.getEmail(),
-                                         userInfo.getIpOrigen(), userInfo.getUserAgent());
+                userInfo.getIpOrigen(), userInfo.getUserAgent());
 
         // Publicar evento que se ejecutará DESPUÉS del commit de la transacción
         eventPublisher.publishEvent(new NotificacionCreadaEvent(n.getIdNotificacion()));
@@ -131,7 +139,7 @@ public class NotificacionService {
     @Transactional
     public void registrarToken(@Valid RegistrarTokenRequest req) {
         var emp = empleadoRepo.findById(req.idEmpleado())
-                .orElseThrow(() -> new NotificacionException("Empleado no existe: " + req.idEmpleado()));
+                .orElseThrow(() -> new NotificacionException("Empleado no existe: %d".formatted(req.idEmpleado())));
         if (tokenRepo.existsByToken(req.token())) return; // idempotente
 
         var t = DeviceToken.builder()
@@ -167,8 +175,7 @@ public class NotificacionService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated()) {
             userInfo.setEmail(auth.getName());
-            // Asumiendo que tienes un método para obtener el ID del usuario
-            // userInfo.setUserId(getUserIdFromAuthentication(auth));
+
         }
 
         // Solo obtener datos del contexto web si están disponibles

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.notificacion.application.dto.AlertaSeguridad;
 import org.example.apprrhh.notificacion.application.dto.AuditoriaStats;
+import org.example.apprrhh.notificacion.application.dto.RegistrarAuditoriaParams;
 import org.example.apprrhh.notificacion.application.dto.ResumenActividad;
 import org.example.apprrhh.notificacion.domain.AccionAuditoria;
 import org.example.apprrhh.notificacion.domain.EstadoNotificacion;
@@ -25,73 +26,44 @@ import java.util.List;
 public class NotificacionAuditoriaService {
 
     private final NotificacionAuditoriaRepository auditoriaRepo;
-
-    @Async("taskExecutor")
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void registrarAuditoria(Long idNotificacion,
-                                  AccionAuditoria accion,
-                                  Long usuarioId,
-                                  String usuarioEmail,
-                                  String ipOrigen,
-                                  String userAgent,
-                                  String detalles,
-                                  EstadoNotificacion estadoAnterior,
-                                  EstadoNotificacion estadoNuevo) {
-        try {
-            var auditoria = NotificacionAuditoria.builder()
-                    .idNotificacion(idNotificacion)
-                    .accion(accion)
-                    .usuarioId(usuarioId)
-                    .usuarioEmail(usuarioEmail)
-                    .ipOrigen(ipOrigen)
-                    .userAgent(userAgent)
-                    .detalles(detalles)
-                    .estadoAnterior(estadoAnterior)
-                    .estadoNuevo(estadoNuevo)
-                    .fechaAuditoria(LocalDateTime.now())
-                    .build();
-
-            auditoriaRepo.save(auditoria);
-            log.info("Auditoría registrada: notificación={}, acción={}, usuario={}",
-                    idNotificacion, accion, usuarioId);
-        } catch (Exception ex) {
-            log.error("Error registrando auditoría: notificación={}, acción={}, error={}",
-                    idNotificacion, accion, ex.getMessage(), ex);
-        }
-    }
+    private final AsyncAuditoriaRecorder recorder;
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER) // No necesita transacción, solo delega
     public void registrarCreacion(Long idNotificacion, Long usuarioId, String usuarioEmail,
-                                 String ipOrigen, String userAgent) {
-        registrarAuditoria(idNotificacion, AccionAuditoria.CREACION,
-                          usuarioId, usuarioEmail, ipOrigen, userAgent,
-                          "Notificación creada", null, EstadoNotificacion.PENDIENTE);
+                                  String ipOrigen, String userAgent) {
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
+                idNotificacion, AccionAuditoria.CREACION,
+                usuarioId, usuarioEmail, ipOrigen, userAgent,
+                "Notificación creada", null, EstadoNotificacion.PENDIENTE));
     }
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarEnvioExitoso(Long idNotificacion, String detalles) {
-        registrarAuditoria(idNotificacion, AccionAuditoria.ENVIO_EXITOSO,
-                          null, null, null, null, detalles,
-                          EstadoNotificacion.PENDIENTE, EstadoNotificacion.ENVIADO);
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
+                idNotificacion, AccionAuditoria.ENVIO_EXITOSO,
+                null, null, null, null, detalles,
+                EstadoNotificacion.PENDIENTE, EstadoNotificacion.ENVIADO));
     }
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarEnvioFallido(Long idNotificacion, String error) {
-        registrarAuditoria(idNotificacion, AccionAuditoria.ENVIO_FALLIDO,
-                          null, null, null, null, "Error: " + error,
-                          EstadoNotificacion.PENDIENTE, EstadoNotificacion.FALLIDO);
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
+                idNotificacion, AccionAuditoria.ENVIO_FALLIDO,
+                null, null, null, null, String.format("Error: %s", error),
+                EstadoNotificacion.PENDIENTE, EstadoNotificacion.FALLIDO));
     }
 
     @Async
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarMarcadoLeido(Long idNotificacion, Long usuarioId, String usuarioEmail,
-                                     String ipOrigen, String userAgent) {
-        registrarAuditoria(idNotificacion, AccionAuditoria.MARCADO_LEIDO,
-                          usuarioId, usuarioEmail, ipOrigen, userAgent,
-                          "Notificación marcada como leída", EstadoNotificacion.ENVIADO, EstadoNotificacion.LEIDO);
+                                      String ipOrigen, String userAgent) {
+        recorder.registrarAuditoria(new RegistrarAuditoriaParams(
+                idNotificacion, AccionAuditoria.MARCADO_LEIDO,
+                usuarioId, usuarioEmail, ipOrigen, userAgent,
+                "Notificación marcada como leída", EstadoNotificacion.ENVIADO, EstadoNotificacion.LEIDO));
     }
 
     @Async("taskExecutor")
@@ -111,7 +83,7 @@ public class NotificacionAuditoriaService {
                     .usuarioEmail(usuarioEmail)
                     .ipOrigen(ipOrigen)
                     .userAgent(userAgent)
-                    .detalles("TokenID=" + tokenId + " | " + detalles)
+                    .detalles(String.format("TokenID=%d | %s", tokenId, detalles))
                     .estadoAnterior(null)
                     .estadoNuevo(null)
                     .fechaAuditoria(LocalDateTime.now())
@@ -126,21 +98,21 @@ public class NotificacionAuditoriaService {
         }
     }
 
-    @Async("taskExecutor")
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Async
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarTokenRegistrado(Long tokenId, Long usuarioId, String usuarioEmail,
-                                        String ipOrigen, String userAgent, String plataforma) {
-        registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_REGISTRADO,
-                               usuarioId, usuarioEmail, ipOrigen, userAgent,
-                               "Token registrado para plataforma: " + plataforma);
+                                         String ipOrigen, String userAgent, String plataforma) {
+        recorder.registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_REGISTRADO,
+                usuarioId, usuarioEmail, ipOrigen, userAgent,
+                String.format("Token registrado para plataforma: %s", plataforma));
     }
 
-    @Async("taskExecutor")
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Async
+    @Transactional(propagation = Propagation.NEVER)
     public void registrarTokenDesactivado(Long tokenId, String token) {
-        registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_DESACTIVADO,
-                               null, null, null, null,
-                               "Token desactivado: " + token.substring(0, Math.min(10, token.length())) + "...");
+        recorder.registrarAuditoriaToken(tokenId, AccionAuditoria.TOKEN_DESACTIVADO,
+                null, null, null, null,
+                String.format("Token desactivado: %s...", token.substring(0, Math.min(10, token.length()))));
     }
 
     /**
@@ -195,13 +167,13 @@ public class NotificacionAuditoriaService {
     public AuditoriaStats obtenerEstadisticasAuditoria(LocalDateTime fechaInicio) {
         log.debug("Generando estadísticas de auditoría desde: {}", fechaInicio);
 
+
         long creaciones = contarAccionesDesdeFecha(AccionAuditoria.CREACION, fechaInicio);
         long enviosExitosos = contarAccionesDesdeFecha(AccionAuditoria.ENVIO_EXITOSO, fechaInicio);
         long enviosFallidos = contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, fechaInicio);
         long marcadosLeidos = contarAccionesDesdeFecha(AccionAuditoria.MARCADO_LEIDO, fechaInicio);
         long tokensRegistrados = contarAccionesDesdeFecha(AccionAuditoria.TOKEN_REGISTRADO, fechaInicio);
         long tokensDesactivados = contarAccionesDesdeFecha(AccionAuditoria.TOKEN_DESACTIVADO, fechaInicio);
-
         return AuditoriaStats.builder()
                 .fechaInicio(fechaInicio)
                 .fechaConsulta(LocalDateTime.now())
@@ -211,8 +183,7 @@ public class NotificacionAuditoriaService {
                 .totalMarcadosLeidos(marcadosLeidos)
                 .totalTokensRegistrados(tokensRegistrados)
                 .totalTokensDesactivados(tokensDesactivados)
-                .tasaExito(enviosExitosos + enviosFallidos >
-                          0 ? (double) enviosExitosos / (enviosExitosos + enviosFallidos) * 100 : 0)
+                .tasaExito(enviosExitosos + enviosFallidos > 0 ? (double) enviosExitosos / (enviosExitosos + enviosFallidos) * 100 : 0)
                 .build();
     }
 
@@ -222,25 +193,17 @@ public class NotificacionAuditoriaService {
     @Transactional(readOnly = true)
     public List<AlertaSeguridad> detectarActividadSospechosa(LocalDateTime fechaInicio) {
         log.debug("Detectando actividad sospechosa desde: {}", fechaInicio);
-
         List<AlertaSeguridad> alertas = new java.util.ArrayList<>();
-
-        // Detectar exceso de fallos por usuario
-        // Nota: Esto requeriría consultas adicionales en el repository que podrías agregar
-
-        // Por ahora, detectamos patrones básicos
         long fallos = contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, fechaInicio);
         long total = contarAccionesDesdeFecha(AccionAuditoria.CREACION, fechaInicio);
-
-        if (total > 0 && (double) fallos / total > 0.3) { // Más del 30% de fallos
+        if (total > 0 && (double) fallos / total > 0.3) {
             alertas.add(AlertaSeguridad.builder()
                     .tipo("ALTA_TASA_FALLOS")
-                    .descripcion("Alta tasa de fallos en notificaciones: " + fallos + "/" + total)
+                    .descripcion(String.format("Alta tasa de fallos en notificaciones: %d/%d", fallos, total))
                     .severidad("MEDIA")
                     .fechaDeteccion(LocalDateTime.now())
                     .build());
         }
-
         return alertas;
     }
 
@@ -251,7 +214,6 @@ public class NotificacionAuditoriaService {
     public ResumenActividad obtenerResumenActividad() {
         LocalDateTime hace24Horas = LocalDateTime.now().minusHours(24);
         LocalDateTime hace7Dias = LocalDateTime.now().minusDays(7);
-
         return ResumenActividad.builder()
                 .notificacionesUltimas24h(contarAccionesDesdeFecha(AccionAuditoria.CREACION, hace24Horas))
                 .fallosUltimas24h(contarAccionesDesdeFecha(AccionAuditoria.ENVIO_FALLIDO, hace24Horas))

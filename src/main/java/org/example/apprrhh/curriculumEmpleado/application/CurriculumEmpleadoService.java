@@ -6,6 +6,7 @@ import org.example.apprrhh.curriculumEmpleado.application.mapper.CurriculumEmple
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleado;
 import org.example.apprrhh.curriculumEmpleado.domain.CurriculumEmpleadoRepository;
 import org.example.apprrhh.curriculumEmpleado.infrastructure.CurriculumEmpleadoException;
+import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingGenerator;
 import org.example.apprrhh.curriculumEmpleadoEmbedding.application.CurriculumEmpleadoEmbeddingService;
 import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
@@ -14,7 +15,7 @@ import org.example.apprrhh.shared.infrastructure.ValidationUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -30,12 +31,20 @@ public class CurriculumEmpleadoService extends BaseFileService {
     private final EmpleadoRepository empleadoRepository;
     private final CurriculumEmpleadoMapper mapper;
     private final CurriculumEmpleadoEmbeddingService embeddingService;
-
+    private final CurriculumEmpleadoEmbeddingGenerator embeddingGenerator;
     private static final Path STORAGE_ROOT = Path.of("data", "curriculums");
+
+    private static final String CV_NO_ENCONTRADO = "CV no encontrado";
+    private static final String CV_NO_EXISTE = "El CV no existe";
+    private static final String CV_ACTIVO_NO_EXISTE = "No existe CV activo para el empleado";
+    private static final String EMPLEADO_NO_ENCONTRADO = "Empleado no encontrado";
+    private static final String ARCHIVO_YA_CARGADO = "El archivo ya fue cargado previamente para este empleado";
+    private static final String ERROR_ALMACENANDO_ARCHIVO = "Error almacenando archivo: ";
+    private static final String ERROR_ACTUALIZANDO_PDF = "Error actualizando el archivo PDF: ";
 
     @Override
     protected String generarNombreSeguro(Long entityId, int version) {
-        return "cv-emp-" + entityId + "-v" + version + ".pdf";
+        return "cv-emp-%d-v%d.pdf".formatted(entityId, version);
     }
 
     @Override
@@ -52,7 +61,7 @@ public class CurriculumEmpleadoService extends BaseFileService {
         }
 
         var empleado = empleadoRepository.findById(idEmpleado)
-                .orElseThrow(() -> new CurriculumEmpleadoException("Empleado no encontrado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(EMPLEADO_NO_ENCONTRADO));
 
         int nuevaVersion = obtenerNuevaVersion(idEmpleado);
         Path destino = null;
@@ -68,14 +77,14 @@ public class CurriculumEmpleadoService extends BaseFileService {
             desactivarCvAnterior(idEmpleado);
 
             CurriculumEmpleado entity = crearEntidadCv(empleado, destino, nuevaVersion, hash, file.getOriginalFilename());
-            embeddingService.generarEmbeddingAsync(entity.getIdCvEmp(), ValidationUtils.sanitizeXSS(modelo));
+            embeddingGenerator.generarEmbeddingAsync(entity.getIdCvEmp(), ValidationUtils.sanitizeXSS(modelo));
 
             return mapper.toDTO(entity);
         } catch (CurriculumEmpleadoException e) {
             throw e;
         } catch (Exception e) {
             limpiarArchivo(destino);
-            throw new CurriculumEmpleadoException("Error almacenando archivo: " + e.getMessage());
+            throw new CurriculumEmpleadoException(ERROR_ALMACENANDO_ARCHIVO + e.getMessage());
         }
     }
 
@@ -83,14 +92,14 @@ public class CurriculumEmpleadoService extends BaseFileService {
     public CurriculumEmpleadoDTO obtener(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new CurriculumEmpleadoException("CV no encontrado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_NO_ENCONTRADO));
     }
 
     @Transactional(readOnly = true)
     public CurriculumEmpleadoDTO obtener(Long id, boolean includePdf) {
         var dto = repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new CurriculumEmpleadoException("CV no encontrado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_NO_ENCONTRADO));
         return includePdf ? enrichWithPdf(dto) : dto;
     }
 
@@ -109,14 +118,14 @@ public class CurriculumEmpleadoService extends BaseFileService {
     public CurriculumEmpleadoDTO obtenerActivoPorEmpleado(Long idEmpleado, boolean includePdf) {
         var dto = repository.findActivoByEmpleadoId(idEmpleado)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new CurriculumEmpleadoException("No existe CV activo para el empleado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_ACTIVO_NO_EXISTE));
         return includePdf ? enrichWithPdf(dto) : dto;
     }
 
     @Transactional
     public void eliminar(Long id) {
         var cv = repository.findById(id)
-                .orElseThrow(() -> new CurriculumEmpleadoException("El CV no existe"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_NO_EXISTE));
 
         embeddingService.eliminarEmbeddingsPorCv(id);
         limpiarArchivo(Path.of(cv.getRutaArchivo()));
@@ -125,22 +134,21 @@ public class CurriculumEmpleadoService extends BaseFileService {
 
     public void reprocesarEmbeddings(Long idCvEmp, String modelo) {
         repository.findById(idCvEmp)
-                .orElseThrow(() -> new CurriculumEmpleadoException("CV no encontrado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_NO_ENCONTRADO));
         embeddingService.regenerarEmbeddings(idCvEmp, modelo);
     }
 
     @Transactional(readOnly = true)
     public Path obtenerRutaArchivo(Long idCvEmp) {
         var cv = repository.findById(idCvEmp)
-                .orElseThrow(() -> new CurriculumEmpleadoException("CV no encontrado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_NO_ENCONTRADO));
         return Path.of(cv.getRutaArchivo());
     }
-
 
     @Transactional
     public CurriculumEmpleadoDTO actualizarConArchivo(Long idCvEmp, MultipartFile file) {
         var cv = repository.findById(idCvEmp)
-                .orElseThrow(() -> new CurriculumEmpleadoException("CV no encontrado"));
+                .orElseThrow(() -> new CurriculumEmpleadoException(CV_NO_ENCONTRADO));
         Empleado empleado = cv.getEmpleado();
         int version = cv.getVersion();
         Path destino = Path.of(cv.getRutaArchivo());
@@ -164,7 +172,7 @@ public class CurriculumEmpleadoService extends BaseFileService {
             repository.save(actualizado);
             return mapper.toDTO(actualizado);
         } catch (Exception e) {
-            throw new CurriculumEmpleadoException("Error actualizando el archivo PDF: " + e.getMessage());
+            throw new CurriculumEmpleadoException(ERROR_ACTUALIZANDO_PDF + e.getMessage());
         }
     }
 
@@ -179,7 +187,7 @@ public class CurriculumEmpleadoService extends BaseFileService {
     private void verificarHashUnico(Long idEmpleado, String hash, Path destino) {
         if (repository.existsByEmpleadoIdAndHashSha256(idEmpleado, hash)) {
             limpiarArchivo(destino);
-            throw new CurriculumEmpleadoException("El archivo ya fue cargado previamente para este empleado");
+            throw new CurriculumEmpleadoException(ARCHIVO_YA_CARGADO);
         }
     }
 
@@ -190,7 +198,7 @@ public class CurriculumEmpleadoService extends BaseFileService {
         });
     }
 
-    private CurriculumEmpleado crearEntidadCv(Empleado empleado, Path destino, int version, String hash, String originalName) throws Exception {
+    private CurriculumEmpleado crearEntidadCv(Empleado empleado, Path destino, int version, String hash, String originalName) throws CurriculumEmpleadoException, IOException {
         return repository.save(CurriculumEmpleado.builder()
                 .empleado(empleado)
                 .rutaArchivo(destino.toString())

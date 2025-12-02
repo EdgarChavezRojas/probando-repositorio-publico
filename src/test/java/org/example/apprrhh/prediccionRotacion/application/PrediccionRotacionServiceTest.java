@@ -155,7 +155,7 @@ class PrediccionRotacionServiceTest {
         PrediccionRotacion entity = mock(PrediccionRotacion.class);
         PrediccionRotacionDTO dto = mock(PrediccionRotacionDTO.class);
         Page<PrediccionRotacion> page = new PageImpl<>(Collections.singletonList(entity));
-        when(repository.findByModeloIA_IdModelo(2L, pageable)).thenReturn(page);
+        when(repository.findByModeloIaIdModelo(2L, pageable)).thenReturn(page);
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<PrediccionRotacionDTO> result = service.listarPorModelo(2L, pageable);
         assertEquals(1, result.getTotalElements());

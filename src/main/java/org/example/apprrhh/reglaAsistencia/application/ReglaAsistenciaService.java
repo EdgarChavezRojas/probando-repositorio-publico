@@ -24,11 +24,18 @@ public class ReglaAsistenciaService {
     private final ReglaAsistenciaRepository repository;
     private final ReglaAsistenciaMapper mapper;
 
+    private static final String MSG_REGLA_NO_ENCONTRADA = "Regla no encontrada";
+    private static final String MSG_TOLERANCIA_NEGATIVA = "La tolerancia no puede ser negativa";
+    private static final String MSG_NO_EXISTE_REGLA = "No existe la regla con id ";
+    private static final String MSG_TOLERANCIA_MIN_NEG = "La tolerancia mínima no puede ser negativa";
+    private static final String MSG_FALTA_FORMULA = "Debe especificar la fórmula de falta";
+    private static final String MSG_TARDANZA_FORMULA = "Debe especificar la fórmula de tardanza";
+
     @Transactional
     public ReglaAsistenciaDTO create(ReglaAsistenciaRequest request) {
         validarRegla(request);
         if (request.toleranciaMin() < 0) {
-            throw new IllegalArgumentException("La tolerancia no puede ser negativa");
+            throw new IllegalArgumentException(MSG_TOLERANCIA_NEGATIVA);
         }
         String descTardiaSanitizada = ValidationUtils.sanitizeXSS(request.descTardiaFormulaJson());
         String descFaltaSanitizada = ValidationUtils.sanitizeXSS(request.descFaltaFormulaJson());
@@ -53,7 +60,7 @@ public class ReglaAsistenciaService {
     @Transactional(readOnly = true)
     public ReglaAsistenciaDTO findById(Long id) {
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ReglaAsistenciaException("Regla no encontrada"));
+                .orElseThrow(() -> new ReglaAsistenciaException(MSG_REGLA_NO_ENCONTRADA));
         return mapper.toDto(entity);
     }
 
@@ -61,7 +68,7 @@ public class ReglaAsistenciaService {
     public ReglaAsistenciaDTO update(Long id, ReglaAsistenciaRequest request) {
         validarRegla(request);
         var entity = repository.findById(id)
-                .orElseThrow(() -> new ReglaAsistenciaException("Regla no encontrada"));
+                .orElseThrow(() -> new ReglaAsistenciaException(MSG_REGLA_NO_ENCONTRADA));
 
         entity.setToleranciaMin(request.toleranciaMin());
         entity.setDescTardiaFormulaJson(request.descTardiaFormulaJson());
@@ -74,22 +81,22 @@ public class ReglaAsistenciaService {
     @Transactional
     public void delete(Long id) {
         if (repository.findById(id).isEmpty()) {
-            throw new ReglaAsistenciaException("No existe la regla con id " + id);
+            throw new ReglaAsistenciaException(MSG_NO_EXISTE_REGLA + id);
         }
         repository.deleteById(id);
     }
 
     private void validarRegla(ReglaAsistenciaRequest req) {
-        ValidationUtils.notNegative(req.toleranciaMin(), "La tolerancia mínima no puede ser negativa");
-        ValidationUtils.notBlank(req.descTardiaFormulaJson(), "Debe especificar la fórmula de tardanza");
-        ValidationUtils.notBlank(req.descFaltaFormulaJson(), "Debe especificar la fórmula de falta");
+        ValidationUtils.notNegative(req.toleranciaMin(), MSG_TOLERANCIA_MIN_NEG);
+        ValidationUtils.notBlank(req.descTardiaFormulaJson(), MSG_TARDANZA_FORMULA);
+        ValidationUtils.notBlank(req.descFaltaFormulaJson(), MSG_FALTA_FORMULA);
     }
 
 
     @Transactional(readOnly = true)
     public ResultadoAsistencia evaluarAsistencia(Long idRegla, LocalTime horaEsperada, LocalTime horaMarcacion) {
         var regla = repository.findById(idRegla)
-                .orElseThrow(() -> new ReglaAsistenciaException("Regla no encontrada"));
+                .orElseThrow(() -> new ReglaAsistenciaException(MSG_REGLA_NO_ENCONTRADA));
         int tolerancia = regla.getToleranciaMin() != null ? regla.getToleranciaMin() : 10;
         long minutosDiferencia = ChronoUnit.MINUTES.between(horaEsperada, horaMarcacion);
         if (minutosDiferencia <= tolerancia) {
@@ -129,7 +136,7 @@ public class ReglaAsistenciaService {
             String sub = descFaltaFormulaJson.substring(idx);
             String[] parts = sub.split(":");
             if (parts.length > 1) {
-                String num = parts[1].replaceAll("[^0-9]", "");
+                String num = parts[1].replaceAll("\\D", "");
                 return Integer.parseInt(num);
             }
         }
@@ -158,7 +165,7 @@ public class ReglaAsistenciaService {
     @Transactional(readOnly = true)
     public int calcularMinutosTardanza(Long idRegla, LocalTime horaEsperada, LocalTime horaMarcacion) {
         var regla = repository.findById(idRegla)
-                .orElseThrow(() -> new ReglaAsistenciaException("Regla no encontrada"));
+                .orElseThrow(() -> new ReglaAsistenciaException(MSG_REGLA_NO_ENCONTRADA));
         int tolerancia = regla.getToleranciaMin() != null ? regla.getToleranciaMin() : 0;
         long minutosDiferencia = ChronoUnit.MINUTES.between(horaEsperada, horaMarcacion);
         if (minutosDiferencia <= tolerancia) {

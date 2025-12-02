@@ -6,5 +6,4 @@ public interface RefreshTokenRepository {
     RefreshToken save(RefreshToken t);
     Optional<RefreshToken> findByJwtToken(String jwtToken);
     void deactivateAllForUser(Long usuarioId);
-    void deleteExpiredTokens();
 }

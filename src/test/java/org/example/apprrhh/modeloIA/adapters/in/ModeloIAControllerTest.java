@@ -1,7 +1,6 @@
 package org.example.apprrhh.modeloIA.adapters.in;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.example.apprrhh.TestSecurityConfig;
 import org.example.apprrhh.modeloIA.application.ModeloIAService;
 import org.example.apprrhh.modeloIA.application.dto.ModeloIADTO;
 import org.example.apprrhh.modeloIA.application.dto.ModeloIAEstadisticasDTO;

@@ -5,7 +5,6 @@ import org.example.apprrhh.auth.domain.UsuarioRepository;
 import org.example.apprrhh.empleado.domain.Empleado;
 import org.example.apprrhh.empleado.domain.EmpleadoRepository;
 import org.example.apprrhh.notificacion.application.NotificacionService;
-import org.example.apprrhh.notificacion.application.dto.EnviarNotificacionRequest;
 import org.example.apprrhh.salidaEmpleado.application.dto.SalidaEmpleadoDTO;
 import org.example.apprrhh.salidaEmpleado.application.dto.SalidaEmpleadoRequest;
 import org.example.apprrhh.salidaEmpleado.application.mapper.SalidaEmpleadoMapper;

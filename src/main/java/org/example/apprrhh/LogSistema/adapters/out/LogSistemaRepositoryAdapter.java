@@ -1,6 +1,6 @@
 package org.example.apprrhh.LogSistema.adapters.out;
 
-import lombok.RequiredArgsConstructor;
+
 import org.example.apprrhh.LogSistema.domain.LogSistema;
 import org.example.apprrhh.LogSistema.domain.LogSistemaRepository;
 import org.springframework.data.domain.Page;
@@ -10,20 +10,24 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Component
 
 public class LogSistemaRepositoryAdapter implements LogSistemaRepository {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(LogSistemaRepositoryAdapter.class);
     private final LogSistemaJpaRepository jpa;
 
     public LogSistemaRepositoryAdapter(LogSistemaJpaRepository jpa) {
         this.jpa = jpa;
-        System.out.println("[DEBUG] LogSistemaRepositoryAdapter inicializado. jpa=" + jpa);
+        LOGGER.debug("LogSistemaRepositoryAdapter inicializado. jpa={}", jpa);
     }
 
     @Override
     public LogSistema save(LogSistema log) {
-        System.out.println("[DEBUG] Guardando log en LogSistemaRepositoryAdapter: " + log);
+        LOGGER.debug("Guardando log en LogSistemaRepositoryAdapter: {}", log);
         return jpa.save(log);
     }
 

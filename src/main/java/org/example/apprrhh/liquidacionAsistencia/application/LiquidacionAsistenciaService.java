@@ -43,7 +43,7 @@ public class LiquidacionAsistenciaService {
         return mapper.toDTO(entity);
     }
 
-    // 🔹 Obtener todos
+
     @Transactional(readOnly = true)
     public Page<LiquidacionAsistenciaDTO> obtenerTodos(Pageable pageable) {
         return repository.findAll(pageable).map(mapper::toDTO);
@@ -54,7 +54,7 @@ public class LiquidacionAsistenciaService {
     public LiquidacionAsistenciaDTO obtenerPorId(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new LiquidacionAsistenciaException("No se encontró liquidación con ID " + id));
+                .orElseThrow(() -> new LiquidacionAsistenciaException("No se encontró liquidación con ID %d".formatted(id)));
     }
 
     // 🔹 Actualizar
@@ -63,7 +63,7 @@ public class LiquidacionAsistenciaService {
         validarRequest(request, id);
 
         LiquidacionAsistencia existente = repository.findById(id)
-                .orElseThrow(() -> new LiquidacionAsistenciaException("No existe liquidación con ID " + id));
+                .orElseThrow(() -> new LiquidacionAsistenciaException("No existe liquidación con ID %d".formatted(id)));
 
         var prevEstado = existente.getEstado();
         mapper.updateFromRequest(request, existente);
@@ -80,7 +80,7 @@ public class LiquidacionAsistenciaService {
     @Transactional
     public void eliminar(Long id) {
         if (!repository.existsById(id)) {
-            throw new LiquidacionAsistenciaException("No existe liquidación con ID " + id);
+            throw new LiquidacionAsistenciaException("No existe liquidación con ID %d".formatted(id));
         }
         repository.deleteById(id);
     }
@@ -103,7 +103,7 @@ public class LiquidacionAsistenciaService {
             throw new LiquidacionAsistenciaException("La fecha de proceso no puede ser futura.");
         }
 
-        boolean existe = repository.existsByNomina_IdNominaAndPeriodo(request.idNomina(), request.periodo());
+        boolean existe = repository.existsByIdNominaAndPeriodo(request.idNomina(), request.periodo());
         if (existe && (id == null || !repository.findById(id)
                 .map(l -> l.getNomina().getIdNomina().equals(request.idNomina()) && l.getPeriodo().equals(request.periodo()))
                 .orElse(false))) {
@@ -115,14 +115,14 @@ public class LiquidacionAsistenciaService {
         try {
             return ValidationUtils.validarEnum(EstadoLiquidacion.class, estado, "estado");
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Estado inválido: " + estado);
+            throw new IllegalArgumentException("Estado inválido: %s".formatted(estado));
         }
     }
     private void notificarDetallesPaginado(LiquidacionAsistencia liq) {
         int page = 0;
         Page<LiquidacionAsistenciaDetalle> detallesPage;
         do {
-            detallesPage = detalleRepo.findByLiquidacion_IdLiquidacionAsistencia(
+            detallesPage = detalleRepo.findByLiquidacionId(
                     liq.getIdLiquidacionAsistencia(), PageRequest.of(page, paginationProperties.getPageSizeEvents()));
             detallesPage.forEach(d -> publisher.publishEvent(new LiquidacionEstadoEvent(
                     d.getEmpleado().getIdEmpleado(),

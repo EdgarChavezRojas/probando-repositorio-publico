@@ -48,7 +48,7 @@ public class ComprobanteContableRepositoryAdapter implements ComprobanteContable
     }
 
     @Override
-    public Page<ComprobanteContable> findByNomina_IdNomina(Long idNomina, Pageable pageable) {
+    public Page<ComprobanteContable> findByIdNomina(Long idNomina, Pageable pageable) {
         return jpa.findByNomina_IdNomina(idNomina, pageable);
     }
 }

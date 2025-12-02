@@ -1,8 +1,6 @@
 package org.example.apprrhh.cv.adapters.out;
 
 import org.example.apprrhh.cv.domain.Cv;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

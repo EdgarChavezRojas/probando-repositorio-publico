@@ -51,6 +51,16 @@ public class NominaService {
     private final ApplicationEventPublisher publisher;
     private final PaginationProperties paginationProperties;
 
+    private static final String MSG_NOMINA_NO_ENCONTRADA = "Nómina no encontrada";
+    private static final String MSG_GRUPO_NO_ENCONTRADO = "Grupo de planilla no encontrado";
+    private static final String MSG_TIPO_PAGO_NO_ENCONTRADO = "Tipo de pago no encontrado";
+    private static final String MSG_PLANTILLA_NO_ENCONTRADA = "Plantilla de planilla no encontrada";
+    private static final String MSG_FLUJO_NO_ENCONTRADO = "Flujo de aprobación no encontrado";
+    private static final String MSG_NO_BOLETAS = "No se puede exportar: no hay boletas generadas";
+    private static final String MSG_FORMATO_INVALIDO = "Formato inválido. Usa 'pdf' o 'excel'";
+    private static final String MSG_ERROR_PDF = "Error generando PDF: %s";
+    private static final String MSG_LINEA_BASE = "NOMINA %d%nGRUPO: %d - %s%nPERIODO: %s%nESTADO: %s%nFECHA_PROCESO: %s%nTIPO PAGO: %d - %s%nPLANTILLA: %d - %s%nFLUJO APROBACION: %s%n";
+
     @Transactional
     public NominaDTO crear(NominaRequest request) {
         GrupoPlanilla grupo = getGrupo(request.idGrupo());
@@ -71,7 +81,7 @@ public class NominaService {
     @Transactional
     public NominaDTO actualizar(Long idNomina, NominaRequest request) {
         Nomina nomina = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
 
         TipoPago tipoPago = getTipoPago(request.idTipoPago());
         GrupoPlanilla grupo = getGrupo(request.idGrupo());
@@ -94,7 +104,7 @@ public class NominaService {
     @Transactional
     public void eliminar(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
         assertEditable(n);
 
         if (isBoletasGeneradas(idNomina)) {
@@ -106,7 +116,7 @@ public class NominaService {
     @Transactional
     public NominaDTO obtener(Long idNomina) {
         return nominaRepo.findById(idNomina).map(mapper::toDTO)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
     }
 
     @Transactional
@@ -118,7 +128,7 @@ public class NominaService {
     @Transactional
     public NominaDTO generar(Long idNomina) {
         var nomina = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
         if (nomina.getEstado() != EstadoNomina.BORRADOR && nomina.getEstado() != EstadoNomina.REVERTIDA) {
             throw new NominaException("Solo se puede generar desde BORRADOR o REVERTIDA");
         }
@@ -134,7 +144,7 @@ public class NominaService {
     @Transactional
     public NominaDTO aprobar(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
 
         if (n.getEstado() != EstadoNomina.PENDIENTE) {
             throw new NominaException("Solo se puede aprobar una nómina en estado PENDIENTE");
@@ -157,7 +167,7 @@ public class NominaService {
     @Transactional
     public NominaDTO contabilizar(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
 
         if (n.getEstado() != EstadoNomina.APROBADA) {
             throw new NominaException("Solo se puede contabilizar una nómina APROBADA");
@@ -176,7 +186,7 @@ public class NominaService {
     @Transactional
     public NominaDTO revertir(Long idNomina) {
         var n = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
 
         if (n.getEstado() == EstadoNomina.BORRADOR) {
             throw new NominaException("La nómina ya está en BORRADOR");
@@ -199,20 +209,81 @@ public class NominaService {
                 .stream().map(mapper::toDTO).toList();
     }
 
+    private GrupoPlanilla getGrupo(Long idGrupo) {
+        return grupoRepo.findById(idGrupo)
+                .orElseThrow(() -> new NominaException(MSG_GRUPO_NO_ENCONTRADO));
+    }
+    private TipoPago getTipoPago(Long idTipoPago) {
+        return tipoPagoRepo.findById(idTipoPago)
+                .orElseThrow(() -> new NominaException(MSG_TIPO_PAGO_NO_ENCONTRADO));
+    }
+    private PlantillaPlanilla getPlantilla(Long idPlantilla) {
+        return plantillaPlanillaRepository.findById(idPlantilla)
+                .orElseThrow(() -> new NominaException(MSG_PLANTILLA_NO_ENCONTRADA));
+    }
+    private FlujoAprobacion getFlujo(Long idFlujo) {
+        return flujoRepo.findById(idFlujo)
+                .orElseThrow(() -> new NominaException(MSG_FLUJO_NO_ENCONTRADO));
+    }
+
     @Transactional
     public ExportResult exportar(Long idNomina, String formato) {
         var n = nominaRepo.findById(idNomina)
-                .orElseThrow(() -> new NominaException("Nómina no encontrada"));
+                .orElseThrow(() -> new NominaException(MSG_NOMINA_NO_ENCONTRADA));
         if (!isBoletasGeneradas(idNomina)) {
-            throw new NominaException("No se puede exportar: no hay boletas generadas");
+            throw new NominaException(MSG_NO_BOLETAS);
         }
-        // Obtener información enriquecida de las entidades relacionadas usando los repository
-        var grupo = n.getGrupoPlanilla() != null ? grupoRepo.findById(n.getGrupoPlanilla().getIdGrupoPlanilla()).orElse(null) : null;
-        var tipoPago = n.getTipoPago() != null ? tipoPagoRepo.findById(n.getTipoPago().getIdTipoPago()).orElse(null) : null;
-        var plantilla = n.getPlantillaPlanilla() != null ? plantillaPlanillaRepository.findById(n.getPlantillaPlanilla().getIdPlantillaPlanilla()).orElse(null) : null;
-        var flujo = n.getFlujoAprobacion() != null ? flujoRepo.findById(n.getFlujoAprobacion().getIdFlujoAprobacion()).orElse(null) : null;
-        String base = String.format(
-                "NOMINA %d\nGRUPO: %d - %s\nPERIODO: %s\nESTADO: %s\nFECHA_PROCESO: %s\nTIPO PAGO: %d - %s\nPLANTILLA: %d - %s\nFLUJO APROBACION: %s\n",
+        var grupo = obtenerGrupo(n);
+        var tipoPago = obtenerTipoPago(n);
+        var plantilla = obtenerPlantilla(n);
+        var flujo = obtenerFlujo(n);
+        String base = construirBaseNomina(n, grupo, tipoPago, plantilla, flujo);
+        String fileName;
+        String contentType;
+        byte[] bytes;
+        if ("pdf".equalsIgnoreCase(formato)) {
+            fileName = "nomina-%d.pdf".formatted(n.getIdNomina());
+            contentType = "application/pdf";
+            bytes = generarPdfDesdeBase(base);
+        } else if ("excel".equalsIgnoreCase(formato) || "xlsx".equalsIgnoreCase(formato)) {
+            fileName = "nomina-%d.xlsx".formatted(n.getIdNomina());
+            contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            bytes = base.getBytes();
+        } else {
+            throw new NominaException(MSG_FORMATO_INVALIDO);
+        }
+        return new ExportResult(fileName, bytes, contentType);
+    }
+    private void publicarEventosNomina(Long idNomina, EstadoNomina estado, String periodo) {
+        int page = 0;
+        Page<BoletaPago> boletasPage;
+        do {
+            boletasPage = boletaRepo.findByNomina(idNomina, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
+            boletasPage.forEach(b -> publisher.publishEvent(new NominaEstadoEvent(
+                    b.getEmpleado().getIdEmpleado(),
+                    idNomina,
+                    estado,
+                    periodo
+            )));
+            page++;
+        } while (boletasPage.hasNext());
+    }
+
+    private GrupoPlanilla obtenerGrupo(Nomina n) {
+        return n.getGrupoPlanilla() != null ? grupoRepo.findById(n.getGrupoPlanilla().getIdGrupoPlanilla()).orElse(null) : null;
+    }
+    private TipoPago obtenerTipoPago(Nomina n) {
+        return n.getTipoPago() != null ? tipoPagoRepo.findById(n.getTipoPago().getIdTipoPago()).orElse(null) : null;
+    }
+    private PlantillaPlanilla obtenerPlantilla(Nomina n) {
+        return n.getPlantillaPlanilla() != null ? plantillaPlanillaRepository.findById(n.getPlantillaPlanilla().getIdPlantillaPlanilla()).orElse(null) : null;
+    }
+    private FlujoAprobacion obtenerFlujo(Nomina n) {
+        return n.getFlujoAprobacion() != null ? flujoRepo.findById(n.getFlujoAprobacion().getIdFlujoAprobacion()).orElse(null) : null;
+    }
+    private String construirBaseNomina(Nomina n, GrupoPlanilla grupo, TipoPago tipoPago, PlantillaPlanilla plantilla, FlujoAprobacion flujo) {
+        return String.format(
+                MSG_LINEA_BASE,
                 n.getIdNomina(),
                 grupo != null ? grupo.getIdGrupoPlanilla() : Objects.requireNonNull(n.getGrupoPlanilla()).getIdGrupoPlanilla(),
                 grupo != null ? grupo.getNombre() : "",
@@ -225,43 +296,32 @@ public class NominaService {
                 plantilla != null ? plantilla.getNombre() : "",
                 flujo != null ? flujo.getNombre() : "No aplica"
         );
-        String fileName;
-        String contentType;
-        byte[] bytes;
-        if ("pdf".equalsIgnoreCase(formato)) {
-            fileName = "nomina-" + n.getIdNomina() + ".pdf";
-            contentType = "application/pdf";
-            try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-                PDPage page = new PDPage(PDRectangle.A4);
-                document.addPage(page);
-                PDPageContentStream contentStream = new PDPageContentStream(document, page);
-                contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
-                contentStream.beginText();
-                contentStream.newLineAtOffset(50, 750);
-                for (String line : base.split("\\n")) {
-                    contentStream.showText(line);
-                    contentStream.newLineAtOffset(0, -20);
-                }
-                contentStream.endText();
-                contentStream.close();
-                document.save(out);
-                bytes = out.toByteArray();
-            } catch (Exception e) {
-                throw new NominaException("Error generando PDF: " + e.getMessage());
+    }
+    private byte[] generarPdfDesdeBase(String base) {
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage(PDRectangle.A4);
+            document.addPage(page);
+            PDPageContentStream contentStream = new PDPageContentStream(document, page);
+            contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            contentStream.beginText();
+            contentStream.newLineAtOffset(50, 750);
+            for (String line : base.split(System.lineSeparator())) {
+                contentStream.showText(line);
+                contentStream.newLineAtOffset(0, -20);
             }
-        } else if ("excel".equalsIgnoreCase(formato) || "xlsx".equalsIgnoreCase(formato)) {
-            fileName = "nomina-" + n.getIdNomina() + ".xlsx";
-            contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            bytes = base.getBytes();
-        } else {
-            throw new NominaException("Formato inválido. Usa 'pdf' o 'excel'");
+            contentStream.endText();
+            contentStream.close();
+            document.save(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new NominaException(MSG_ERROR_PDF.formatted(e.getMessage()));
         }
-        return new ExportResult(fileName, bytes, contentType);
     }
 
 
+
     private boolean isBoletasGeneradas(Long idNomina) {
-        return boletaRepo.existsByNomina_IdNomina(idNomina);
+        return boletaRepo.existsByIdNomina(idNomina);
     }
 
     private void assertEditable(Nomina n) {
@@ -284,39 +344,5 @@ public class NominaService {
         if (!repetidas.isEmpty() && !Objects.equals(repetidas.getFirst().getIdNomina(), excluirIdNomina)) {
             throw new NominaException("Ya existe una nómina para el grupo y periodo especificados");
         }
-    }
-
-
-    private GrupoPlanilla getGrupo(Long idGrupo) {
-        return grupoRepo.findById(idGrupo)
-                .orElseThrow(() -> new NominaException("Grupo de planilla no encontrado"));
-    }
-    private TipoPago getTipoPago(Long idTipoPago) {
-        return tipoPagoRepo.findById(idTipoPago)
-                .orElseThrow(() -> new NominaException("Tipo de pago no encontrado"));
-    }
-    private PlantillaPlanilla getPlantilla(Long idPlantilla) {
-        return plantillaPlanillaRepository.findById(idPlantilla)
-                .orElseThrow(() -> new NominaException("Plantilla de planilla no encontrada"));
-    }
-    private FlujoAprobacion getFlujo(Long idFlujo) {
-        return flujoRepo.findById(idFlujo)
-                .orElseThrow(() -> new NominaException("Flujo de aprobación no encontrado"));
-    }
-
-
-    private void publicarEventosNomina(Long idNomina, EstadoNomina estado, String periodo) {
-        int page = 0;
-        Page<BoletaPago> boletasPage;
-        do {
-            boletasPage = boletaRepo.findByNomina(idNomina, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
-            boletasPage.forEach(b -> publisher.publishEvent(new NominaEstadoEvent(
-                    b.getEmpleado().getIdEmpleado(),
-                    idNomina,
-                    estado,
-                    periodo
-            )));
-            page++;
-        } while (boletasPage.hasNext());
     }
 }

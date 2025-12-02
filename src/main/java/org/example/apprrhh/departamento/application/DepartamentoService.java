@@ -23,6 +23,14 @@ public class DepartamentoService {
     private final DepartamentoRepository repository;
     private final DepartamentoMapper mapper;
     private final EmpleadoRepository empleadoRepository;
+
+    private static final String MSG_DEPARTAMENTO_NO_ENCONTRADO = "Departamento no encontrado";
+    private static final String MSG_JEFE_NO_ENCONTRADO = "Jefe no encontrado: ";
+    private static final String MSG_DEPARTAMENTO_YA_ACTIVO = "El departamento ya está activo";
+    private static final String MSG_DEPARTAMENTO_INACTIVO = "No se puede eliminar un departamento inactivo";
+    private static final String MSG_JEFE_DEBE_PERTENECER = "El jefe debe pertenecer al departamento";
+    private static final String MSG_NOMBRE_DUPLICADO = "Ya existe un departamento con ese nombre";
+
     @Transactional
     public DepartamentoDTO create(DepartamentoRequest request) {
         DepartamentoRequest requestSanitizado = sanitizarRequest(request);
@@ -31,7 +39,7 @@ public class DepartamentoService {
 
         if (requestSanitizado.idJefe() != null) {
             depto.setJefe(empleadoRepository.findById(requestSanitizado.idJefe())
-                .orElseThrow(() -> new DepartamentoException("Jefe no encontrado: " + requestSanitizado.idJefe())));
+                .orElseThrow(() -> new DepartamentoException(MSG_JEFE_NO_ENCONTRADO + requestSanitizado.idJefe())));
         } else {
             depto.setJefe(null);
         }
@@ -43,21 +51,20 @@ public class DepartamentoService {
     public DepartamentoDTO findById(Long id) {
         return repository.findById(id)
                 .map(mapper::toDto)
-                .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+                .orElseThrow(() -> new DepartamentoException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
     }
 
     @Transactional(readOnly = true)
     public Page<DepartamentoDTO> findAll(Pageable pageable) {
         return repository.findAll(pageable)
-                .map(mapper::toDto)
-                ;
+                .map(mapper::toDto);
     }
 
     @Transactional
     public DepartamentoDTO update(Long id, DepartamentoRequest request) {
         DepartamentoRequest requestSanitizado = sanitizarRequest(request);
         var depto = repository.findById(id)
-                .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+                .orElseThrow(() -> new DepartamentoException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
 
         if (!depto.getNombre().equals(request.nombre())) {
             validarNombreUnico(request.nombre());
@@ -67,12 +74,13 @@ public class DepartamentoService {
         // Asignar jefe solo si se envía idJefe
         if (requestSanitizado.idJefe() != null) {
             depto.setJefe(empleadoRepository.findById(requestSanitizado.idJefe())
-                .orElseThrow(() -> new DepartamentoException("Jefe no encontrado: " + requestSanitizado.idJefe())));
+                .orElseThrow(() -> new DepartamentoException(MSG_JEFE_NO_ENCONTRADO + requestSanitizado.idJefe())));
         } else {
             depto.setJefe(null);
         }
         return mapper.toDto(repository.save(depto));
     }
+
     @Transactional(readOnly = true)
     public List<DepartamentoDTO> findByName(String nombre) {
         List<Departamento> departamentos = repository.findByNombre(nombre);
@@ -83,21 +91,20 @@ public class DepartamentoService {
     @Transactional
     public void activar(Long id) {
         Departamento depto = repository.findById(id)
-            .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+            .orElseThrow(() -> new DepartamentoException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
         if (Boolean.TRUE.equals(depto.getEstado())) {
-            throw new DepartamentoException("El departamento ya está activo");
+            throw new DepartamentoException(MSG_DEPARTAMENTO_YA_ACTIVO);
         }
         depto.setEstado(true);
         repository.save(depto);
     }
 
-
     @Transactional
     public void delete(Long id) {
         Departamento depto = repository.findById(id)
-            .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+            .orElseThrow(() -> new DepartamentoException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
         if (Boolean.FALSE.equals(depto.getEstado())) {
-            throw new DepartamentoException("No se puede eliminar un departamento inactivo");
+            throw new DepartamentoException(MSG_DEPARTAMENTO_INACTIVO);
         }
         depto.setEstado(false); // Eliminación lógica
         repository.save(depto);
@@ -106,21 +113,20 @@ public class DepartamentoService {
     @Transactional
     public void asignarJefe(Long idDepartamento, Long idJefe) {
         Departamento depto = repository.findById(idDepartamento)
-            .orElseThrow(() -> new DepartamentoException("Departamento no encontrado"));
+            .orElseThrow(() -> new DepartamentoException(MSG_DEPARTAMENTO_NO_ENCONTRADO));
         var jefe = empleadoRepository.findById(idJefe)
-            .orElseThrow(() -> new DepartamentoException("Jefe no encontrado"));
+            .orElseThrow(() -> new DepartamentoException(MSG_JEFE_NO_ENCONTRADO + idJefe));
         // Validación opcional: jefe debe estar en el departamento
         if (depto.getEmpleados() != null && !depto.getEmpleados().contains(jefe)) {
-            throw new DepartamentoException("El jefe debe pertenecer al departamento");
+            throw new DepartamentoException(MSG_JEFE_DEBE_PERTENECER);
         }
         depto.setJefe(jefe);
         repository.save(depto);
     }
 
-
     private void validarNombreUnico(String nombre) {
         if (repository.existsByNombre(nombre)) {
-            throw new DepartamentoException("Ya existe un departamento con ese nombre");
+            throw new DepartamentoException(MSG_NOMBRE_DUPLICADO);
         }
     }
 

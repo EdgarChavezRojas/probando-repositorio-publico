@@ -17,8 +17,8 @@ import java.util.stream.Collectors;
 @Component
 public class JwtAuthConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
-private final JwtGrantedAuthoritiesConverter scopeConverter = new JwtGrantedAuthoritiesConverter();
-
+    private final JwtGrantedAuthoritiesConverter scopeConverter = new JwtGrantedAuthoritiesConverter();
+    private static final String ROLE = "ROLE_";
     @Override
     public AbstractAuthenticationToken convert(@NonNull Jwt jwt) {
         // 1. Convertir scopes estándar (para OAuth2)
@@ -43,7 +43,7 @@ private final JwtGrantedAuthoritiesConverter scopeConverter = new JwtGrantedAuth
     private Collection<? extends GrantedAuthority> extractRoles(Jwt jwt) {
         List<String> roles = jwt.getClaim("roles");
         return roles.stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                .map(role -> new SimpleGrantedAuthority(ROLE + role))
                 .collect(Collectors.toSet());
     }
 
@@ -52,11 +52,11 @@ private final JwtGrantedAuthoritiesConverter scopeConverter = new JwtGrantedAuth
         Object raw = jwt.getClaim("role");
         return switch (raw) {
             case null -> List.of();
-            case String s -> List.of(new SimpleGrantedAuthority("ROLE_" + s));
+            case String s -> List.of(new SimpleGrantedAuthority(ROLE + s));
             case List<?> list when !list.isEmpty() -> list.stream()
                     .filter(Objects::nonNull)
                     .map(Object::toString)
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                    .map(role -> new SimpleGrantedAuthority(ROLE + role))
                     .collect(Collectors.toSet());
             default ->
                 // fallback

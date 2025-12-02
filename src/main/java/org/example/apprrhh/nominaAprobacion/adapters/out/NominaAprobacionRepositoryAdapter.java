@@ -35,17 +35,17 @@ public class NominaAprobacionRepositoryAdapter implements NominaAprobacionReposi
     }
 
     @Override
-    public Page<NominaAprobacion> findByNomina_IdNomina(Long idNomina, Pageable pageable) {
+    public Page<NominaAprobacion> findByNominaId(Long idNomina, Pageable pageable) {
         return jpaRepository.findByNomina_IdNomina(idNomina, pageable);
     }
 
     @Override
-    public boolean existsByNomina_IdNominaAndPaso_IdPaso(Long idNomina, Long idPaso) {
+    public boolean existsByNominaIdAndPasoId(Long idNomina, Long idPaso) {
         return jpaRepository.existsByNomina_IdNominaAndPaso_IdPaso(idNomina, idPaso);
     }
 
     @Override
-    public Page<NominaAprobacion> findByUsuario_IdUsuarioAndFechaBetween(Long idUsuario, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
+    public Page<NominaAprobacion> findByUsuarioIdAndFechaBetween(Long idUsuario, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
         return jpaRepository.findByUsuario_IdUsuarioAndFechaBetween(idUsuario, desde, hasta, pageable);
     }
 }

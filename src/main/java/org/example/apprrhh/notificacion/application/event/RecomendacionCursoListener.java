@@ -23,8 +23,8 @@ public class RecomendacionCursoListener {
             default -> "Recomendación";
         };
         String msg = switch (ev.accion().toUpperCase()) {
-            case "RECOMENDADA" -> "Se te recomienda el curso: " + ev.tituloCurso() + ".";
-            case "CREADA" -> "Se generó una recomendación para el curso: " + ev.tituloCurso() + ".";
+            case "RECOMENDADA" -> "Se te recomienda el curso: %s.".formatted(ev.tituloCurso());
+            case "CREADA" -> "Se generó una recomendación para el curso: %s.".formatted(ev.tituloCurso());
             default -> ev.tituloCurso();
         };
         noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));

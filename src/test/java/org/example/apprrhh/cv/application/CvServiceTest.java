@@ -7,6 +7,7 @@ import org.example.apprrhh.cv.application.dto.CvSearchHit;
 import org.example.apprrhh.cv.application.mapper.CvMapper;
 import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
+import org.example.apprrhh.cvEmbedding.application.CvEmbeddingGenerator;
 import org.example.apprrhh.cvEmbedding.application.CvEmbeddingService;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +36,8 @@ class CvServiceTest {
     private CvEmbeddingService embeddingService;
     @Mock
     private CvEmbeddingRepository embeddingRepository;
+    @Mock
+    private CvEmbeddingGenerator cvEmbeddingGenerator;
     @InjectMocks
     private CvService service;
 
@@ -58,10 +61,10 @@ class CvServiceTest {
         when(cvRepository.save(any())).thenReturn(entity);
         when(entity.getIdCv()).thenReturn(10L);
         when(mapper.toDTO(entity)).thenReturn(dto);
-        doNothing().when(embeddingService).generarEmbeddingAsync(10L, "modelo");
+        doNothing().when(cvEmbeddingGenerator).generarEmbeddingAsync(10L, "modelo");
         CvDTO result = service.crearDesdeUpload(1L, file, "modelo");
         assertEquals(dto, result);
-        verify(embeddingService).generarEmbeddingAsync(10L, "modelo");
+        verify(cvEmbeddingGenerator).generarEmbeddingAsync(10L, "modelo");
     }
 
 
@@ -158,7 +161,6 @@ class CvServiceTest {
 
     @Test
     void buscarSemantico_deberiaRetornarHits() {
-        float[] queryVector = new float[768];
         Object[] row = new Object[]{1L, 2L, "modelo", 768, 0.123};
         List<Object[]> rows = new java.util.ArrayList<>();
         rows.add(row);

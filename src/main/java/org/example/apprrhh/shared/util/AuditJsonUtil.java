@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -17,8 +16,11 @@ public class AuditJsonUtil {
 
     private static final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
-            .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
-            .configure(MapperFeature.DEFAULT_VIEW_INCLUSION, false);
+            .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+    private AuditJsonUtil() {
+        // Clase utilitaria, no instanciable
+    }
 
     /**
      * Convierte un objeto a JSON string de forma segura
@@ -31,19 +33,15 @@ public class AuditJsonUtil {
         if (object == null) {
             return null;
         }
-
-        // Para entidades JPA, mejor evitar serialización completa
         if (isJpaEntity(object)) {
-            log.warn("Evitando serialización de entidad JPA completa para auditoría: {}",
-                    object.getClass().getSimpleName());
+            log.warn("Evitando serialización de entidad JPA completa para auditoría: {}", object.getClass().getSimpleName());
             return "ENTIDAD_JPA_NO_SERIALIZABLE";
         }
-
         try {
             return objectMapper.writeValueAsString(object);
         } catch (JsonProcessingException e) {
-            log.error("Error al serializar objeto a JSON para auditoría: {}", e.getMessage());
-            return "ERROR_SERIALIZACION: " + e.getMessage();
+            log.error("Error al serializar objeto a JSON para auditoría", e);
+            return "ERROR_SERIALIZACION: %s".formatted(e.getMessage());
         }
     }
 
@@ -52,37 +50,15 @@ public class AuditJsonUtil {
      */
     private static boolean isJpaEntity(Object object) {
         if (object == null) return false;
-
         Class<?> clazz = object.getClass();
-
-        // Verificar si es un proxy de Hibernate
         if (clazz.getName().contains("HibernateProxy") || clazz.getName().contains("$")) {
             return true;
         }
-
-        // Verificar anotación @Entity
         try {
             return clazz.isAnnotationPresent(jakarta.persistence.Entity.class);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
+            log.warn("Error comprobando anotación @Entity en {}", clazz.getName(), e);
             return false;
-        }
-    }
-
-    /**
-     * Convierte un JSON string a objeto de forma segura
-     * @param json JSON string
-     * @param clazz Clase destino
-     * @return Objeto deserializado o null si falla
-     */
-    public static <T> T fromJson(String json, Class<T> clazz) {
-        if (json == null || json.trim().isEmpty()) {
-            return null;
-        }
-        try {
-            return objectMapper.readValue(json, clazz);
-        } catch (JsonProcessingException e) {
-            log.error("Error al deserializar JSON para auditoría: {}", e.getMessage());
-            return null;
         }
     }
 
@@ -93,11 +69,11 @@ public class AuditJsonUtil {
      */
     public static String createEntitySummary(Object entity) {
         if (entity == null) return "null";
-
         try {
             String className = entity.getClass().getSimpleName();
-            return String.format("%s[%s]", className, entity.toString());
-        } catch (Exception e) {
+            return "%s[%s]".formatted(className, entity);
+        } catch (RuntimeException e) {
+            log.warn("Error generando resumen de entidad para auditoría", e);
             return entity.getClass().getSimpleName() + "[toString_error]";
         }
     }

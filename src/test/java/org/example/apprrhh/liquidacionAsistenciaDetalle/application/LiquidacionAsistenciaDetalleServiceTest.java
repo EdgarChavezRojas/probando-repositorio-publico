@@ -142,7 +142,7 @@ class LiquidacionAsistenciaDetalleServiceTest {
         when(empleadoRepository.existsById(1L)).thenReturn(true);
         LiquidacionAsistenciaDetalle entity = mock(LiquidacionAsistenciaDetalle.class);
         LiquidacionAsistenciaDetalleDTO dto = mock(LiquidacionAsistenciaDetalleDTO.class);
-        when(repository.findByEmpleado_IdEmpleado(1L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
+        when(repository.findByEmpleadoId(1L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<LiquidacionAsistenciaDetalleDTO> result = service.listarPorEmpleado(1L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -196,7 +196,7 @@ class LiquidacionAsistenciaDetalleServiceTest {
         when(liquidacionRepository.existsById(2L)).thenReturn(true);
         LiquidacionAsistenciaDetalle entity = mock(LiquidacionAsistenciaDetalle.class);
         LiquidacionAsistenciaDetalleDTO dto = mock(LiquidacionAsistenciaDetalleDTO.class);
-        when(repository.findByLiquidacion_IdLiquidacionAsistencia(2L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
+        when(repository.findByLiquidacionId(2L, pageable)).thenReturn(new PageImpl<>(List.of(entity)));
         when(mapper.toDTO(entity)).thenReturn(dto);
         Page<LiquidacionAsistenciaDetalleDTO> result = service.listarPorLiquidacion(2L, pageable);
         assertEquals(1, result.getTotalElements());
@@ -214,7 +214,7 @@ class LiquidacionAsistenciaDetalleServiceTest {
     void buscarPorLiquidacionYEmpleado_deberiaRetornarDetalle() {
         LiquidacionAsistenciaDetalle entity = mock(LiquidacionAsistenciaDetalle.class);
         LiquidacionAsistenciaDetalleDTO dto = mock(LiquidacionAsistenciaDetalleDTO.class);
-        when(repository.findByLiquidacion_IdLiquidacionAsistenciaAndEmpleado_IdEmpleado(2L, 1L)).thenReturn(Optional.of(entity));
+        when(repository.findByLiquidacionIdAndEmpleadoId(2L, 1L)).thenReturn(Optional.of(entity));
         when(mapper.toDTO(entity)).thenReturn(dto);
         LiquidacionAsistenciaDetalleDTO result = service.buscarPorLiquidacionYEmpleado(2L, 1L);
         assertEquals(dto, result);
@@ -222,7 +222,7 @@ class LiquidacionAsistenciaDetalleServiceTest {
 
     @Test
     void buscarPorLiquidacionYEmpleado_deberiaLanzarExcepcionSiNoExiste() {
-        when(repository.findByLiquidacion_IdLiquidacionAsistenciaAndEmpleado_IdEmpleado(2L, 1L)).thenReturn(Optional.empty());
+        when(repository.findByLiquidacionIdAndEmpleadoId(2L, 1L)).thenReturn(Optional.empty());
         assertThrows(LiquidacionAsistenciaDetalleException.class, () -> service.buscarPorLiquidacionYEmpleado(2L, 1L));
     }
 }

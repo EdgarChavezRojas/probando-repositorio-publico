@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -32,7 +31,7 @@ public class PoliticaVacacionesController {
     private final PoliticaVacacionesService politicaService;
 
     @Operation(summary = "Listar políticas", description = "Lista paginada de políticas")
-    @ApiResponses({ @ApiResponse(responseCode = "200", description = "OK") })
+    @ApiResponse(responseCode = "200", description = "OK")
     @GetMapping
     public ResponseEntity<Page<PoliticaVacacionesDTO>> getAll(
             @Parameter(description = "Parámetros de paginación") Pageable pageable) {
@@ -40,10 +39,10 @@ public class PoliticaVacacionesController {
     }
 
     @Operation(summary = "Obtener política", description = "Obtiene una política por ID")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
+
+        @ApiResponse(responseCode = "200", description = "OK")
         @ApiResponse(responseCode = "404", description = "No encontrada")
-    })
+
     @GetMapping("/{id}")
     public ResponseEntity<PoliticaVacacionesDTO> getById(
             @Parameter(description = "ID de la política", required = true)
@@ -54,10 +53,10 @@ public class PoliticaVacacionesController {
     }
 
     @Operation(summary = "Crear política", description = "Crea una nueva política de vacaciones")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creada"),
+
+        @ApiResponse(responseCode = "201", description = "Creada")
         @ApiResponse(responseCode = "400", description = "Solicitud inválida")
-    })
+
     @PostMapping
     public ResponseEntity<PoliticaVacacionesDTO> create(
             @RequestBody(description = "Datos de la política",
@@ -69,10 +68,10 @@ public class PoliticaVacacionesController {
     }
 
     @Operation(summary = "Actualizar política", description = "Actualiza una política existente")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizada"),
+
+        @ApiResponse(responseCode = "200", description = "Actualizada")
         @ApiResponse(responseCode = "404", description = "No encontrada")
-    })
+
     @PutMapping("/{id}")
     public ResponseEntity<PoliticaVacacionesDTO> update(
             @Parameter(description = "ID de la política a actualizar", required = true)
@@ -87,7 +86,7 @@ public class PoliticaVacacionesController {
     }
 
     @Operation(summary = "Eliminar política", description = "Elimina una política por ID")
-    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Eliminada") })
+    @ApiResponse(responseCode = "204", description = "Eliminada")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "ID de la política a eliminar", required = true)

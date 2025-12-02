@@ -86,7 +86,7 @@ public class EmpleadoService {
         var empleados = repository.findByEstado(estado, pageable);
 
         if (empleados.isEmpty()) {
-            throw new EmpleadoException("No se encontraron empleados con estado: " + estado.name());
+            throw new EmpleadoException("No se encontraron empleados con estado: %s".formatted(estado.name()));
         }
 
         return empleados
@@ -115,7 +115,7 @@ public class EmpleadoService {
         Empleado empleado = repository.findById(id)
             .orElseThrow(() -> new EmpleadoException("Empleado no encontrado"));
         if (empleado.getEstado() == nuevoEstado) {
-            throw new EmpleadoException("El empleado ya está en estado " + nuevoEstado);
+            throw new EmpleadoException("El empleado ya está en estado %s".formatted(nuevoEstado));
         }
         empleado.setEstado(nuevoEstado);
         repository.save(empleado);
@@ -135,8 +135,11 @@ public class EmpleadoService {
     }
 
     @Transactional
-    public EmpleadoDTO update(Long id, EmpleadoRequest req) {
+    public EmpleadoDTO update(Long id, EmpleadoRequest req)  {
         Empleado empleadoExistente = getById(id);
+        if (empleadoExistente == null) {
+            throw new EmpleadoException("Empleado no encontrado con id %d".formatted(id));
+        }
         Empleado empleadoActualizado = buildAndValidateEmpleado(empleadoExistente, req);
         empleadoActualizado.setIdEmpleado(id); // Mantener el mismo id
         empleadoActualizado.setEstado(empleadoExistente.getEstado()); // Mantener el estado actual
@@ -149,7 +152,7 @@ public class EmpleadoService {
         String safeNroDoc = sanitizeXSS(req.nroDoc());
         String safeTipoDoc = sanitizeXSS(req.tipoDoc());
         String safeGenero = req.genero() != null ? sanitizeXSS(req.genero()) : null;
-        String safeTelefono = req.numeroTelefono() != null ? sanitizeXSS(req.numeroTelefono()) : null;
+        String safeTelefono =  sanitizeXSS(req.numeroTelefono()) ;
         EmpleadoRequest safeReq = new EmpleadoRequest(
             req.idSucursal(),
             req.idDepartamento(),
@@ -216,6 +219,6 @@ public class EmpleadoService {
 
     private Empleado getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new EmpleadoException("Empleado no encontrado con id " + id));
+                .orElseThrow(() -> new EmpleadoException("Empleado no encontrado con id %d".formatted(id)));
     }
 }

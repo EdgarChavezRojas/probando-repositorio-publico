@@ -2,7 +2,6 @@ package org.example.apprrhh.empleadoBeneficio.adapters.in;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.example.apprrhh.empleadoBeneficio.application.EmpleadoBeneficioService;
@@ -28,26 +27,22 @@ public class EmpleadoBeneficioController {
 
 
     @Operation(summary = "Crear relación empleado-beneficio", description = "Asigna un beneficio a un empleado.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Creado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "201", description = "Creado")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PostMapping
     public ResponseEntity<EmpleadoBeneficioDTO> crear(@RequestBody EmpleadoBeneficioRequest request) {
         return new ResponseEntity<>(service.crear(request), HttpStatus.CREATED);
     }
 
     @Operation(summary = "Obtener relación por IDs", description = "Obtiene el beneficio asignado a un empleado por IDs.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping("/{idEmpleado}/{idBeneficio}")
     public ResponseEntity<EmpleadoBeneficioDTO> obtenerPorId(@PathVariable Long idEmpleado, @PathVariable Long idBeneficio) {
         return service.obtenerPorId(idEmpleado, idBeneficio)
@@ -56,25 +51,21 @@ public class EmpleadoBeneficioController {
     }
 
     @Operation(summary = "Listar relaciones", description = "Lista paginada de beneficios asignados a empleados.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "OK")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @GetMapping
     public Page<EmpleadoBeneficioDTO> listar(Pageable pageable) {
         return service.listarTodos(pageable);
     }
 
     @Operation(summary = "Eliminar relación", description = "Elimina la relación entre un empleado y un beneficio.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Eliminado"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "204", description = "Eliminado")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @DeleteMapping("/{idEmpleado}/{idBeneficio}")
     public ResponseEntity<Void> eliminar(@PathVariable Long idEmpleado, @PathVariable Long idBeneficio) {
         service.eliminar(idEmpleado, idBeneficio);
@@ -82,14 +73,12 @@ public class EmpleadoBeneficioController {
     }
 
     @Operation(summary = "Actualizar relación", description = "Actualiza datos de la relación empleado-beneficio.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Actualizado"),
-        @ApiResponse(responseCode = "400", description = "Solicitud inválida"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
-        @ApiResponse(responseCode = "404", description = "No encontrado"),
-        @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+    @ApiResponse(responseCode = "200", description = "Actualizado")
+    @ApiResponse(responseCode = "400", description = "Solicitud inválida")
+    @ApiResponse(responseCode = "401", description = "No autenticado")
+    @ApiResponse(responseCode = "403", description = "Prohibido")
+    @ApiResponse(responseCode = "404", description = "No encontrado")
+    @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     @PutMapping("/{idEmpleado}/{idBeneficio}")
     @Transactional
     public ResponseEntity<EmpleadoBeneficioDTO> update(

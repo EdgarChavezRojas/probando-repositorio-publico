@@ -17,6 +17,7 @@ import org.example.apprrhh.boletaPago.domain.BoletaPagoRepository;
 import org.example.apprrhh.egresoEmpleado.application.dto.ConsolidadoEgresoDTO;
 import org.example.apprrhh.egresoEmpleado.domain.EgresoEmpleado;
 import org.example.apprrhh.egresoEmpleado.domain.EgresoEmpleadoRepository;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -50,7 +51,7 @@ public class BoletaEgresoService {
                 .orElseThrow(() -> new BoletaEgresoException("No se encontró el egreso"));
 
         // Evitar duplicados (PK compuesta)
-        if (repository.existsById_IdBoletaAndId_IdEgreso(request.idBoleta(), request.idEgreso())) {
+        if (repository.existsByIdIdBoletaAndIdIdEgreso(request.idBoleta(), request.idEgreso())) {
             throw new BoletaEgresoException("Ya existe un registro para esta boleta y egreso");
         }
 
@@ -120,7 +121,7 @@ public class BoletaEgresoService {
         BoletaPago boleta = boletaPagoRepository.findById(idBoletaPago)
                 .orElseThrow(() -> new BoletaEgresoException("Boleta no encontrada"));
 
-        List<BoletaEgreso> egresos = repository.findById_IdBoleta(idBoletaPago);
+        List<BoletaEgreso> egresos = repository.findByIdIdBoleta(idBoletaPago);
 
         try (PDDocument doc = new PDDocument()) {
             PDPage page = new PDPage();
@@ -136,17 +137,17 @@ public class BoletaEgresoService {
                 cs.setFont(PDType1Font.HELVETICA, 12);
                 cs.beginText();
                 cs.newLineAtOffset(50, 720);
-                cs.showText("Empleado: " + boleta.getEmpleado().getNroDoc());
+                cs.showText(String.format("Empleado: %s", boleta.getEmpleado().getNroDoc()));
                 cs.newLineAtOffset(0, -20);
-                cs.showText("Salario: " + boleta.getSalarioBase());
+                cs.showText(String.format("Salario: %s", boleta.getSalarioBase()));
                 cs.newLineAtOffset(0, -20);
-                cs.showText("Horas Extra : " + boleta.getHorasExtras());
+                cs.showText(String.format("Horas Extra : %s", boleta.getHorasExtras()));
                 cs.newLineAtOffset(0, -20);
-                cs.showText("Bonos: " + boleta.getBonos());
+                cs.showText(String.format("Bonos: %s", boleta.getBonos()));
                 cs.newLineAtOffset(0, -20);
-                cs.showText("Deducciones: " + boleta.getDeducciones());
+                cs.showText(String.format("Deducciones: %s", boleta.getDeducciones()));
                 cs.newLineAtOffset(0, -20);
-                cs.showText("Neto: " + boleta.getNeto());
+                cs.showText(String.format("Neto: %s", boleta.getNeto()));
                 cs.endText();
 
                 // Tabla de egresos
@@ -155,11 +156,8 @@ public class BoletaEgresoService {
                 for (BoletaEgreso e : egresos) {
                     cs.beginText();
                     cs.newLineAtOffset(50, y);
-                    cs.showText("Egreso: " + e.getEgresoEmpleado().getMotivo()
-                            + " | Monto: " + e.getMonto()
-                            + " | Tipo Egreso: " + (e.getEgresoEmpleado().getTipoEgreso() != null ? e.getEgresoEmpleado().getTipoEgreso().getNombre() : "N/A")
-                            + " | Descripcion: " + (e.getEgresoEmpleado().getTipoEgreso() != null ? e.getEgresoEmpleado().getTipoEgreso().getDescripcion() : "N/A")
-                    );
+                    String lineaEgreso = getString(e);
+                    cs.showText(lineaEgreso);
                     cs.endText();
                     y -= 20;
                 }
@@ -170,9 +168,11 @@ public class BoletaEgresoService {
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
                 cs.beginText();
-                cs.newLineAtOffset(50, y - 20);
+                // SonarQube/IDE: Se recomienda evitar operaciones en los argumentos de métodos para mayor claridad.
+                int yOffset = y - 20;
+                cs.newLineAtOffset(50, yOffset);
                 cs.setFont(PDType1Font.HELVETICA_BOLD, 12);
-                cs.showText("Total Egresos: " + total);
+                cs.showText("Total Egresos: %s".formatted(total));
                 cs.endText();
             }
 
@@ -182,12 +182,23 @@ public class BoletaEgresoService {
         }
     }
 
+    @NotNull
+    private String getString(BoletaEgreso e) {
+        String tipoEgresoNombre = e.getEgresoEmpleado().getTipoEgreso() != null ? e.getEgresoEmpleado().getTipoEgreso().getNombre() : "N/A";
+        String tipoEgresoDesc = e.getEgresoEmpleado().getTipoEgreso() != null ? e.getEgresoEmpleado().getTipoEgreso().getDescripcion() : "N/A";
+        return String.format("Egreso: %s | Monto: %s | Tipo Egreso: %s | Descripcion: %s",
+                e.getEgresoEmpleado().getMotivo(),
+                e.getMonto(),
+                tipoEgresoNombre,
+                tipoEgresoDesc
+        );
+    }
 
 
     // 🔸 Validaciones críticas reutilizables
     private void validarRequest(BoletaEgresoRequest request) {
         // 1. Verificar duplicados
-        if (repository.existsById_IdBoletaAndId_IdEgreso(request.idBoleta(), request.idEgreso())) {
+        if (repository.existsByIdIdBoletaAndIdIdEgreso(request.idBoleta(), request.idEgreso())) {
             throw new BoletaEgresoException("El egreso ya fue imputado en esta boleta.");
         }
 
@@ -201,9 +212,8 @@ public class BoletaEgresoService {
         if (!boleta.getEmpleado().getIdEmpleado().equals(egreso.getEmpleado().getIdEmpleado())) {
             throw new BoletaEgresoException("La boleta y el egreso no corresponden al mismo empleado.");
         }
-
         // 3. Validar monto
-        if (request.monto() == null || request.monto().compareTo(BigDecimal.ZERO) <= 0) {
+        if (request.monto().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BoletaEgresoException("El monto debe ser mayor a 0.");
         }
 

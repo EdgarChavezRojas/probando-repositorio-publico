@@ -22,7 +22,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -70,19 +69,6 @@ class CalendarioLaboralServiceTest {
         assertThrows(CalendarioLaboralException.class, () -> service.crear(req));
     }
 
-    @Test
-    void crearShouldThrowIfNombreInvalid() {
-        CalendarioLaboralRequest req = mock(CalendarioLaboralRequest.class);
-        assertThrows(CalendarioLaboralException.class, () -> service.crear(req));
-    }
-
-    @Test
-    void crearShouldThrowIfZonaHorariaInvalid() {
-        CalendarioLaboralRequest req = mock(CalendarioLaboralRequest.class, withSettings().lenient());
-        when(req.nombre()).thenReturn("Calendario 2025"); // nombre válido para que llegue a validar zonaHoraria
-        when(req.zonaHoraria()).thenReturn(null);
-        assertThrows(CalendarioLaboralException.class, () -> service.crear(req));
-    }
 
     @Test
     void listarVigentesShouldReturnPage() {

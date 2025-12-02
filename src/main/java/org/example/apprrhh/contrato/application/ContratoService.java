@@ -29,16 +29,26 @@ public class ContratoService {
     private final ContratoMapper mapper;
     private final ApplicationEventPublisher publisher;
 
-
+    private static final String CONTRATO_NO_ENCONTRADO = "Contrato no encontrado";
+    private static final String EMPLEADO_NO_ENCONTRADO = "Empleado no encontrado";
+    private static final String TIPO_CONTRATO_NO_ENCONTRADO = "Tipo de contrato no encontrado";
+    private static final String SOLO_CONTRATOS_VIGENTES_ACTUALIZAR = "Solo se pueden actualizar contratos VIGENTES";
+    private static final String SOLO_CONTRATOS_VIGENTES_FINALIZAR = "Solo contratos VIGENTES pueden finalizarse";
+    private static final String NO_FINALIZAR_ANTES_INICIO = "No se puede finalizar antes de la fecha de inicio";
+    private static final String SOLO_CONTRATOS_VIGENTES_RENOVAR = "Solo contratos VIGENTES pueden renovarse";
+    private static final String RENOVACION_ANTES_ANTERIOR = "La renovación no puede iniciar antes que el contrato anterior";
+    private static final String CONTRATO_SOLAPADO = "Ya existe un contrato vigente para este empleado en el rango de fechas especificado";
+    private static final String FECHA_FIN_POSTERIOR = "La fecha de fin debe ser posterior a la fecha de inicio";
+    private static final String SALARIO_POSITIVO = "El salario debe ser positivo";
 
     @Transactional
     public ContratoDTO create(ContratoRequest request) {
         validarFechasYSalario(request);
         validarSolapamientoContrato(request.idEmpleado(), request.fechaInicio(), request.fechaFin(), null);
         var empleado = empleadoRepo.findById(request.idEmpleado())
-                .orElseThrow(() -> new ContratoException("Empleado no encontrado"));
+                .orElseThrow(() -> new ContratoException(EMPLEADO_NO_ENCONTRADO));
         var tipo = tipoContratoRepo.findById(request.idTipoContrato())
-                .orElseThrow(() -> new ContratoException("Tipo de contrato no encontrado"));
+                .orElseThrow(() -> new ContratoException(TIPO_CONTRATO_NO_ENCONTRADO));
         var contrato = Contrato.builder()
                 .empleado(empleado)
                 .tipoContrato(tipo)
@@ -60,7 +70,7 @@ public class ContratoService {
     @Transactional(readOnly = true)
     public ContratoDTO get(Long id) {
         var contrato = contratoRepo.findById(id)
-                .orElseThrow(() -> new ContratoException("Contrato no encontrado"));
+                .orElseThrow(() -> new ContratoException(CONTRATO_NO_ENCONTRADO));
         return mapper.toDTO(contrato);
     }
 
@@ -72,16 +82,16 @@ public class ContratoService {
     @Transactional
     public ContratoDTO update(Long id, ContratoRequest request) {
         var contrato = contratoRepo.findById(id)
-                .orElseThrow(() -> new ContratoException("Contrato no encontrado"));
+                .orElseThrow(() -> new ContratoException(CONTRATO_NO_ENCONTRADO));
         if (contrato.getEstado() != EstadoContrato.VIGENTE) {
-            throw new ContratoException("Solo se pueden actualizar contratos VIGENTES");
+            throw new ContratoException(SOLO_CONTRATOS_VIGENTES_ACTUALIZAR);
         }
         validarFechasYSalario(request);
         validarSolapamientoContrato(request.idEmpleado(), request.fechaInicio(), request.fechaFin(), id);
         var empleado = empleadoRepo.findById(request.idEmpleado())
-                .orElseThrow(() -> new ContratoException("Empleado no encontrado"));
+                .orElseThrow(() -> new ContratoException(EMPLEADO_NO_ENCONTRADO));
         var tipoContrato = tipoContratoRepo.findById(request.idTipoContrato())
-                .orElseThrow(() -> new ContratoException("Tipo de contrato no encontrado"));
+                .orElseThrow(() -> new ContratoException(TIPO_CONTRATO_NO_ENCONTRADO));
         contrato.setEmpleado(empleado);
         contrato.setTipoContrato(tipoContrato);
         contrato.setFechaInicio(request.fechaInicio());
@@ -94,25 +104,23 @@ public class ContratoService {
     @Transactional
     public void delete(Long id) {
         if (!contratoRepo.existsById(id)) {
-            throw new ContratoException("Contrato no encontrado");
+            throw new ContratoException(CONTRATO_NO_ENCONTRADO);
         }
         contratoRepo.deleteById(id);
     }
 
-
-
     @Transactional
     public ContratoDTO finalizar(Long id) {
         var contrato = contratoRepo.findById(id)
-                .orElseThrow(() -> new ContratoException("Contrato no encontrado"));
+                .orElseThrow(() -> new ContratoException(CONTRATO_NO_ENCONTRADO));
 
         if (contrato.getEstado() != EstadoContrato.VIGENTE) {
-            throw new ContratoException("Solo contratos VIGENTES pueden finalizarse");
+            throw new ContratoException(SOLO_CONTRATOS_VIGENTES_FINALIZAR);
         }
 
         var hoy = LocalDate.now();
         if (hoy.isBefore(contrato.getFechaInicio())) {
-            throw new ContratoException("No se puede finalizar antes de la fecha de inicio");
+            throw new ContratoException(NO_FINALIZAR_ANTES_INICIO);
         }
 
         contrato.setEstado(EstadoContrato.RESCINDIDO);
@@ -132,12 +140,12 @@ public class ContratoService {
         validarFechasYSalario(request);
         validarSolapamientoContrato(request.idEmpleado(), request.fechaInicio(), request.fechaFin(), null);
         var anterior = contratoRepo.findById(id)
-                .orElseThrow(() -> new ContratoException("Contrato anterior no encontrado"));
+                .orElseThrow(() -> new ContratoException(CONTRATO_NO_ENCONTRADO));
         if (anterior.getEstado() != EstadoContrato.VIGENTE) {
-            throw new ContratoException("Solo contratos VIGENTES pueden renovarse");
+            throw new ContratoException(SOLO_CONTRATOS_VIGENTES_RENOVAR);
         }
         if (request.fechaInicio().isBefore(anterior.getFechaInicio())) {
-            throw new ContratoException("La renovación no puede iniciar antes que el contrato anterior");
+            throw new ContratoException(RENOVACION_ANTES_ANTERIOR);
         }
         anterior.setEstado(EstadoContrato.FINALIZADO);
         anterior.setFechaFin(request.fechaInicio().minusDays(1));
@@ -148,8 +156,8 @@ public class ContratoService {
                 anterior.getEstado()
         ));
         var nuevo = Contrato.builder()
-                .empleado(empleadoRepo.findById(request.idEmpleado()).orElseThrow(() -> new ContratoException("Empleado no encontrado")))
-                .tipoContrato(tipoContratoRepo.findById(request.idTipoContrato()).orElseThrow(() -> new ContratoException("Tipo de contrato no encontrado")))
+                .empleado(empleadoRepo.findById(request.idEmpleado()).orElseThrow(() -> new ContratoException(EMPLEADO_NO_ENCONTRADO)))
+                .tipoContrato(tipoContratoRepo.findById(request.idTipoContrato()).orElseThrow(() -> new ContratoException(TIPO_CONTRATO_NO_ENCONTRADO)))
                 .fechaInicio(request.fechaInicio())
                 .fechaFin(request.fechaFin())
                 .salario(request.salario())
@@ -164,8 +172,6 @@ public class ContratoService {
         ));
         return mapper.toDTO(nuevo);
     }
-
-
 
     @Transactional(readOnly = true)
     public Page<ContratoDTO> buscarPorNombre(String dato, Pageable pageable) {
@@ -189,10 +195,10 @@ public class ContratoService {
     }
     private void validarFechasYSalario(ContratoRequest request) {
         if (request.fechaFin() != null && !request.fechaFin().isAfter(request.fechaInicio())) {
-            throw new ContratoException("La fecha de fin debe ser posterior a la fecha de inicio");
+            throw new ContratoException(FECHA_FIN_POSTERIOR);
         }
-        if (request.salario() == null || request.salario().signum() <= 0) {
-            throw new ContratoException("El salario debe ser positivo");
+        if ( request.salario().signum() <= 0) {
+            throw new ContratoException(SALARIO_POSITIVO);
         }
     }
 
@@ -208,7 +214,7 @@ public class ContratoService {
             boolean solapa = (finExistente == null || !fechaInicio.isAfter(finExistente)) &&
                     (fechaFin == null || !fechaFin.isBefore(inicioExistente));
             if (solapa) {
-                throw new ContratoException("Ya existe un contrato vigente para este empleado en el rango de fechas especificado");
+                throw new ContratoException(CONTRATO_SOLAPADO);
             }
         }
     }

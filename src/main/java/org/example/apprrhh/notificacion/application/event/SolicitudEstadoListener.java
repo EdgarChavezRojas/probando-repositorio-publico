@@ -14,22 +14,30 @@ public class SolicitudEstadoListener {
 
     private final NotificacionService noti;
 
+    private static final String TITULO_PENDIENTE = "Solicitud registrada";
+    private static final String TITULO_APROBADA = "Solicitud aprobada";
+    private static final String TITULO_RECHAZADA = "Solicitud rechazada";
+    private static final String TITULO_CANCELADA = "Solicitud cancelada";
+    private static final String MSG_PENDIENTE = "Tu solicitud #%d fue registrada.";
+    private static final String MSG_APROBADA = "Tu solicitud #%d fue aprobada.";
+    private static final String MSG_RECHAZADA = "Tu solicitud #%d fue rechazada.";
+    private static final String MSG_CANCELADA = "Tu solicitud #%d fue cancelada.";
+
     @Async
     @EventListener
     public void onCambioEstado(SolicitudEstadoEvent ev) {
         String titulo = switch (ev.estado()) {
-            case PENDIENTE -> "Solicitud registrada";
-            case APROBADA -> "Solicitud aprobada";
-            case RECHAZADA -> "Solicitud rechazada";
-            case CANCELADA -> "Solicitud cancelada";
+            case PENDIENTE -> TITULO_PENDIENTE;
+            case APROBADA -> TITULO_APROBADA;
+            case RECHAZADA -> TITULO_RECHAZADA;
+            case CANCELADA -> TITULO_CANCELADA;
         };
         String msg = switch (ev.estado()) {
-            case PENDIENTE -> "Tu solicitud #" + ev.idSolicitud() + " fue registrada.";
-            case APROBADA -> "Tu solicitud #" + ev.idSolicitud() + " fue aprobada.";
-            case RECHAZADA -> "Tu solicitud #" + ev.idSolicitud() + " fue rechazada.";
-            case CANCELADA -> "Tu solicitud #" + ev.idSolicitud() + " fue cancelada.";
+            case PENDIENTE -> MSG_PENDIENTE.formatted(ev.idSolicitud());
+            case APROBADA -> MSG_APROBADA.formatted(ev.idSolicitud());
+            case RECHAZADA -> MSG_RECHAZADA.formatted(ev.idSolicitud());
+            case CANCELADA -> MSG_CANCELADA.formatted(ev.idSolicitud());
         };
         noti.enviar(new EnviarNotificacionRequest(ev.idEmpleado(), CanalNotificacion.PUSH, titulo, msg, null));
     }
 }
-

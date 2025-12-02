@@ -126,7 +126,7 @@ public class AuthService {
         }
         String email = claims.getSubject();
         usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new BadCredentialsException("Usuario no encontrado: " + email));
+                .orElseThrow(() -> new BadCredentialsException("Usuario no encontrado: %s".formatted(email)));
         return LoginResponse.bearer(accessToken);
     }
 

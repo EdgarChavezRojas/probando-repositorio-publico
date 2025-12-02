@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public interface JobDescriptionJpaRepository extends JpaRepository<JobDescription, Long> {
     List<JobDescription> findByVacante_IdVacante(Long idVacante);

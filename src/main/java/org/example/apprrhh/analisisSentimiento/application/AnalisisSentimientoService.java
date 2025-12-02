@@ -34,7 +34,7 @@ public class AnalisisSentimientoService {
     public AnalisisSentimientoDTO actualizar(Long id, AnalisisSentimientoRequest request) {
         validar(request);
         AnalisisSentimiento existente = repository.findById(id)
-                .orElseThrow(() -> new AnalisisSentimientoException("No existe análisis con ID " + id));
+                .orElseThrow(() -> new AnalisisSentimientoException("No existe análisis con ID %d".formatted(id)));
         existente.setTexto(request.texto());
         existente.setScore(request.score());
         existente.setOrigen(request.origen());
@@ -42,8 +42,9 @@ public class AnalisisSentimientoService {
     }
     @Transactional
     public void eliminar(Long id) {
-        if (repository.findById(id).isEmpty())
-            throw new AnalisisSentimientoException("No existe análisis con ID " + id);
+        if (repository.findById(id).isEmpty()) {
+            throw new AnalisisSentimientoException("No existe análisis con ID %d".formatted(id));
+        }
         repository.deleteById(id);
     }
     @Transactional(readOnly = true)

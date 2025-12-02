@@ -21,16 +21,19 @@ public class PasoFlujoService {
     private final FlujoAprobacionRepository flujoRepository;
     private final PasoFlujoMapper mapper;
 
+    private static final String MSG_NO_EXISTE_FLUJO = "No existe flujo con ID %d";
+    private static final String MSG_NO_EXISTE_PASO = "No existe paso con ID %d";
+    private static final String MSG_ORDEN_MAYOR_CERO = "El orden debe ser mayor que cero";
+    private static final String MSG_PASO_DUPLICADO = "Ya existe un paso con orden %d en el flujo %d";
 
 
     @Transactional
     public PasoFlujoDTO crear(PasoFlujoRequest request) {
         validarRequest(request, null);
         PasoFlujo entity = mapper.toEntity(request);
-
         entity.setFlujoAprobacion(flujoRepository.findById(request.idFlujo()).orElseThrow(
-                () -> new PasoFlujoException("No existe flujo con ID " + request.idFlujo()
-        )));
+                () -> new PasoFlujoException(MSG_NO_EXISTE_FLUJO.formatted(request.idFlujo()))
+        ));
         return mapper.toDTO(repository.save(entity));
     }
 
@@ -38,11 +41,11 @@ public class PasoFlujoService {
     public PasoFlujoDTO actualizar(Long id, PasoFlujoRequest request) {
         validarRequest(request, id);
         PasoFlujo existente = repository.findById(id)
-                .orElseThrow(() -> new PasoFlujoException("No existe paso con ID " + id));
+                .orElseThrow(() -> new PasoFlujoException(MSG_NO_EXISTE_PASO.formatted(id)));
 
         mapper.updateFromRequest(request, existente);
         existente.setFlujoAprobacion(flujoRepository.findById(request.idFlujo()).orElseThrow(
-                () -> new PasoFlujoException("No existe flujo con ID " + request.idFlujo())
+                () -> new PasoFlujoException(MSG_NO_EXISTE_FLUJO.formatted(request.idFlujo()))
         ));
 
         return mapper.toDTO(repository.save(existente));
@@ -51,7 +54,7 @@ public class PasoFlujoService {
     @Transactional
     public void eliminar(Long id) {
         if (repository.findById(id).isEmpty()) {
-            throw new PasoFlujoException("No existe paso con ID " + id);
+            throw new PasoFlujoException(MSG_NO_EXISTE_PASO.formatted(id));
         }
         repository.deleteById(id);
     }
@@ -60,7 +63,7 @@ public class PasoFlujoService {
     public PasoFlujoDTO obtenerPorId(Long id) {
         return repository.findById(id)
                 .map(mapper::toDTO)
-                .orElseThrow(() -> new PasoFlujoException("No existe paso con ID " + id));
+                .orElseThrow(() -> new PasoFlujoException(MSG_NO_EXISTE_PASO.formatted(id)));
     }
 
     @Transactional(Transactional.TxType.SUPPORTS)
@@ -74,17 +77,17 @@ public class PasoFlujoService {
     }
     private void validarRequest(PasoFlujoRequest request, Long idPasoActual) {
         if (request.orden() <= 0) {
-            throw new PasoFlujoException("El orden debe ser mayor que cero");
+            throw new PasoFlujoException(MSG_ORDEN_MAYOR_CERO);
         }
 
         flujoRepository.findById(request.idFlujo())
-                .orElseThrow(() -> new PasoFlujoException("No existe flujo con ID " + request.idFlujo()));
+                .orElseThrow(() -> new PasoFlujoException(MSG_NO_EXISTE_FLUJO.formatted(request.idFlujo())));
 
         boolean existeDuplicado = repository.existsByFlujoAndOrden(request.idFlujo(), request.orden());
 
         if (existeDuplicado && (idPasoActual == null ||
                 repository.findById(idPasoActual).map(p -> !p.getOrden().equals(request.orden())).orElse(true))) {
-            throw new PasoFlujoException("Ya existe un paso con orden " + request.orden() + " en el flujo " + request.idFlujo());
+            throw new PasoFlujoException(MSG_PASO_DUPLICADO.formatted(request.orden(), request.idFlujo()));
         }
     }
 }

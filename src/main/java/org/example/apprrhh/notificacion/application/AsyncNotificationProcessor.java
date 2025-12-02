@@ -48,7 +48,7 @@ public class AsyncNotificationProcessor {
                 case INAPP -> procesarInAppAsync(n, idNotificacion);
                 default -> {
                     log.warn("[Async] Canal {} no soportado en AsyncProcessor", canal);
-                    throw new IllegalArgumentException("Canal no soportado: " + canal);
+                    throw new IllegalArgumentException("Canal no soportado: %s".formatted(canal));
                 }
             }
 
@@ -87,7 +87,7 @@ public class AsyncNotificationProcessor {
 
         // Auditoría asíncrona
         auditoriaService.registrarEnvioExitoso(idNotificacion,
-                "Email enviado exitosamente en " + duration + "ms");
+                "Email enviado exitosamente en %dms".formatted(duration));
     }
 
     /**
@@ -109,7 +109,7 @@ public class AsyncNotificationProcessor {
 
         // Auditoría asíncrona
         auditoriaService.registrarEnvioExitoso(idNotificacion,
-                "Push notification enviada exitosamente en " + duration + "ms");
+                "Push notification enviada exitosamente en %dms".formatted(duration));
     }
 
     /**
@@ -131,6 +131,6 @@ public class AsyncNotificationProcessor {
 
         // Auditoría asíncrona
         auditoriaService.registrarEnvioExitoso(idNotificacion,
-                "Notificación in-app enviada exitosamente en " + duration + "ms");
+                "Notificación in-app enviada exitosamente en %dms".formatted(duration));
     }
 }

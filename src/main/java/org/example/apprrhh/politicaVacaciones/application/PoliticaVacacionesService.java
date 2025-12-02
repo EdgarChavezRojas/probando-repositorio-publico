@@ -26,6 +26,15 @@ public class PoliticaVacacionesService {
     private final PoliticaVacacionesMapper politicaMapper;
     private final ObjectMapper objectMapper;
 
+    private static final String MSG_NOMBRE_DUPLICADO = "Ya existe una política con el mismo nombre: %s";
+    private static final String MSG_FORMATO_REGLAS_INVALIDO = "El formato de reglas JSON no es válido";
+    private static final String MSG_REGLAS_FALTANTES = "Las reglas JSON deben incluir prorrateo y carryOver";
+    private static final String MSG_JSON_INVALIDO = "Formato JSON inválido en las reglas: %s";
+    private static final String MSG_CARRY_OVER_EXCEDE = "El máximo carry-over no puede exceder los días anuales";
+
+    private static final String FIELD_PRORRATEO = "prorrateo";
+    private static final String FIELD_CARRY_OVER = "carryOver";
+    private static final String FIELD_MAX_DIAS = "maxDias";
 
     @Transactional(readOnly = true)
     public Page<PoliticaVacacionesDTO> findAll(Pageable pageable) {
@@ -83,7 +92,7 @@ public class PoliticaVacacionesService {
     private void validateNombreUnico(PoliticaVacacionesRequest request) {
         if (politicaRepository.existsByNombreIgnoreCase(request.nombre())) {
             throw new PoliticaVacacionesBusinessException(
-                    "Ya existe una política con el mismo nombre: " + request.nombre()
+                    MSG_NOMBRE_DUPLICADO.formatted(request.nombre())
             );
         }
     }
@@ -94,19 +103,19 @@ public class PoliticaVacacionesService {
 
             // Validar estructura básica del JSON
             if (!jsonNode.isObject()) {
-                throw new PoliticaVacacionesBusinessException("El formato de reglas JSON no es válido");
+                throw new PoliticaVacacionesBusinessException(MSG_FORMATO_REGLAS_INVALIDO);
             }
 
             // Validar campos obligatorios en el JSON
-            if (!jsonNode.has("prorrateo") || !jsonNode.has("carryOver")) {
+            if (!jsonNode.has(FIELD_PRORRATEO) || !jsonNode.has(FIELD_CARRY_OVER)) {
                 throw new PoliticaVacacionesBusinessException(
-                        "Las reglas JSON deben incluir prorrateo y carryOver"
+                        MSG_REGLAS_FALTANTES
                 );
             }
 
         } catch (JsonProcessingException e) {
             throw new PoliticaVacacionesBusinessException(
-                    "Formato JSON inválido en las reglas: " + e.getMessage()
+                    MSG_JSON_INVALIDO.formatted(e.getMessage())
             );
         }
     }
@@ -116,13 +125,13 @@ public class PoliticaVacacionesService {
             JsonNode jsonNode = objectMapper.readTree(request.reglasJson());
 
             // Validar que el carryOver no exceda los días anuales
-            if (jsonNode.has("carryOver")) {
-                JsonNode carryOver = jsonNode.get("carryOver");
-                if (carryOver.isObject() && carryOver.has("maxDias")) {
-                    int maxCarryOver = carryOver.get("maxDias").asInt();
+            if (jsonNode.has(FIELD_CARRY_OVER)) {
+                JsonNode carryOverNode = jsonNode.get(FIELD_CARRY_OVER);
+                if (carryOverNode.isObject() && carryOverNode.has(FIELD_MAX_DIAS)) {
+                    int maxCarryOver = carryOverNode.get(FIELD_MAX_DIAS).asInt();
                     if (maxCarryOver > request.diasAnuales()) {
                         throw new PoliticaVacacionesBusinessException(
-                                "El máximo carry-over no puede exceder los días anuales"
+                                MSG_CARRY_OVER_EXCEDE
                         );
                     }
                 }

@@ -15,13 +15,13 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.lang.reflect.Field;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+
 import static org.mockito.Mockito.*;
 
 class ChatbotLogServiceTest {
@@ -207,8 +207,17 @@ class ChatbotLogServiceTest {
         when(dto.fuentesCitadas()).thenReturn("fuente");
         when(dto.ts()).thenReturn(LocalDateTime.parse("2025-09-10T10:00:00"));
         Page<ChatbotLogDTO> page = new PageImpl<>(List.of(dto));
-        ChatbotLogService spyService = spy(service);
+        // Crear el spy pasando el mismo spy como self
+        ChatbotLogService spyService = spy(new ChatbotLogService(repository, mapper));
         doReturn(page).when(spyService).listar(pageable);
+        // Inyectar el spy en el campo self
+        try {
+            Field selfField = ChatbotLogService.class.getDeclaredField("self");
+            selfField.setAccessible(true);
+            selfField.set(spyService, spyService);
+        } catch (Exception e) {
+            fail("No se pudo inyectar el campo self: %s".formatted(e.getMessage()));
+        }
         String csv = spyService.exportarCSV(pageable);
         assertTrue(csv.contains("ID,Usuario,Pregunta,Respuesta,Fuentes,Fecha"));
         assertTrue(csv.contains("¿Qué es Java?"));

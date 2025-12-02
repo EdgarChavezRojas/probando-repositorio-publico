@@ -29,8 +29,4 @@ public class RefreshTokenRepositoryAdapter implements RefreshTokenRepository {
         jpa.deactivateAllForUser(usuarioId);
     }
 
-    @Override
-    public void deleteExpiredTokens() {
-        jpa.deleteExpiredTokens();
-    }
 }

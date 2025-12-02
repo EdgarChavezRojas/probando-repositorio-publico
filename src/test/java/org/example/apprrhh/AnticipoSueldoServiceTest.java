@@ -69,7 +69,7 @@ class AnticipoSueldoServiceTest {
         AnticipoSueldoRequest request = new AnticipoSueldoRequest(1L, BigDecimal.valueOf(1500), "Observación");
 
         when(empleadoRepository.findById(request.idEmpleado())).thenReturn(Optional.of(empleado));
-        when(repository.existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(anyLong(), anyList())).thenReturn(false);
+        when(repository.existsByEmpleadoIdAndEstadoAprobacionIn(anyLong(), anyList())).thenReturn(false);
 
         assertThrows(AnticipoSueldoException.class, () -> service.crear(request));
     }
@@ -87,7 +87,7 @@ class AnticipoSueldoServiceTest {
         anticipo.setEmpleado(empleado);
 
         when(empleadoRepository.findById(request.idEmpleado())).thenReturn(Optional.of(empleado));
-        when(repository.existsByEmpleado_IdEmpleadoAndEstadoAprobacionIn(anyLong(), anyList())).thenReturn(false);
+        when(repository.existsByEmpleadoIdAndEstadoAprobacionIn(anyLong(), anyList())).thenReturn(false);
         when(mapper.toEntity(any(AnticipoSueldoRequest.class))).thenReturn(anticipo);
         when(repository.save(any(AnticipoSueldo.class))).thenReturn(anticipo);
 

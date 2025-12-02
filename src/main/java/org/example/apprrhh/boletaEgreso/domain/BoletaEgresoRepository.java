@@ -15,7 +15,8 @@ public interface BoletaEgresoRepository {
     Page<BoletaEgreso> findByEgreso(Long idEgreso, Pageable pageable);
     Page<BoletaEgreso> findAll(Pageable pageable);
     boolean existsById(BoletaEgresoId id);
-    boolean existsById_IdBoletaAndId_IdEgreso(Long idBoleta, Long idEgreso);
+
+    boolean existsByIdIdBoletaAndIdIdEgreso(Long idBoleta, Long idEgreso);
     List<ConsolidadoEgresoDTO> obtenerConsolidadoPorEmpleado(Long idEmpleado);
-    List<BoletaEgreso> findById_IdBoleta(Long idBoletaPago);
+    List<BoletaEgreso> findByIdIdBoleta(Long idBoletaPago);
 }
