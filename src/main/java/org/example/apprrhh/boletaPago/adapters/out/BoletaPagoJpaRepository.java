@@ -11,6 +11,5 @@ public interface BoletaPagoJpaRepository extends JpaRepository<BoletaPago,Long> 
     Page<BoletaPago> findByEmpleado_NroDoc(String empleadoNroDoc, Pageable pageable);
     boolean existsByNomina_IdNominaAndEmpleado_IdEmpleado(Long idNomina, Long idEmpleado);
     boolean existsByNomina_IdNomina(Long idNomina);
-    List<BoletaPago> findByNomina_IdNomina(Long idNomina);
     Page<BoletaPago> findByNomina_IdNomina(Long idNomina, Pageable pageable);
 }

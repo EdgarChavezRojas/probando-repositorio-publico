@@ -20,6 +20,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/tipo-contrato")
 @RequiredArgsConstructor
@@ -41,12 +43,12 @@ public class TipoContratoController {
     }
 
     @Operation(summary = "Listar todos los tipos de contrato", description = "Lista todos los tipos de contrato sin paginación. Útil para dropdowns.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK"),
-        @ApiResponse(responseCode = "401", description = "No autorizado"),
-        @ApiResponse(responseCode = "403", description = "Prohibido"),
+
+        @ApiResponse(responseCode = "200", description = "OK")
+        @ApiResponse(responseCode = "401", description = "No autorizado")
+        @ApiResponse(responseCode = "403", description = "Prohibido")
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
-    })
+
     @GetMapping("/all")
     public ResponseEntity<List<TipoContratoDTO>> getAll() {
         return ResponseEntity.ok(tipoContratoService.findAll());

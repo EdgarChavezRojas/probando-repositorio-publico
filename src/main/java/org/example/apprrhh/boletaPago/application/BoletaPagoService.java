@@ -16,6 +16,7 @@ import org.example.apprrhh.nomina.domain.NominaRepository;
 import org.example.apprrhh.plantillaBoleta.domain.PlantillaBoleta;
 import org.example.apprrhh.plantillaBoleta.domain.PlantillaBoletaRepository;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -133,9 +134,8 @@ public class BoletaPagoService {
     }
 
     @Transactional
-    public List<BoletaPagoDTO> listarPorNomina(Long idNomina) {
-        return repo.findByNomina(idNomina)
-                .stream().map(mapper::toDTO).toList();
+    public Page<BoletaPagoDTO> listarPorNomina(Long idNomina, Pageable pageable) {
+        return repo.findByNomina(idNomina, pageable).map(mapper::toDTO);
     }
 
     public byte[] exportarPDF(Long idBoleta) {
