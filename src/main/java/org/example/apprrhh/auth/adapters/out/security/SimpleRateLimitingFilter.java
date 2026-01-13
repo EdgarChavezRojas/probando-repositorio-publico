@@ -152,8 +152,8 @@ public class SimpleRateLimitingFilter extends OncePerRequestFilter {
         long now = System.currentTimeMillis();
 
         // Obtener o crear contador
-        AtomicInteger counter = inMemoryCounters.computeIfAbsent(key, _ -> new AtomicInteger(0));
-        AtomicLong timestamp = inMemoryTimestamps.computeIfAbsent(key, _ -> new AtomicLong(now));
+        AtomicInteger counter = inMemoryCounters.computeIfAbsent(key, k -> new AtomicInteger(0));
+        AtomicLong timestamp = inMemoryTimestamps.computeIfAbsent(key, k -> new AtomicLong(now));
 
         // Verificar si la ventana ha expirado
         if (now - timestamp.get() > windowMs) {

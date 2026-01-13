@@ -40,7 +40,7 @@ public class SecurityAuditService {
                 username, clientIP, event.getException().getMessage());
 
         // Incrementar contador de intentos fallidos
-        AtomicInteger attempts = failedAttempts.computeIfAbsent(clientIP, _ -> new AtomicInteger(0));
+        AtomicInteger attempts = failedAttempts.computeIfAbsent(clientIP, cl -> new AtomicInteger(0));
         int currentAttempts = attempts.incrementAndGet();
 
         if (currentAttempts >= 5) {

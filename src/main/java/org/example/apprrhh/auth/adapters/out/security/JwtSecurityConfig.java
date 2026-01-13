@@ -147,7 +147,7 @@ public class JwtSecurityConfig {
     public JwtEncoder jwtEncoderLocal(RSAPublicKey publicKey, RSAPrivateKey privateKey) {
         com.nimbusds.jose.jwk.RSAKey jwk = new com.nimbusds.jose.jwk.RSAKey.Builder(publicKey).privateKey(privateKey).build();
         com.nimbusds.jose.jwk.source.JWKSource<com.nimbusds.jose.proc.SecurityContext> jwks =
-                (_, _) -> List.of(jwk);
+                (keySelector, context) -> List.of(jwk);
         return new NimbusJwtEncoder(jwks);
     }
 }

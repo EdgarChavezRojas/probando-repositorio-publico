@@ -36,11 +36,11 @@ public class RateLimitingService {
     }
 
     public boolean isAllowedForUser(Long userId) {
-        return userLimits.computeIfAbsent(userId, _ -> new RateLimit(USER_LIMIT)).tryConsume();
+        return userLimits.computeIfAbsent(userId, uId -> new RateLimit(USER_LIMIT)).tryConsume();
     }
 
     public boolean isAllowedForIp(String ip) {
-        return ipLimits.computeIfAbsent(ip, _ -> new RateLimit(IP_LIMIT)).tryConsume();
+        return ipLimits.computeIfAbsent(ip, i -> new RateLimit(IP_LIMIT)).tryConsume();
     }
 
     public boolean isRateLimitExceededForUser(Long userId) {

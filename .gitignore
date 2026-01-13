@@ -15,7 +15,6 @@ service-account*.json
 .env
 .env.*
 config/secrets/
-src/main/resources/application.properties
 src/main/resources/Certs/
 
 # ===== CREDENCIALES Y TOKENS =====

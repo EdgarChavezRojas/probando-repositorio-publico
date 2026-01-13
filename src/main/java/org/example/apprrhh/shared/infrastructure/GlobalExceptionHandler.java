@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
                 .collect(java.util.stream.Collectors.toMap(
                         FieldError::getField,
                         err -> err.getDefaultMessage() == null ? "" : err.getDefaultMessage(),
-                        (a, _) -> a // Si hay duplicados, quedarse con el primero
+                        (a, b) -> a // Si hay duplicados, quedarse con el primero
                 ));
         return ResponseEntity.badRequest().body(errors);
     }
