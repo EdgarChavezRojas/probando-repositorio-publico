@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-egreso-empleado" author="copilot">
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="id_tipo_eg" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="200.00"/>
+            <column name="motivo" value="Pago de servicios"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="id_tipo_eg" valueNumeric="2"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="180.00"/>
+            <column name="motivo" value="Compra de materiales"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="id_tipo_eg" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="150.00"/>
+            <column name="motivo" value="Pago de servicios"/>
+            <column name="estado" value="Pendiente"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="id_tipo_eg" valueNumeric="2"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="170.00"/>
+            <column name="motivo" value="Compra de materiales"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="id_tipo_eg" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="160.00"/>
+            <column name="motivo" value="Pago de servicios"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="id_tipo_eg" valueNumeric="2"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="140.00"/>
+            <column name="motivo" value="Compra de materiales"/>
+            <column name="estado" value="Pendiente"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="id_tipo_eg" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="130.00"/>
+            <column name="motivo" value="Pago de servicios"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="id_tipo_eg" valueNumeric="2"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="120.00"/>
+            <column name="motivo" value="Compra de materiales"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="id_tipo_eg" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="110.00"/>
+            <column name="motivo" value="Pago de servicios"/>
+            <column name="estado" value="Pendiente"/>
+        </insert>
+        <insert tableName="egreso_empleado">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="id_tipo_eg" valueNumeric="2"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="monto" valueNumeric="100.00"/>
+            <column name="motivo" value="Compra de materiales"/>
+            <column name="estado" value="Pagado"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

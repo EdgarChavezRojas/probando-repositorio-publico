@@ -1,5 +1,6 @@
 package org.example.apprrhh.solicitudVacaciones.infrastructure;
 
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.apprrhh.movVacacional.application.MovVacacionalService;
@@ -12,15 +13,16 @@ import org.example.apprrhh.solicitudVacaciones.domain.EstadoSolicitudVacaciones;
 import org.example.apprrhh.solicitudVacaciones.domain.SolicitudVacaciones;
 import org.example.apprrhh.solicitudVacaciones.domain.SolicitudVacacionesRepository;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 /**
  * Listener de eventos para procesar cambios de estado en solicitudes de vacaciones.
- * 
+
  * Este componente escucha los eventos de cambio de estado de solicitudes de vacaciones
  * y automáticamente actualiza los saldos y crea movimientos vacacionales cuando
  * una solicitud es aprobada.
- * 
+
  * Solo procesa el estado APROBADA. Los demás estados (PENDIENTE, RECHAZADA, CANCELADA)
  * no requieren actualización de saldos.
  * 
@@ -40,34 +42,31 @@ public class SolicitudVacacionesEventListener {
     /**
      * Método de inicialización para verificar que el listener se registre correctamente.
      */
-    @jakarta.annotation.PostConstruct
+    @PostConstruct
     public void init() {
         log.info("✅ [INIT] SolicitudVacacionesEventListener inicializado y registrado correctamente");
     }
 
     /**
      * Escucha eventos de cambio de estado de solicitudes de vacaciones.
-     * 
+
      * Cuando una solicitud cambia a estado APROBADA:
      * 1. Obtiene o crea el saldo de vacaciones del empleado para el año correspondiente
      * 2. Actualiza el saldo (disminuye días disponibles, aumenta días usados)
      * 3. Crea un movimiento vacacional para registrar el uso
-     * 
+
      * Nota: Solo procesa el estado APROBADA. Los demás estados (PENDIENTE, RECHAZADA, CANCELADA)
      * no requieren actualización de saldos.
      * 
      * @param event Evento que contiene información sobre el cambio de estado
      */
+    @Async("taskExecutor")
     @EventListener
     public void handleSolicitudVacacionesEstadoChange(SolicitudVacacionesEstadoEvent event) {
         log.info("📋 [EVENTO] SolicitudVacacionesEstadoEvent recibido - Empleado: {}, Solicitud: {}, Estado: {}",
                 event.idEmpleado(), event.idSolicitud(), event.estado());
 
         // Validar que el evento no sea null
-        if (event == null) {
-            log.error("❌ [EVENTO] El evento recibido es null");
-            return;
-        }
 
         // Validar campos del evento
         if (event.idSolicitud() == null || event.idEmpleado() == null || event.estado() == null) {
@@ -194,7 +193,7 @@ public class SolicitudVacacionesEventListener {
 
     /**
      * Crea un movimiento vacacional asociado a una solicitud aprobada.
-     * 
+
      * El movimiento registra:
      * - Tipo: DEBITO (descuenta días del saldo)
      * - Origen: SOLICITUD (indica que proviene de una solicitud)

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-boleta-deduccion" author="copilot">
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="1"/>
+            <column name="id_deduccion" valueNumeric="1"/>
+            <column name="monto" valueNumeric="120.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="2"/>
+            <column name="id_deduccion" valueNumeric="2"/>
+            <column name="monto" valueNumeric="100.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="3"/>
+            <column name="id_deduccion" valueNumeric="3"/>
+            <column name="monto" valueNumeric="50.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="4"/>
+            <column name="id_deduccion" valueNumeric="4"/>
+            <column name="monto" valueNumeric="80.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="5"/>
+            <column name="id_deduccion" valueNumeric="5"/>
+            <column name="monto" valueNumeric="90.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="6"/>
+            <column name="id_deduccion" valueNumeric="6"/>
+            <column name="monto" valueNumeric="60.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="7"/>
+            <column name="id_deduccion" valueNumeric="7"/>
+            <column name="monto" valueNumeric="70.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="8"/>
+            <column name="id_deduccion" valueNumeric="8"/>
+            <column name="monto" valueNumeric="110.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="9"/>
+            <column name="id_deduccion" valueNumeric="9"/>
+            <column name="monto" valueNumeric="130.00"/>
+        </insert>
+        <insert tableName="boleta_deduccion">
+            <column name="id_boleta" valueNumeric="10"/>
+            <column name="id_deduccion" valueNumeric="10"/>
+            <column name="monto" valueNumeric="140.00"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

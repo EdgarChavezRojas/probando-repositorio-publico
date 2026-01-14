@@ -59,5 +59,6 @@ public class IngresoEmpleado {
 
     // Si existe relación con boletas:
     @OneToMany(mappedBy = "ingresoEmpleado", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<BoletaIngreso> boletas = new ArrayList<>();
 }

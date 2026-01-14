@@ -21,6 +21,7 @@ public class Puesto {
     private Double salarioBase;
     private String descripcion;
     @Column(nullable = false)
+    @Builder.Default
     private Boolean estado = true; // true=activo, false=inactivo
 
 }

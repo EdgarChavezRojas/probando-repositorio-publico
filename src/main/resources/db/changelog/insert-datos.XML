@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="insert-datos-faltantes-catalogos" author="AI_Generator">
+
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="1"/>
+            <column name="nombre" value="Hijo/a"/>
+            <column name="descripcion" value="Descendiente directo"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="2"/>
+            <column name="nombre" value="Cónyuge"/>
+            <column name="descripcion" value="Esposo o esposa"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="3"/>
+            <column name="nombre" value="Padre"/>
+            <column name="descripcion" value="Ascendiente directo"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="4"/>
+            <column name="nombre" value="Madre"/>
+            <column name="descripcion" value="Ascendiente directo"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="5"/>
+            <column name="nombre" value="Conviviente"/>
+            <column name="descripcion" value="Pareja de hecho"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="6"/>
+            <column name="nombre" value="Hermano/a"/>
+            <column name="descripcion" value="Colateral de segundo grado"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="7"/>
+            <column name="nombre" value="Hijastro/a"/>
+            <column name="descripcion" value="Hijo del cónyuge"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="8"/>
+            <column name="nombre" value="Abuelo/a"/>
+            <column name="descripcion" value="Ascendiente de segundo grado"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="9"/>
+            <column name="nombre" value="Nieto/a"/>
+            <column name="descripcion" value="Descendiente de segundo grado"/>
+        </insert>
+        <insert tableName="tipo_dependiente">
+            <column name="id_tipo_dep" valueNumeric="10"/>
+            <column name="nombre" value="Sobrino/a"/>
+            <column name="descripcion" value="Colateral de tercer grado"/>
+        </insert>
+
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="1"/>
+            <column name="nombre" value="Haber Básico"/>
+            <column name="descripcion" value="Sueldo base mensual"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="2"/>
+            <column name="nombre" value="Asignación Familiar"/>
+            <column name="descripcion" value="Bono por carga familiar"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="3"/>
+            <column name="nombre" value="Horas Extras 25%"/>
+            <column name="descripcion" value="Horas extras diurnas"/>
+            <column name="es_hora_extra" valueBoolean="true"/>
+            <column name="factor" valueNumeric="1.25"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="4"/>
+            <column name="nombre" value="Horas Extras 35%"/>
+            <column name="descripcion" value="Horas extras nocturnas"/>
+            <column name="es_hora_extra" valueBoolean="true"/>
+            <column name="factor" valueNumeric="1.35"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="5"/>
+            <column name="nombre" value="Bono Productividad"/>
+            <column name="descripcion" value="Cumplimiento de metas"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="6"/>
+            <column name="nombre" value="Movilidad"/>
+            <column name="descripcion" value="Gastos de transporte"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="7"/>
+            <column name="nombre" value="Reintegro"/>
+            <column name="descripcion" value="Pagos pendientes"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="8"/>
+            <column name="nombre" value="Gratificación"/>
+            <column name="descripcion" value="Pago semestral"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="9"/>
+            <column name="nombre" value="Utilidades"/>
+            <column name="descripcion" value="Reparto anual"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+        <insert tableName="tipo_ingreso">
+            <column name="id_tipo_ing" valueNumeric="10"/>
+            <column name="nombre" value="Bono Asistencia"/>
+            <column name="descripcion" value="Asistencia perfecta"/>
+            <column name="es_hora_extra" valueBoolean="false"/>
+            <column name="factor" valueNumeric="1.00"/>
+        </insert>
+
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="1"/>
+            <column name="nombre" value="Préstamo Personal"/>
+            <column name="descripcion" value="Cuota de préstamo"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="2"/>
+            <column name="nombre" value="Adelanto Sueldo"/>
+            <column name="descripcion" value="Descuento por adelanto"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="3"/>
+            <column name="nombre" value="Seguro Privado"/>
+            <column name="descripcion" value="EPS adicional"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="4"/>
+            <column name="nombre" value="Judicial"/>
+            <column name="descripcion" value="Retención judicial"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="5"/>
+            <column name="nombre" value="Pérdida de Equipo"/>
+            <column name="descripcion" value="Reposición de activos"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="6"/>
+            <column name="nombre" value="Fondo de Ahorro"/>
+            <column name="descripcion" value="Aporte voluntario"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="7"/>
+            <column name="nombre" value="Cuota Sindical"/>
+            <column name="descripcion" value="Aporte al sindicato"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="8"/>
+            <column name="nombre" value="Donación"/>
+            <column name="descripcion" value="Descuento solidario"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="9"/>
+            <column name="nombre" value="Cafetería"/>
+            <column name="descripcion" value="Consumo de alimentos"/>
+        </insert>
+        <insert tableName="tipo_egreso">
+            <column name="id_tipo_eg" valueNumeric="10"/>
+            <column name="nombre" value="Estacionamiento"/>
+            <column name="descripcion" value="Alquiler de cochera"/>
+        </insert>
+
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="1"/>
+            <column name="nombre" value="Transferencia BCP"/>
+            <column name="descripcion" value="Abono en cuenta BCP"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="2"/>
+            <column name="nombre" value="Transferencia BBVA"/>
+            <column name="descripcion" value="Abono en cuenta BBVA"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="3"/>
+            <column name="nombre" value="Transferencia Interbank"/>
+            <column name="descripcion" value="Abono en cuenta Interbank"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="4"/>
+            <column name="nombre" value="Transferencia Scotiabank"/>
+            <column name="descripcion" value="Abono en cuenta Scotiabank"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="5"/>
+            <column name="nombre" value="Cheque Gerencia"/>
+            <column name="descripcion" value="Pago físico"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="6"/>
+            <column name="nombre" value="Efectivo"/>
+            <column name="descripcion" value="Pago en caja"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="7"/>
+            <column name="nombre" value="Billetera Digital"/>
+            <column name="descripcion" value="Yape/Plin"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="8"/>
+            <column name="nombre" value="Vale de Alimentos"/>
+            <column name="descripcion" value="Pago en especie (parte)"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="9"/>
+            <column name="nombre" value="Criptomoneda"/>
+            <column name="descripcion" value="Pago experimental"/>
+        </insert>
+        <insert tableName="tipos_pago">
+            <column name="id_tipo_pago" valueNumeric="10"/>
+            <column name="nombre" value="Transferencia Internacional"/>
+            <column name="descripcion" value="Swift"/>
+        </insert>
+
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Renuncia Voluntaria"/>
+            <column name="descripcion" value="Decisión del empleado"/>
+            <column name="goce_haberes" valueBoolean="false"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Despido Justificado"/>
+            <column name="descripcion" value="Falta grave"/>
+            <column name="goce_haberes" valueBoolean="false"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Término de Contrato"/>
+            <column name="descripcion" value="Fin del plazo"/>
+            <column name="goce_haberes" valueBoolean="false"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Mutuo Disenso"/>
+            <column name="descripcion" value="Acuerdo de partes"/>
+            <column name="goce_haberes" valueBoolean="true"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Jubilación"/>
+            <column name="descripcion" value="Edad límite"/>
+            <column name="goce_haberes" valueBoolean="true"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Invalidez Permanente"/>
+            <column name="descripcion" value="Motivos de salud"/>
+            <column name="goce_haberes" valueBoolean="true"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Fallecimiento"/>
+            <column name="descripcion" value="Deceso del empleado"/>
+            <column name="goce_haberes" valueBoolean="false"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Periodo de Prueba"/>
+            <column name="descripcion" value="No superó prueba"/>
+            <column name="goce_haberes" valueBoolean="false"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Abandono de Trabajo"/>
+            <column name="descripcion" value="Ausencia injustificada"/>
+            <column name="goce_haberes" valueBoolean="false"/>
+        </insert>
+        <insert tableName="tipo_salida">
+            <column name="nombre" value="Cese Colectivo"/>
+            <column name="descripcion" value="Reestructuración"/>
+            <column name="goce_haberes" valueBoolean="true"/>
+        </insert>
+
+    </changeSet>
+
+    <changeSet id="insert-datos-faltantes-estructurales" author="AI_Generator">
+
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="1"/>
+            <column name="tolerancia_min" valueNumeric="5"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.5}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="2"/>
+            <column name="tolerancia_min" valueNumeric="10"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.2}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="3"/>
+            <column name="tolerancia_min" valueNumeric="15"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.1}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="4"/>
+            <column name="tolerancia_min" valueNumeric="0"/>
+            <column name="desc_tardia_formula_json" value="{'min': 1.0}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="5"/>
+            <column name="tolerancia_min" valueNumeric="5"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.5}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="6"/>
+            <column name="tolerancia_min" valueNumeric="5"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.5}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="7"/>
+            <column name="tolerancia_min" valueNumeric="10"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.3}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="8"/>
+            <column name="tolerancia_min" valueNumeric="5"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.5}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="9"/>
+            <column name="tolerancia_min" valueNumeric="15"/>
+            <column name="desc_tardia_formula_json" value="{'min': 0.1}"/>
+        </insert>
+        <insert tableName="regla_asistencia">
+            <column name="id_regla" valueNumeric="10"/>
+            <column name="tolerancia_min" valueNumeric="0"/>
+            <column name="desc_tardia_formula_json" value="{'min': 1.0}"/>
+        </insert>
+
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="1"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="3"/>
+            <column name="titulo" value="Desarrollador Backend Java"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="2"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="3"/>
+            <column name="titulo" value="Analista de Datos"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="3"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="3"/>
+            <column name="titulo" value="Desarrollador Frontend React"/>
+            <column name="estado" value="Cerrada"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="4"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="3"/>
+            <column name="titulo" value="DevOps Engineer"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="5"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="10"/>
+            <column name="titulo" value="QA Automation"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="6"/>
+            <column name="id_departamento" valueNumeric="3"/>
+            <column name="id_puesto" valueNumeric="4"/>
+            <column name="titulo" value="Product Owner"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="7"/>
+            <column name="id_departamento" valueNumeric="3"/>
+            <column name="id_puesto" valueNumeric="4"/>
+            <column name="titulo" value="Scrum Master"/>
+            <column name="estado" value="Pausada"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="8"/>
+            <column name="id_departamento" valueNumeric="5"/>
+            <column name="id_puesto" valueNumeric="5"/>
+            <column name="titulo" value="UX Designer"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="9"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="3"/>
+            <column name="titulo" value="Administrador de Base de Datos"/>
+            <column name="estado" value="Abierta"/>
+        </insert>
+        <insert tableName="vacante">
+            <column name="id_vacante" valueNumeric="10"/>
+            <column name="id_departamento" valueNumeric="4"/>
+            <column name="id_puesto" valueNumeric="10"/>
+            <column name="titulo" value="Soporte Técnico"/>
+            <column name="estado" value="Cerrada"/>
+        </insert>
+
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="1"/>
+            <column name="id_sucursal" valueNumeric="1"/>
+            <column name="nombre" value="Administrativos Lima"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="2"/>
+            <column name="id_sucursal" valueNumeric="2"/>
+            <column name="nombre" value="Operarios Arequipa"/>
+            <column name="tipo_ciclo" value="Quincenal"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="3"/>
+            <column name="id_sucursal" valueNumeric="3"/>
+            <column name="nombre" value="Ventas Trujillo"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="4"/>
+            <column name="id_sucursal" valueNumeric="4"/>
+            <column name="nombre" value="Admin Cusco"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="5"/>
+            <column name="id_sucursal" valueNumeric="5"/>
+            <column name="nombre" value="Logística Piura"/>
+            <column name="tipo_ciclo" value="Quincenal"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="6"/>
+            <column name="id_sucursal" valueNumeric="6"/>
+            <column name="nombre" value="Ventas Chiclayo"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="7"/>
+            <column name="id_sucursal" valueNumeric="7"/>
+            <column name="nombre" value="Operaciones Iquitos"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="8"/>
+            <column name="id_sucursal" valueNumeric="8"/>
+            <column name="nombre" value="Admin Tacna"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="9"/>
+            <column name="id_sucursal" valueNumeric="9"/>
+            <column name="nombre" value="Ventas Huancayo"/>
+            <column name="tipo_ciclo" value="Quincenal"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+        <insert tableName="grupo_planilla">
+            <column name="id_grupo_planilla" valueNumeric="10"/>
+            <column name="id_sucursal" valueNumeric="10"/>
+            <column name="nombre" value="Operaciones Puno"/>
+            <column name="tipo_ciclo" value="Mensual"/>
+            <column name="moneda" value="PEN"/>
+        </insert>
+
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="nombre" value="Plantilla Base Mensual"/>
+            <column name="estructura_json" value="{'conceptos': ['basico', 'afp']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="2"/>
+            <column name="nombre" value="Plantilla Comisiones"/>
+            <column name="estructura_json" value="{'conceptos': ['basico', 'comision']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="3"/>
+            <column name="nombre" value="Plantilla Operarios"/>
+            <column name="estructura_json" value="{'conceptos': ['basico', 'horas_extra']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="4"/>
+            <column name="nombre" value="Plantilla Ejecutivos"/>
+            <column name="estructura_json" value="{'conceptos': ['integral']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="5"/>
+            <column name="nombre" value="Plantilla Practicantes"/>
+            <column name="estructura_json" value="{'conceptos': ['subvencion']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="6"/>
+            <column name="nombre" value="Plantilla Remota"/>
+            <column name="estructura_json" value="{'conceptos': ['basico', 'internet']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="7"/>
+            <column name="nombre" value="Plantilla Temporal"/>
+            <column name="estructura_json" value="{'conceptos': ['basico']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="8"/>
+            <column name="nombre" value="Plantilla Bonos"/>
+            <column name="estructura_json" value="{'conceptos': ['bono']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="9"/>
+            <column name="nombre" value="Plantilla Liquidación"/>
+            <column name="estructura_json" value="{'conceptos': ['cts', 'vacaciones']}"/>
+        </insert>
+        <insert tableName="plantilla_planilla">
+            <column name="id_plantilla_planilla" valueNumeric="10"/>
+            <column name="nombre" value="Plantilla Especial"/>
+            <column name="estructura_json" value="{'conceptos': ['varios']}"/>
+        </insert>
+
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="nombre" value="Boleta Standard A4"/>
+            <column name="estructura_json" value="{'layout': 'A4'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="2"/>
+            <column name="nombre" value="Boleta Ticket"/>
+            <column name="estructura_json" value="{'layout': '80mm'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="3"/>
+            <column name="nombre" value="Boleta Digital Email"/>
+            <column name="estructura_json" value="{'layout': 'html'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="4"/>
+            <column name="nombre" value="Boleta Detallada"/>
+            <column name="estructura_json" value="{'layout': 'A4_full'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="5"/>
+            <column name="nombre" value="Boleta Resumida"/>
+            <column name="estructura_json" value="{'layout': 'A5'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="6"/>
+            <column name="nombre" value="Boleta Confidencial"/>
+            <column name="estructura_json" value="{'layout': 'secure'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="7"/>
+            <column name="nombre" value="Boleta Legal"/>
+            <column name="estructura_json" value="{'layout': 'legal'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="8"/>
+            <column name="nombre" value="Boleta Contratistas"/>
+            <column name="estructura_json" value="{'layout': 'invoice'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="9"/>
+            <column name="nombre" value="Boleta Prácticas"/>
+            <column name="estructura_json" value="{'layout': 'simple'}"/>
+        </insert>
+        <insert tableName="plantilla_boleta">
+            <column name="id_plantilla_boleta" valueNumeric="10"/>
+            <column name="nombre" value="Boleta Gratificación"/>
+            <column name="estructura_json" value="{'layout': 'grati'}"/>
+        </insert>
+
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="1"/>
+            <column name="nombre" value="General Ley 30 días"/>
+            <column name="dias_anuales" valueNumeric="30"/>
+            <column name="reglas_json" value="{'min_dias': 7}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="2"/>
+            <column name="nombre" value="Part Time 15 días"/>
+            <column name="dias_anuales" valueNumeric="15"/>
+            <column name="reglas_json" value="{'min_dias': 7}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="3"/>
+            <column name="nombre" value="Gerencia 45 días"/>
+            <column name="dias_anuales" valueNumeric="45"/>
+            <column name="reglas_json" value="{'min_dias': 1}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="4"/>
+            <column name="nombre" value="Practicantes 15 días"/>
+            <column name="dias_anuales" valueNumeric="15"/>
+            <column name="reglas_json" value="{'min_dias': 15}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="5"/>
+            <column name="nombre" value="Acumulativa"/>
+            <column name="dias_anuales" valueNumeric="30"/>
+            <column name="reglas_json" value="{'max_acum': 60}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="6"/>
+            <column name="nombre" value="Especial Maternidad"/>
+            <column name="dias_anuales" valueNumeric="98"/>
+            <column name="reglas_json" value="{}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="7"/>
+            <column name="nombre" value="Especial Paternidad"/>
+            <column name="dias_anuales" valueNumeric="10"/>
+            <column name="reglas_json" value="{}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="8"/>
+            <column name="nombre" value="Sindicalizada"/>
+            <column name="dias_anuales" valueNumeric="32"/>
+            <column name="reglas_json" value="{}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="9"/>
+            <column name="nombre" value="Administrativa"/>
+            <column name="dias_anuales" valueNumeric="30"/>
+            <column name="reglas_json" value="{'fraccionable': true}"/>
+        </insert>
+        <insert tableName="politicas_vacaciones">
+            <column name="id_politica" valueNumeric="10"/>
+            <column name="nombre" value="Operativa"/>
+            <column name="dias_anuales" valueNumeric="30"/>
+            <column name="reglas_json" value="{'bloqueo_navidad': true}"/>
+        </insert>
+
+    </changeSet>
+
+    <changeSet id="insert-datos-faltantes-transaccionales" author="AI_Generator">
+
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="1"/>
+            <column name="id_grupo" valueNumeric="1"/>
+            <column name="id_tipo_pago" valueNumeric="1"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="2"/>
+            <column name="id_grupo" valueNumeric="2"/>
+            <column name="id_tipo_pago" valueNumeric="2"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="3"/>
+            <column name="id_grupo" valueNumeric="3"/>
+            <column name="id_tipo_pago" valueNumeric="1"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="4"/>
+            <column name="id_grupo" valueNumeric="4"/>
+            <column name="id_tipo_pago" valueNumeric="3"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="5"/>
+            <column name="id_grupo" valueNumeric="5"/>
+            <column name="id_tipo_pago" valueNumeric="1"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="6"/>
+            <column name="id_grupo" valueNumeric="6"/>
+            <column name="id_tipo_pago" valueNumeric="2"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="7"/>
+            <column name="id_grupo" valueNumeric="7"/>
+            <column name="id_tipo_pago" valueNumeric="1"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="8"/>
+            <column name="id_grupo" valueNumeric="8"/>
+            <column name="id_tipo_pago" valueNumeric="4"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="9"/>
+            <column name="id_grupo" valueNumeric="9"/>
+            <column name="id_tipo_pago" valueNumeric="1"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+        <insert tableName="nomina">
+            <column name="id_nomina" valueNumeric="10"/>
+            <column name="id_grupo" valueNumeric="10"/>
+            <column name="id_tipo_pago" valueNumeric="2"/>
+            <column name="id_plantilla_planilla" valueNumeric="1"/>
+            <column name="periodo" value="2026-01"/>
+            <column name="fecha_proceso" valueDate="2026-01-30"/>
+            <column name="estado" value="Cerrado"/>
+        </insert>
+
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="1"/>
+            <column name="id_nomina" valueNumeric="1"/>
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1200.00"/>
+            <column name="horas_extras" valueNumeric="100.00"/>
+            <column name="bonos" valueNumeric="50.00"/>
+            <column name="deducciones" valueNumeric="120.00"/>
+            <column name="neto" valueNumeric="1230.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="2"/>
+            <column name="id_nomina" valueNumeric="2"/>
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1100.00"/>
+            <column name="horas_extras" valueNumeric="50.00"/>
+            <column name="bonos" valueNumeric="0.00"/>
+            <column name="deducciones" valueNumeric="100.00"/>
+            <column name="neto" valueNumeric="1050.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="3"/>
+            <column name="id_nomina" valueNumeric="3"/>
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1300.00"/>
+            <column name="horas_extras" valueNumeric="0.00"/>
+            <column name="bonos" valueNumeric="100.00"/>
+            <column name="deducciones" valueNumeric="50.00"/>
+            <column name="neto" valueNumeric="1350.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="4"/>
+            <column name="id_nomina" valueNumeric="4"/>
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1250.00"/>
+            <column name="horas_extras" valueNumeric="20.00"/>
+            <column name="bonos" valueNumeric="20.00"/>
+            <column name="deducciones" valueNumeric="80.00"/>
+            <column name="neto" valueNumeric="1210.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="5"/>
+            <column name="id_nomina" valueNumeric="5"/>
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1400.00"/>
+            <column name="horas_extras" valueNumeric="0.00"/>
+            <column name="bonos" valueNumeric="0.00"/>
+            <column name="deducciones" valueNumeric="90.00"/>
+            <column name="neto" valueNumeric="1310.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="6"/>
+            <column name="id_nomina" valueNumeric="6"/>
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1150.00"/>
+            <column name="horas_extras" valueNumeric="10.00"/>
+            <column name="bonos" valueNumeric="10.00"/>
+            <column name="deducciones" valueNumeric="60.00"/>
+            <column name="neto" valueNumeric="1110.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="7"/>
+            <column name="id_nomina" valueNumeric="7"/>
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1350.00"/>
+            <column name="horas_extras" valueNumeric="30.00"/>
+            <column name="bonos" valueNumeric="0.00"/>
+            <column name="deducciones" valueNumeric="70.00"/>
+            <column name="neto" valueNumeric="1310.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="8"/>
+            <column name="id_nomina" valueNumeric="8"/>
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1200.00"/>
+            <column name="horas_extras" valueNumeric="0.00"/>
+            <column name="bonos" valueNumeric="50.00"/>
+            <column name="deducciones" valueNumeric="110.00"/>
+            <column name="neto" valueNumeric="1140.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="9"/>
+            <column name="id_nomina" valueNumeric="9"/>
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1250.00"/>
+            <column name="horas_extras" valueNumeric="0.00"/>
+            <column name="bonos" valueNumeric="0.00"/>
+            <column name="deducciones" valueNumeric="130.00"/>
+            <column name="neto" valueNumeric="1120.00"/>
+        </insert>
+        <insert tableName="boleta_pago">
+            <column name="id_boleta" valueNumeric="10"/>
+            <column name="id_nomina" valueNumeric="10"/>
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="id_plantilla_boleta" valueNumeric="1"/>
+            <column name="salario_base" valueNumeric="1400.00"/>
+            <column name="horas_extras" valueNumeric="25.00"/>
+            <column name="bonos" valueNumeric="25.00"/>
+            <column name="deducciones" valueNumeric="140.00"/>
+            <column name="neto" valueNumeric="1310.00"/>
+        </insert>
+
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="1"/>
+            <column name="nombre" value="Modelo Retención v1"/>
+            <column name="version" value="1.0.0"/>
+            <column name="tipo" value="Clasificación"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-01T10:00:00"/>
+            <column name="metricas_json" value="{'accuracy': 0.85}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="2"/>
+            <column name="nombre" value="Recomendador Cursos"/>
+            <column name="version" value="1.0.0"/>
+            <column name="tipo" value="Recomendación"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-05T10:00:00"/>
+            <column name="metricas_json" value="{'precision': 0.80}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="3"/>
+            <column name="nombre" value="Parser CVs"/>
+            <column name="version" value="2.1.0"/>
+            <column name="tipo" value="NLP"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-10T10:00:00"/>
+            <column name="metricas_json" value="{'f1_score': 0.90}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="4"/>
+            <column name="nombre" value="Predicción Ausentismo"/>
+            <column name="version" value="1.1.0"/>
+            <column name="tipo" value="Regresión"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-15T10:00:00"/>
+            <column name="metricas_json" value="{'rmse': 0.15}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="5"/>
+            <column name="nombre" value="Sentiment Analysis Chatbot"/>
+            <column name="version" value="3.0.0"/>
+            <column name="tipo" value="NLP"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-20T10:00:00"/>
+            <column name="metricas_json" value="{'accuracy': 0.88}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="6"/>
+            <column name="nombre" value="Optimizador Turnos"/>
+            <column name="version" value="1.0.0"/>
+            <column name="tipo" value="Optimización"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-25T10:00:00"/>
+            <column name="metricas_json" value="{'cost_reduction': 0.12}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="7"/>
+            <column name="nombre" value="Detector Fraude"/>
+            <column name="version" value="1.0.0"/>
+            <column name="tipo" value="Anomalía"/>
+            <column name="fecha_entrenamiento" valueDate="2025-12-28T10:00:00"/>
+            <column name="metricas_json" value="{'recall': 0.95}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="8"/>
+            <column name="nombre" value="Matching CV-Vacante"/>
+            <column name="version" value="2.0.0"/>
+            <column name="tipo" value="Similitud"/>
+            <column name="fecha_entrenamiento" valueDate="2026-01-02T10:00:00"/>
+            <column name="metricas_json" value="{'mrr': 0.75}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="9"/>
+            <column name="nombre" value="Forecast Presupuesto"/>
+            <column name="version" value="1.0.0"/>
+            <column name="tipo" value="Series Tiempo"/>
+            <column name="fecha_entrenamiento" valueDate="2026-01-05T10:00:00"/>
+            <column name="metricas_json" value="{'mape': 0.05}"/>
+        </insert>
+        <insert tableName="modelo_ia">
+            <column name="id_modelo" valueNumeric="10"/>
+            <column name="nombre" value="Clima Laboral"/>
+            <column name="version" value="1.2.0"/>
+            <column name="tipo" value="Clustering"/>
+            <column name="fecha_entrenamiento" valueDate="2026-01-08T10:00:00"/>
+            <column name="metricas_json" value="{'silhouette': 0.65}"/>
+        </insert>
+
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="1"/>
+            <column name="id_candidato" valueNumeric="1"/>
+            <column name="estado" value="En Curso"/>
+            <column name="puntaje_total" valueNumeric="80.0"/>
+            <column name="observaciones" value="Buen perfil técnico"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="2"/>
+            <column name="id_candidato" valueNumeric="2"/>
+            <column name="estado" value="Entrevista"/>
+            <column name="puntaje_total" valueNumeric="75.0"/>
+            <column name="observaciones" value="Pendiente entrevista técnica"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="3"/>
+            <column name="id_candidato" valueNumeric="3"/>
+            <column name="estado" value="Rechazado"/>
+            <column name="puntaje_total" valueNumeric="50.0"/>
+            <column name="observaciones" value="No cumple experiencia"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="4"/>
+            <column name="id_candidato" valueNumeric="4"/>
+            <column name="estado" value="Contratado"/>
+            <column name="puntaje_total" valueNumeric="95.0"/>
+            <column name="observaciones" value="Excelente candidato"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="5"/>
+            <column name="id_candidato" valueNumeric="5"/>
+            <column name="estado" value="En Curso"/>
+            <column name="puntaje_total" valueNumeric="82.0"/>
+            <column name="observaciones" value="Evaluando soft skills"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="6"/>
+            <column name="id_candidato" valueNumeric="6"/>
+            <column name="estado" value="Entrevista"/>
+            <column name="puntaje_total" valueNumeric="78.0"/>
+            <column name="observaciones" value="Agendar con gerente"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="7"/>
+            <column name="id_candidato" valueNumeric="7"/>
+            <column name="estado" value="Pausado"/>
+            <column name="puntaje_total" valueNumeric="70.0"/>
+            <column name="observaciones" value="Vacante congelada"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="8"/>
+            <column name="id_candidato" valueNumeric="8"/>
+            <column name="estado" value="En Curso"/>
+            <column name="puntaje_total" valueNumeric="88.0"/>
+            <column name="observaciones" value="Buen portafolio"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="9"/>
+            <column name="id_candidato" valueNumeric="9"/>
+            <column name="estado" value="Rechazado"/>
+            <column name="puntaje_total" valueNumeric="60.0"/>
+            <column name="observaciones" value="Expectativa salarial alta"/>
+        </insert>
+        <insert tableName="proceso_seleccion">
+            <column name="id_vacante" valueNumeric="10"/>
+            <column name="id_candidato" valueNumeric="10"/>
+            <column name="estado" value="Contratado"/>
+            <column name="puntaje_total" valueNumeric="92.0"/>
+            <column name="observaciones" value="Ingresa el lunes"/>
+        </insert>
+
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="1"/>
+            <column name="fecha" valueDate="2026-01-10T09:00:00"/>
+            <column name="entrevistador" value="Jefe RRHH"/>
+            <column name="puntaje" valueNumeric="8"/>
+            <column name="comentarios" value="Buena actitud"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="2"/>
+            <column name="fecha" valueDate="2026-01-11T10:00:00"/>
+            <column name="entrevistador" value="Líder Técnico"/>
+            <column name="puntaje" valueNumeric="7"/>
+            <column name="comentarios" value="Conocimientos sólidos"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="3"/>
+            <column name="fecha" valueDate="2026-01-12T11:00:00"/>
+            <column name="entrevistador" value="Jefe RRHH"/>
+            <column name="puntaje" valueNumeric="5"/>
+            <column name="comentarios" value="Falta experiencia"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="4"/>
+            <column name="fecha" valueDate="2026-01-13T12:00:00"/>
+            <column name="entrevistador" value="Gerente"/>
+            <column name="puntaje" valueNumeric="10"/>
+            <column name="comentarios" value="Ideal para el puesto"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="5"/>
+            <column name="fecha" valueDate="2026-01-14T13:00:00"/>
+            <column name="entrevistador" value="Psicólogo"/>
+            <column name="puntaje" valueNumeric="8"/>
+            <column name="comentarios" value="Estable"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="6"/>
+            <column name="fecha" valueDate="2026-01-15T14:00:00"/>
+            <column name="entrevistador" value="Líder Equipo"/>
+            <column name="puntaje" valueNumeric="7"/>
+            <column name="comentarios" value="Comunicativo"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="7"/>
+            <column name="fecha" valueDate="2026-01-16T15:00:00"/>
+            <column name="entrevistador" value="Jefe RRHH"/>
+            <column name="puntaje" valueNumeric="7"/>
+            <column name="comentarios" value="En espera"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="8"/>
+            <column name="fecha" valueDate="2026-01-17T16:00:00"/>
+            <column name="entrevistador" value="Diseñador Lead"/>
+            <column name="puntaje" valueNumeric="9"/>
+            <column name="comentarios" value="Muy creativo"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="9"/>
+            <column name="fecha" valueDate="2026-01-18T17:00:00"/>
+            <column name="entrevistador" value="Jefe RRHH"/>
+            <column name="puntaje" valueNumeric="6"/>
+            <column name="comentarios" value="Dudas sobre salario"/>
+        </insert>
+        <insert tableName="entrevista">
+            <column name="id_proceso" valueNumeric="10"/>
+            <column name="fecha" valueDate="2026-01-19T09:00:00"/>
+            <column name="entrevistador" value="CTO"/>
+            <column name="puntaje" valueNumeric="9"/>
+            <column name="comentarios" value="Contratar inmediato"/>
+        </insert>
+
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="1"/>
+            <column name="anios_hasta" valueNumeric="3"/>
+            <column name="porcentaje" valueNumeric="0.05"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="4"/>
+            <column name="anios_hasta" valueNumeric="6"/>
+            <column name="porcentaje" valueNumeric="0.08"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="7"/>
+            <column name="anios_hasta" valueNumeric="10"/>
+            <column name="porcentaje" valueNumeric="0.12"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="11"/>
+            <column name="anios_hasta" valueNumeric="15"/>
+            <column name="porcentaje" valueNumeric="0.15"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="16"/>
+            <column name="anios_hasta" valueNumeric="20"/>
+            <column name="porcentaje" valueNumeric="0.18"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="21"/>
+            <column name="anios_hasta" valueNumeric="25"/>
+            <column name="porcentaje" valueNumeric="0.20"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="26"/>
+            <column name="anios_hasta" valueNumeric="30"/>
+            <column name="porcentaje" valueNumeric="0.22"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="31"/>
+            <column name="anios_hasta" valueNumeric="35"/>
+            <column name="porcentaje" valueNumeric="0.25"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="36"/>
+            <column name="anios_hasta" valueNumeric="40"/>
+            <column name="porcentaje" valueNumeric="0.28"/>
+        </insert>
+        <insert tableName="parametro_antiguedad">
+            <column name="vigencia_desde" valueDate="2025-01-01"/>
+            <column name="vigencia_hasta" valueDate="2030-12-31"/>
+            <column name="anios_desde" valueNumeric="41"/>
+            <column name="anios_hasta" valueNumeric="99"/>
+            <column name="porcentaje" valueNumeric="0.30"/>
+        </insert>
+
+    </changeSet>
+
+</databaseChangeLog>

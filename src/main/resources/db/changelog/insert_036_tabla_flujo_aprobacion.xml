@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-flujo-aprobacion" author="copilot">
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de vacaciones"/>
+            <column name="descripcion" value="Flujo para aprobar solicitudes de vacaciones"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de permisos"/>
+            <column name="descripcion" value="Flujo para aprobar permisos especiales"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de boletas"/>
+            <column name="descripcion" value="Flujo para aprobar boletas de pago"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de egresos"/>
+            <column name="descripcion" value="Flujo para aprobar egresos de empleados"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de ingresos"/>
+            <column name="descripcion" value="Flujo para aprobar ingresos de empleados"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de contratos"/>
+            <column name="descripcion" value="Flujo para aprobar contratos de trabajo"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de capacitaciones"/>
+            <column name="descripcion" value="Flujo para aprobar capacitaciones"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de liquidaciones"/>
+            <column name="descripcion" value="Flujo para aprobar liquidaciones"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de solicitudes"/>
+            <column name="descripcion" value="Flujo para aprobar solicitudes generales"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+        <insert tableName="flujo_aprobacion">
+            <column name="nombre" value="Aprobación de auditorías"/>
+            <column name="descripcion" value="Flujo para aprobar auditorías internas"/>
+            <column name="activo" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

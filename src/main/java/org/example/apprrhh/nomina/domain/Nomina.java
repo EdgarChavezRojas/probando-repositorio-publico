@@ -37,6 +37,7 @@ public class Nomina {
     private GrupoPlanilla grupoPlanilla;
 
     @OneToMany(mappedBy = "nomina", fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true)
+    @Builder.Default
     List<BoletaPago> boletasPago = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -31,8 +31,10 @@ public class Departamento {
     private Empleado jefe;
 
     @OneToMany(mappedBy = "departamento", fetch = FetchType.LAZY)
+    @Builder.Default
     private List<Empleado> empleados = new ArrayList<>();
 
     @Column(nullable = false)
+    @Builder.Default
     private Boolean estado = true;
 }

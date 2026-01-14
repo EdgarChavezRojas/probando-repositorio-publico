@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-dependiente" author="copilot">
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="id_tipo_dep" valueNumeric="1"/>
+            <column name="nombre" value="Juan Perez"/>
+            <column name="fecha_nac" valueDate="2010-05-10"/>
+            <column name="nro_doc" value="DNI1001"/>
+            <column name="es_beneficiario" valueBoolean="true"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="id_tipo_dep" valueNumeric="2"/>
+            <column name="nombre" value="Maria Lopez"/>
+            <column name="fecha_nac" valueDate="2012-07-15"/>
+            <column name="nro_doc" value="DNI1002"/>
+            <column name="es_beneficiario" valueBoolean="true"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="id_tipo_dep" valueNumeric="1"/>
+            <column name="nombre" value="Carlos Ruiz"/>
+            <column name="fecha_nac" valueDate="2011-03-20"/>
+            <column name="nro_doc" value="DNI1003"/>
+            <column name="es_beneficiario" valueBoolean="false"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="id_tipo_dep" valueNumeric="2"/>
+            <column name="nombre" value="Ana Torres"/>
+            <column name="fecha_nac" valueDate="2013-09-25"/>
+            <column name="nro_doc" value="DNI1004"/>
+            <column name="es_beneficiario" valueBoolean="true"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="id_tipo_dep" valueNumeric="1"/>
+            <column name="nombre" value="Luis Mendoza"/>
+            <column name="fecha_nac" valueDate="2014-11-30"/>
+            <column name="nro_doc" value="DNI1005"/>
+            <column name="es_beneficiario" valueBoolean="false"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="id_tipo_dep" valueNumeric="2"/>
+            <column name="nombre" value="Sofia Castro"/>
+            <column name="fecha_nac" valueDate="2015-01-12"/>
+            <column name="nro_doc" value="DNI1006"/>
+            <column name="es_beneficiario" valueBoolean="true"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="id_tipo_dep" valueNumeric="1"/>
+            <column name="nombre" value="Pedro Salas"/>
+            <column name="fecha_nac" valueDate="2016-04-18"/>
+            <column name="nro_doc" value="DNI1007"/>
+            <column name="es_beneficiario" valueBoolean="false"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="id_tipo_dep" valueNumeric="2"/>
+            <column name="nombre" value="Lucia Ramos"/>
+            <column name="fecha_nac" valueDate="2017-08-22"/>
+            <column name="nro_doc" value="DNI1008"/>
+            <column name="es_beneficiario" valueBoolean="true"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="id_tipo_dep" valueNumeric="1"/>
+            <column name="nombre" value="Miguel Paredes"/>
+            <column name="fecha_nac" valueDate="2018-10-05"/>
+            <column name="nro_doc" value="DNI1009"/>
+            <column name="es_beneficiario" valueBoolean="false"/>
+        </insert>
+        <insert tableName="dependiente">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="id_tipo_dep" valueNumeric="2"/>
+            <column name="nombre" value="Valeria Silva"/>
+            <column name="fecha_nac" valueDate="2019-12-14"/>
+            <column name="nro_doc" value="DNI1010"/>
+            <column name="es_beneficiario" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

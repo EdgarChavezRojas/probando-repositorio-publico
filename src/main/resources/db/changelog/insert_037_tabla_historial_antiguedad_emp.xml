@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-historial-antiguedad-emp" author="copilot">
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="anios_calc" valueNumeric="5"/>
+            <column name="porcentaje_aplicado" valueNumeric="10.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="anios_calc" valueNumeric="3"/>
+            <column name="porcentaje_aplicado" valueNumeric="6.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="anios_calc" valueNumeric="7"/>
+            <column name="porcentaje_aplicado" valueNumeric="14.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="anios_calc" valueNumeric="2"/>
+            <column name="porcentaje_aplicado" valueNumeric="4.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="anios_calc" valueNumeric="6"/>
+            <column name="porcentaje_aplicado" valueNumeric="12.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="anios_calc" valueNumeric="4"/>
+            <column name="porcentaje_aplicado" valueNumeric="8.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="anios_calc" valueNumeric="8"/>
+            <column name="porcentaje_aplicado" valueNumeric="16.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="anios_calc" valueNumeric="1"/>
+            <column name="porcentaje_aplicado" valueNumeric="2.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="anios_calc" valueNumeric="9"/>
+            <column name="porcentaje_aplicado" valueNumeric="18.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+        <insert tableName="historial_antiguedad_emp">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="anios_calc" valueNumeric="10"/>
+            <column name="porcentaje_aplicado" valueNumeric="20.00"/>
+            <column name="periodo" value="2025-01"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-documento" author="copilot">
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="tipo" value="Contrato"/>
+            <column name="ruta" value="/docs/contrato_emp1.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-01T08:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="tipo" value="Certificado"/>
+            <column name="ruta" value="/docs/certificado_emp2.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-02T09:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="tipo" value="Boleta"/>
+            <column name="ruta" value="/docs/boleta_emp3.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-03T10:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="tipo" value="Contrato"/>
+            <column name="ruta" value="/docs/contrato_emp4.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-04T11:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="tipo" value="Certificado"/>
+            <column name="ruta" value="/docs/certificado_emp5.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-05T12:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="tipo" value="Boleta"/>
+            <column name="ruta" value="/docs/boleta_emp6.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-06T13:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="tipo" value="Contrato"/>
+            <column name="ruta" value="/docs/contrato_emp7.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-07T14:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="tipo" value="Certificado"/>
+            <column name="ruta" value="/docs/certificado_emp8.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-08T15:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="tipo" value="Boleta"/>
+            <column name="ruta" value="/docs/boleta_emp9.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-09T16:00:00"/>
+        </insert>
+        <insert tableName="documento">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="tipo" value="Contrato"/>
+            <column name="ruta" value="/docs/contrato_emp10.pdf"/>
+            <column name="fecha_subida" valueDate="2026-01-10T17:00:00"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

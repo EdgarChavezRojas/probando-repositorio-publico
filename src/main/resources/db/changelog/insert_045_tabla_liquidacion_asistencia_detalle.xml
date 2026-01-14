@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-liquidacion-asistencia-detalle" author="copilot">
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="1"/>
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="tardanza_min" valueNumeric="10"/>
+            <column name="descuento_monto" valueNumeric="5.00"/>
+            <column name="extra_min" valueNumeric="30"/>
+            <column name="extra_monto" valueNumeric="15.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="5"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="2"/>
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="tardanza_min" valueNumeric="20"/>
+            <column name="descuento_monto" valueNumeric="10.00"/>
+            <column name="extra_min" valueNumeric="40"/>
+            <column name="extra_monto" valueNumeric="20.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="10"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="3"/>
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="tardanza_min" valueNumeric="0"/>
+            <column name="descuento_monto" valueNumeric="0.00"/>
+            <column name="extra_min" valueNumeric="20"/>
+            <column name="extra_monto" valueNumeric="10.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="5"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="4"/>
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="tardanza_min" valueNumeric="30"/>
+            <column name="descuento_monto" valueNumeric="15.00"/>
+            <column name="extra_min" valueNumeric="50"/>
+            <column name="extra_monto" valueNumeric="25.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="10"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="5"/>
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="tardanza_min" valueNumeric="0"/>
+            <column name="descuento_monto" valueNumeric="0.00"/>
+            <column name="extra_min" valueNumeric="10"/>
+            <column name="extra_monto" valueNumeric="5.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="5"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="6"/>
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="tardanza_min" valueNumeric="5"/>
+            <column name="descuento_monto" valueNumeric="2.50"/>
+            <column name="extra_min" valueNumeric="15"/>
+            <column name="extra_monto" valueNumeric="7.50"/>
+            <column name="tolerancia_aplicada" valueNumeric="5"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="7"/>
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="tardanza_min" valueNumeric="20"/>
+            <column name="descuento_monto" valueNumeric="10.00"/>
+            <column name="extra_min" valueNumeric="40"/>
+            <column name="extra_monto" valueNumeric="20.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="10"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="8"/>
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="tardanza_min" valueNumeric="0"/>
+            <column name="descuento_monto" valueNumeric="0.00"/>
+            <column name="extra_min" valueNumeric="20"/>
+            <column name="extra_monto" valueNumeric="10.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="5"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="9"/>
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="tardanza_min" valueNumeric="30"/>
+            <column name="descuento_monto" valueNumeric="15.00"/>
+            <column name="extra_min" valueNumeric="50"/>
+            <column name="extra_monto" valueNumeric="25.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="10"/>
+        </insert>
+        <insert tableName="liquidacion_asistencia_detalle">
+            <column name="id_liq" valueNumeric="10"/>
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="tardanza_min" valueNumeric="0"/>
+            <column name="descuento_monto" valueNumeric="0.00"/>
+            <column name="extra_min" valueNumeric="10"/>
+            <column name="extra_monto" valueNumeric="5.00"/>
+            <column name="tolerancia_aplicada" valueNumeric="5"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-asiento-contable" author="copilot">
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="1"/>
+            <column name="cuenta" value="101"/>
+            <column name="debe" valueNumeric="1000.00"/>
+            <column name="haber" valueNumeric="0.00"/>
+            <column name="glosa" value="Pago de nómina enero"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="2"/>
+            <column name="cuenta" value="201"/>
+            <column name="debe" valueNumeric="0.00"/>
+            <column name="haber" valueNumeric="1000.00"/>
+            <column name="glosa" value="Pago de nómina enero"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="3"/>
+            <column name="cuenta" value="102"/>
+            <column name="debe" valueNumeric="500.00"/>
+            <column name="haber" valueNumeric="0.00"/>
+            <column name="glosa" value="Pago de servicios"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="4"/>
+            <column name="cuenta" value="202"/>
+            <column name="debe" valueNumeric="0.00"/>
+            <column name="haber" valueNumeric="500.00"/>
+            <column name="glosa" value="Pago de servicios"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="5"/>
+            <column name="cuenta" value="103"/>
+            <column name="debe" valueNumeric="1200.00"/>
+            <column name="haber" valueNumeric="0.00"/>
+            <column name="glosa" value="Pago de vacaciones"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="6"/>
+            <column name="cuenta" value="203"/>
+            <column name="debe" valueNumeric="0.00"/>
+            <column name="haber" valueNumeric="1200.00"/>
+            <column name="glosa" value="Pago de vacaciones"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="7"/>
+            <column name="cuenta" value="104"/>
+            <column name="debe" valueNumeric="800.00"/>
+            <column name="haber" valueNumeric="0.00"/>
+            <column name="glosa" value="Pago de bonificación"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="8"/>
+            <column name="cuenta" value="204"/>
+            <column name="debe" valueNumeric="0.00"/>
+            <column name="haber" valueNumeric="800.00"/>
+            <column name="glosa" value="Pago de bonificación"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="9"/>
+            <column name="cuenta" value="105"/>
+            <column name="debe" valueNumeric="950.00"/>
+            <column name="haber" valueNumeric="0.00"/>
+            <column name="glosa" value="Pago de gratificación"/>
+        </insert>
+        <insert tableName="asiento_contable">
+            <column name="id_comprobante" valueNumeric="10"/>
+            <column name="cuenta" value="205"/>
+            <column name="debe" valueNumeric="0.00"/>
+            <column name="haber" valueNumeric="950.00"/>
+            <column name="glosa" value="Pago de gratificación"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

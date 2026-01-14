@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-curriculum-empleado" author="copilot">
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="ruta_archivo" value="cv-emp-1-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-01"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="210000"/>
+            <column name="hash_sha256" value="a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="ruta_archivo" value="cv-emp-2-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-02"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="211000"/>
+            <column name="hash_sha256" value="b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="ruta_archivo" value="cv-emp-3-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-03"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="212000"/>
+            <column name="hash_sha256" value="c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="ruta_archivo" value="cv-emp-4-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-04"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="213000"/>
+            <column name="hash_sha256" value="d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="ruta_archivo" value="cv-emp-5-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-05"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="214000"/>
+            <column name="hash_sha256" value="e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="ruta_archivo" value="cv-emp-6-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-06"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="215000"/>
+            <column name="hash_sha256" value="f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="ruta_archivo" value="cv-emp-7-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-07"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="216000"/>
+            <column name="hash_sha256" value="a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="ruta_archivo" value="cv-emp-8-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-08"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="217000"/>
+            <column name="hash_sha256" value="b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="ruta_archivo" value="cv-emp-9-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-09"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="218000"/>
+            <column name="hash_sha256" value="c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0"/>
+        </insert>
+        <insert tableName="curriculum_empleado">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="ruta_archivo" value="cv-emp-10-v1.pdf"/>
+            <column name="fecha_carga" valueDate="2026-01-10"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="219000"/>
+            <column name="hash_sha256" value="d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

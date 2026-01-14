@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-log-sistema" author="copilot">
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-02T08:00:00"/>
+            <column name="nivel" value="INFO"/>
+            <column name="modulo" value="RRHH"/>
+            <column name="mensaje" value="Inicio de sesión exitoso"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario1"/>
+            <column name="endpoint" value="/login"/>
+            <column name="request_id" value="req-001"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-03T09:00:00"/>
+            <column name="nivel" value="ERROR"/>
+            <column name="modulo" value="Planilla"/>
+            <column name="mensaje" value="Error al procesar pago"/>
+            <column name="stacktrace" value="NullPointerException"/>
+            <column name="usuario_afectado" value="usuario2"/>
+            <column name="endpoint" value="/pago"/>
+            <column name="request_id" value="req-002"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-04T10:00:00"/>
+            <column name="nivel" value="WARN"/>
+            <column name="modulo" value="Vacaciones"/>
+            <column name="mensaje" value="Solicitud de vacaciones fuera de rango"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario3"/>
+            <column name="endpoint" value="/vacaciones"/>
+            <column name="request_id" value="req-003"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-05T11:00:00"/>
+            <column name="nivel" value="INFO"/>
+            <column name="modulo" value="RRHH"/>
+            <column name="mensaje" value="Actualización de datos personales"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario4"/>
+            <column name="endpoint" value="/actualizar"/>
+            <column name="request_id" value="req-004"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-06T12:00:00"/>
+            <column name="nivel" value="ERROR"/>
+            <column name="modulo" value="Planilla"/>
+            <column name="mensaje" value="Error al procesar pago"/>
+            <column name="stacktrace" value="NullPointerException"/>
+            <column name="usuario_afectado" value="usuario5"/>
+            <column name="endpoint" value="/pago"/>
+            <column name="request_id" value="req-005"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-07T13:00:00"/>
+            <column name="nivel" value="WARN"/>
+            <column name="modulo" value="Vacaciones"/>
+            <column name="mensaje" value="Solicitud de vacaciones fuera de rango"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario6"/>
+            <column name="endpoint" value="/vacaciones"/>
+            <column name="request_id" value="req-006"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-08T14:00:00"/>
+            <column name="nivel" value="INFO"/>
+            <column name="modulo" value="RRHH"/>
+            <column name="mensaje" value="Inicio de sesión exitoso"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario7"/>
+            <column name="endpoint" value="/login"/>
+            <column name="request_id" value="req-007"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-09T15:00:00"/>
+            <column name="nivel" value="ERROR"/>
+            <column name="modulo" value="Planilla"/>
+            <column name="mensaje" value="Error al procesar pago"/>
+            <column name="stacktrace" value="NullPointerException"/>
+            <column name="usuario_afectado" value="usuario8"/>
+            <column name="endpoint" value="/pago"/>
+            <column name="request_id" value="req-008"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-10T16:00:00"/>
+            <column name="nivel" value="WARN"/>
+            <column name="modulo" value="Vacaciones"/>
+            <column name="mensaje" value="Solicitud de vacaciones fuera de rango"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario9"/>
+            <column name="endpoint" value="/vacaciones"/>
+            <column name="request_id" value="req-009"/>
+        </insert>
+        <insert tableName="log_sistema">
+            <column name="fecha" valueDate="2026-01-11T17:00:00"/>
+            <column name="nivel" value="INFO"/>
+            <column name="modulo" value="RRHH"/>
+            <column name="mensaje" value="Actualización de datos personales"/>
+            <column name="stacktrace" value=""/>
+            <column name="usuario_afectado" value="usuario10"/>
+            <column name="endpoint" value="/actualizar"/>
+            <column name="request_id" value="req-010"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-cv" author="copilot">
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="1"/>
+            <column name="ruta_archivo" value="cv-cand-1-v1.pdf"/>
+            <column name="texto_extraido" value="Experiencia en ventas, atención al cliente."/>
+            <column name="fecha_carga" valueDate="2026-01-01"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="204800"/>
+            <column name="hash_sha256" value="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="2"/>
+            <column name="ruta_archivo" value="cv-cand-1-v2.pdf"/>
+            <column name="texto_extraido" value="Contabilidad, auditoría, gestión financiera."/>
+            <column name="fecha_carga" valueDate="2026-01-02"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="205000"/>
+            <column name="hash_sha256" value="abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="3"/>
+            <column name="ruta_archivo" value="cv-cand-3-v1.pdf"/>
+            <column name="texto_extraido" value="Desarrollo de software, Java, Spring Boot."/>
+            <column name="fecha_carga" valueDate="2026-01-03"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="206000"/>
+            <column name="hash_sha256" value="1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcd"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="4"/>
+            <column name="ruta_archivo" value="cv-cand-5-v1.pdf"/>
+            <column name="texto_extraido" value="Operaciones, logística, supervisión de procesos."/>
+            <column name="fecha_carga" valueDate="2026-01-04"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="207000"/>
+            <column name="hash_sha256" value="fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="5"/>
+            <column name="ruta_archivo" value="cv-cand-1-v1.pdf"/>
+            <column name="texto_extraido" value="Marketing, publicidad, estrategias digitales."/>
+            <column name="fecha_carga" valueDate="2026-01-05"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="208000"/>
+            <column name="hash_sha256" value="0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="6"/>
+            <column name="ruta_archivo" value="cv-cand-1-v2.pdf"/>
+            <column name="texto_extraido" value="Ventas, atención al cliente, negociación."/>
+            <column name="fecha_carga" valueDate="2026-01-06"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="209000"/>
+            <column name="hash_sha256" value="1112131415161718191a1b1c1d1e1f201112131415161718191a1b1c1d1e1f20"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="7"/>
+            <column name="ruta_archivo" value="cv-cand-3-v1.pdf"/>
+            <column name="texto_extraido" value="Legal, contratos, asesoría jurídica."/>
+            <column name="fecha_carga" valueDate="2026-01-07"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="210000"/>
+            <column name="hash_sha256" value="9999999999999999999999999999999999999999999999999999999999999999"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="8"/>
+            <column name="ruta_archivo" value="cv-cand-5-v1.pdf"/>
+            <column name="texto_extraido" value="Logística, inventarios, transporte."/>
+            <column name="fecha_carga" valueDate="2026-01-08"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="211000"/>
+            <column name="hash_sha256" value="8888888888888888888888888888888888888888888888888888888888888888"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="9"/>
+            <column name="ruta_archivo" value="cv-cand-1-v1.pdf"/>
+            <column name="texto_extraido" value="Compras, adquisiciones, negociación."/>
+            <column name="fecha_carga" valueDate="2026-01-09"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="212000"/>
+            <column name="hash_sha256" value="abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"/>
+        </insert>
+        <insert tableName="cv">
+            <column name="id_candidato" valueNumeric="10"/>
+            <column name="ruta_archivo" value="cv-cand-1-v2.pdf"/>
+            <column name="texto_extraido" value="Soporte técnico, atención a usuarios."/>
+            <column name="fecha_carga" valueDate="2026-01-10"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="file_size_bytes" valueNumeric="213000"/>
+            <column name="hash_sha256" value="aabbccddeeaabbccddeeaabbccddeeaabbccddeeaabbccddeeaabbccddeeaabb"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

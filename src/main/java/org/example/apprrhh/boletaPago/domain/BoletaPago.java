@@ -45,6 +45,7 @@ public class BoletaPago {
     @JoinColumn(name = "id_plantilla_boleta", nullable = false)
     private PlantillaBoleta plantillaBoleta;
     @OneToMany(mappedBy = "boletaPago", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Builder.Default
     private List<BoletaDeduccion> boletasDeduccion = new ArrayList<>();
     @NotNull
     @Column(name = "salario_base", nullable = false)

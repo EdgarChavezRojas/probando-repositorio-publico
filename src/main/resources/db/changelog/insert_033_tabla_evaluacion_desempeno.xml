@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-evaluacion-desempeno" author="copilot">
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="85.5"/>
+            <column name="comentarios" value="Buen desempeño general."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="78.0"/>
+            <column name="comentarios" value="Necesita mejorar puntualidad."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="92.3"/>
+            <column name="comentarios" value="Excelente trabajo en equipo."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="80.0"/>
+            <column name="comentarios" value="Cumple objetivos."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="88.7"/>
+            <column name="comentarios" value="Liderazgo destacado."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="75.2"/>
+            <column name="comentarios" value="Debe mejorar comunicación."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="90.1"/>
+            <column name="comentarios" value="Gran capacidad de análisis."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="82.4"/>
+            <column name="comentarios" value="Buen manejo de conflictos."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="77.8"/>
+            <column name="comentarios" value="Debe mejorar resultados."/>
+        </insert>
+        <insert tableName="evaluacion_desempeno">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="periodo" value="2025-01"/>
+            <column name="puntaje_total" valueNumeric="86.9"/>
+            <column name="comentarios" value="Buen desempeño general."/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

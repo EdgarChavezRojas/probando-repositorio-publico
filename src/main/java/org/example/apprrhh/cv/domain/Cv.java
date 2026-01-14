@@ -52,6 +52,7 @@ public class Cv {
     private String hashSha256;
 
     @OneToMany(mappedBy = "cv", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<CvEmbedding> embeddings = new ArrayList<>();
 
 }

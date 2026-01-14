@@ -31,5 +31,6 @@ public class JobDescription {
     private LocalDate fecha;
 
     @OneToMany(mappedBy = "jobDescription", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
     private java.util.List<JdEmbedding> embeddings = new java.util.ArrayList<>();
 }

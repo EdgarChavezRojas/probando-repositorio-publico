@@ -38,5 +38,6 @@ public class LiquidacionAsistencia {
     private EstadoLiquidacion estado;
 
     @OneToMany(mappedBy = "liquidacionAsistencia", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<LiquidacionAsistenciaDetalle> detalles = new ArrayList<>();
 }

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- DEPARTAMENTO -->
+    <changeSet id="insert-departamento" author="copilot">
+        <insert tableName="departamento">
+            <column name="nombre" value="Recursos Humanos"/>
+            <column name="descripcion" value="Gestión de personal y nómina"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Finanzas"/>
+            <column name="descripcion" value="Gestión financiera y contable"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Operaciones"/>
+            <column name="descripcion" value="Supervisión de procesos operativos"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="TI"/>
+            <column name="descripcion" value="Tecnologías de la información"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Marketing"/>
+            <column name="descripcion" value="Promoción y publicidad"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Ventas"/>
+            <column name="descripcion" value="Gestión de ventas y clientes"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Legal"/>
+            <column name="descripcion" value="Asuntos legales y contratos"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Logística"/>
+            <column name="descripcion" value="Gestión de inventarios y transporte"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Compras"/>
+            <column name="descripcion" value="Adquisición de bienes y servicios"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="departamento">
+            <column name="nombre" value="Atención al Cliente"/>
+            <column name="descripcion" value="Soporte y atención al cliente"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+
+    <!-- PUESTO -->
+    <changeSet id="insert-puesto" author="copilot">
+        <insert tableName="puesto">
+            <column name="titulo" value="Analista de RRHH"/>
+            <column name="nivel" value="Junior"/>
+            <column name="salario_base" valueNumeric="2500"/>
+            <column name="descripcion" value="Analiza procesos de recursos humanos"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Contador"/>
+            <column name="nivel" value="Senior"/>
+            <column name="salario_base" valueNumeric="3500"/>
+            <column name="descripcion" value="Gestión contable y financiera"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Desarrollador"/>
+            <column name="nivel" value="Semi Senior"/>
+            <column name="salario_base" valueNumeric="3200"/>
+            <column name="descripcion" value="Desarrollo de software"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Jefe de Operaciones"/>
+            <column name="nivel" value="Senior"/>
+            <column name="salario_base" valueNumeric="4000"/>
+            <column name="descripcion" value="Supervisión de operaciones"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Especialista en Marketing"/>
+            <column name="nivel" value="Junior"/>
+            <column name="salario_base" valueNumeric="2700"/>
+            <column name="descripcion" value="Estrategias de marketing"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Ejecutivo de Ventas"/>
+            <column name="nivel" value="Semi Senior"/>
+            <column name="salario_base" valueNumeric="3000"/>
+            <column name="descripcion" value="Gestión de ventas"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Abogado"/>
+            <column name="nivel" value="Senior"/>
+            <column name="salario_base" valueNumeric="3800"/>
+            <column name="descripcion" value="Asesoría legal"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Logístico"/>
+            <column name="nivel" value="Junior"/>
+            <column name="salario_base" valueNumeric="2600"/>
+            <column name="descripcion" value="Gestión logística"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Comprador"/>
+            <column name="nivel" value="Semi Senior"/>
+            <column name="salario_base" valueNumeric="3100"/>
+            <column name="descripcion" value="Gestión de compras"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="puesto">
+            <column name="titulo" value="Soporte Técnico"/>
+            <column name="nivel" value="Junior"/>
+            <column name="salario_base" valueNumeric="2400"/>
+            <column name="descripcion" value="Soporte a usuarios"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+
+    <!-- SUCURSALES -->
+    <changeSet id="insert-sucursales" author="copilot">
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Lima"/>
+            <column name="direccion" value="Av. Principal 123"/>
+            <column name="ciudad" value="Lima"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Arequipa"/>
+            <column name="direccion" value="Calle Secundaria 456"/>
+            <column name="ciudad" value="Arequipa"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Trujillo"/>
+            <column name="direccion" value="Jr. Comercio 789"/>
+            <column name="ciudad" value="Trujillo"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Cusco"/>
+            <column name="direccion" value="Av. Cultura 321"/>
+            <column name="ciudad" value="Cusco"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Piura"/>
+            <column name="direccion" value="Calle Central 654"/>
+            <column name="ciudad" value="Piura"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Chiclayo"/>
+            <column name="direccion" value="Av. Libertad 987"/>
+            <column name="ciudad" value="Chiclayo"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Iquitos"/>
+            <column name="direccion" value="Jr. Amazonas 159"/>
+            <column name="ciudad" value="Iquitos"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Tacna"/>
+            <column name="direccion" value="Av. Grau 753"/>
+            <column name="ciudad" value="Tacna"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Huancayo"/>
+            <column name="direccion" value="Calle Real 852"/>
+            <column name="ciudad" value="Huancayo"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+        <insert tableName="sucursales">
+            <column name="nombre" value="Sucursal Puno"/>
+            <column name="direccion" value="Av. Titicaca 951"/>
+            <column name="ciudad" value="Puno"/>
+            <column name="pais" value="Perú"/>
+            <column name="estado" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

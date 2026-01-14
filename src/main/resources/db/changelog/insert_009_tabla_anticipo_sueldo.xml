@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-anticipo-sueldo" author="copilot">
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="monto" valueNumeric="500.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-02"/>
+            <column name="estado_aprobacion" value="Aprobado"/>
+            <column name="fecha_pago" valueDate="2026-01-03"/>
+            <column name="observacion" value="Anticipo por emergencia médica"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="monto" valueNumeric="300.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-04"/>
+            <column name="estado_aprobacion" value="Pendiente"/>
+            <column name="fecha_pago" valueComputed="NULL"/>
+            <column name="observacion" value="Anticipo por gastos familiares"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="monto" valueNumeric="400.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-05"/>
+            <column name="estado_aprobacion" value="Aprobado"/>
+            <column name="fecha_pago" valueDate="2026-01-06"/>
+            <column name="observacion" value="Anticipo por viaje"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="monto" valueNumeric="250.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-07"/>
+            <column name="estado_aprobacion" value="Rechazado"/>
+            <column name="fecha_pago" valueComputed="NULL"/>
+            <column name="observacion" value="No cumple requisitos"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="monto" valueNumeric="350.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-08"/>
+            <column name="estado_aprobacion" value="Aprobado"/>
+            <column name="fecha_pago" valueDate="2026-01-09"/>
+            <column name="observacion" value="Anticipo por estudios"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="monto" valueNumeric="600.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-10"/>
+            <column name="estado_aprobacion" value="Pendiente"/>
+            <column name="fecha_pago" valueComputed="NULL"/>
+            <column name="observacion" value="Anticipo por mudanza"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="monto" valueNumeric="450.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-11"/>
+            <column name="estado_aprobacion" value="Aprobado"/>
+            <column name="fecha_pago" valueDate="2026-01-12"/>
+            <column name="observacion" value="Anticipo por compra de equipo"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="monto" valueNumeric="200.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-13"/>
+            <column name="estado_aprobacion" value="Pendiente"/>
+            <column name="fecha_pago" valueComputed="NULL"/>
+            <column name="observacion" value="Anticipo por viaje familiar"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="monto" valueNumeric="550.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-14"/>
+            <column name="estado_aprobacion" value="Aprobado"/>
+            <column name="fecha_pago" valueDate="2026-01-15"/>
+            <column name="observacion" value="Anticipo por salud"/>
+        </insert>
+        <insert tableName="anticipo_sueldo">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="monto" valueNumeric="300.00"/>
+            <column name="fecha_solicitud" valueDate="2026-01-16"/>
+            <column name="estado_aprobacion" value="Pendiente"/>
+            <column name="fecha_pago" valueComputed="NULL"/>
+            <column name="observacion" value="Anticipo por compra de libros"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

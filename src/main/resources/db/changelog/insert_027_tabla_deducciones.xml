@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-deducciones" author="copilot">
+        <insert tableName="deducciones">
+            <column name="nombre" value="AFP"/>
+            <column name="tipo" value="Previsional"/>
+            <column name="porcentaje" valueNumeric="10.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="ONP"/>
+            <column name="tipo" value="Previsional"/>
+            <column name="porcentaje" valueNumeric="13.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Impuesto a la Renta"/>
+            <column name="tipo" value="Tributario"/>
+            <column name="porcentaje" valueNumeric="8.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Seguro de Salud"/>
+            <column name="tipo" value="Salud"/>
+            <column name="porcentaje" valueNumeric="3.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="SNP"/>
+            <column name="tipo" value="Previsional"/>
+            <column name="porcentaje" valueNumeric="5.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Essalud"/>
+            <column name="tipo" value="Salud"/>
+            <column name="porcentaje" valueNumeric="9.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Seguro Vida Ley"/>
+            <column name="tipo" value="Salud"/>
+            <column name="porcentaje" valueNumeric="2.00"/>
+            <column name="monto_fijo" valueNumeric="0.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Préstamo Personal"/>
+            <column name="tipo" value="Financiero"/>
+            <column name="porcentaje" valueNumeric="0.00"/>
+            <column name="monto_fijo" valueNumeric="150.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Multa"/>
+            <column name="tipo" value="Administrativo"/>
+            <column name="porcentaje" valueNumeric="0.00"/>
+            <column name="monto_fijo" valueNumeric="50.00"/>
+        </insert>
+        <insert tableName="deducciones">
+            <column name="nombre" value="Descuento por Tardanza"/>
+            <column name="tipo" value="Administrativo"/>
+            <column name="porcentaje" valueNumeric="0.00"/>
+            <column name="monto_fijo" valueNumeric="20.00"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

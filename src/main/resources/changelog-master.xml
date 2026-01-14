@@ -2,8 +2,15 @@
 <databaseChangeLog
         xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- Incluye automáticamente todos los changelogs de todas las entidades -->
-    <includeAll path="db/changelog" relativeToChangelogFile="true"/>
+    <changeSet id="activar-vector-extension-1" author="arquitecto">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT count(*) FROM pg_extension WHERE extname = 'vector'</sqlCheck>
+        </preConditions>
+        <comment>Activar extensión vectorial para IA</comment>
+        <sql>CREATE EXTENSION IF NOT EXISTS vector;</sql>
+    </changeSet>
+
 </databaseChangeLog>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-jornada-diaria" author="copilot">
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="1"/>
+            <column name="fecha" valueDate="2026-01-02"/>
+            <column name="min_trabajados" valueNumeric="480"/>
+            <column name="min_tarde" valueNumeric="10"/>
+            <column name="min_hextra" valueNumeric="30"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Sin incidencias"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="2"/>
+            <column name="fecha" valueDate="2026-01-03"/>
+            <column name="min_trabajados" valueNumeric="470"/>
+            <column name="min_tarde" valueNumeric="20"/>
+            <column name="min_hextra" valueNumeric="40"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Llegó tarde"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="3"/>
+            <column name="fecha" valueDate="2026-01-04"/>
+            <column name="min_trabajados" valueNumeric="480"/>
+            <column name="min_tarde" valueNumeric="0"/>
+            <column name="min_hextra" valueNumeric="20"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Sin incidencias"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="4"/>
+            <column name="fecha" valueDate="2026-01-05"/>
+            <column name="min_trabajados" valueNumeric="460"/>
+            <column name="min_tarde" valueNumeric="30"/>
+            <column name="min_hextra" valueNumeric="50"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Justificado"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="5"/>
+            <column name="fecha" valueDate="2026-01-06"/>
+            <column name="min_trabajados" valueNumeric="480"/>
+            <column name="min_tarde" valueNumeric="0"/>
+            <column name="min_hextra" valueNumeric="10"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Sin incidencias"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="6"/>
+            <column name="fecha" valueDate="2026-01-07"/>
+            <column name="min_trabajados" valueNumeric="480"/>
+            <column name="min_tarde" valueNumeric="5"/>
+            <column name="min_hextra" valueNumeric="15"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Sin incidencias"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="7"/>
+            <column name="fecha" valueDate="2026-01-08"/>
+            <column name="min_trabajados" valueNumeric="470"/>
+            <column name="min_tarde" valueNumeric="20"/>
+            <column name="min_hextra" valueNumeric="40"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Llegó tarde"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="8"/>
+            <column name="fecha" valueDate="2026-01-09"/>
+            <column name="min_trabajados" valueNumeric="480"/>
+            <column name="min_tarde" valueNumeric="0"/>
+            <column name="min_hextra" valueNumeric="20"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Sin incidencias"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="9"/>
+            <column name="fecha" valueDate="2026-01-10"/>
+            <column name="min_trabajados" valueNumeric="460"/>
+            <column name="min_tarde" valueNumeric="30"/>
+            <column name="min_hextra" valueNumeric="50"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Justificado"/>
+        </insert>
+        <insert tableName="jornada_diaria">
+            <column name="id_empleado" valueNumeric="10"/>
+            <column name="fecha" valueDate="2026-01-11"/>
+            <column name="min_trabajados" valueNumeric="480"/>
+            <column name="min_tarde" valueNumeric="0"/>
+            <column name="min_hextra" valueNumeric="10"/>
+            <column name="estado" value="Completa"/>
+            <column name="observacion" value="Sin incidencias"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

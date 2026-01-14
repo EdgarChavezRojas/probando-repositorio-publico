@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="insert-usuarios" author="copilot">
+        <insert tableName="usuarios">
+            <column name="username" value="admin"/>
+            <column name="password" value="admin123"/>
+            <column name="email" value="admin@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-01T08:00:00"/>
+            <column name="role" value="ADMIN"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="jgarcia"/>
+            <column name="password" value="pass123"/>
+            <column name="email" value="jgarcia@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-02T09:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="mrojas"/>
+            <column name="password" value="rojas456"/>
+            <column name="email" value="mrojas@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-03T10:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="lvega"/>
+            <column name="password" value="vega789"/>
+            <column name="email" value="lvega@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-04T11:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="psanchez"/>
+            <column name="password" value="sanchez321"/>
+            <column name="email" value="psanchez@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-05T12:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="cmedina"/>
+            <column name="password" value="medina654"/>
+            <column name="email" value="cmedina@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-06T13:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="vcastro"/>
+            <column name="password" value="castro987"/>
+            <column name="email" value="vcastro@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-07T14:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="sflores"/>
+            <column name="password" value="flores654"/>
+            <column name="email" value="sflores@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-08T15:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="mrodriguez"/>
+            <column name="password" value="rodriguez321"/>
+            <column name="email" value="mrodriguez@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-09T16:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+        <insert tableName="usuarios">
+            <column name="username" value="jramirez"/>
+            <column name="password" value="ramirez123"/>
+            <column name="email" value="jramirez@empresa.com"/>
+            <column name="activo" valueBoolean="true"/>
+            <column name="provider" value="local"/>
+            <column name="creado_en" valueDate="2026-01-10T17:00:00"/>
+            <column name="role" value="USER"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>
+

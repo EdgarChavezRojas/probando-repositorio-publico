@@ -1,0 +1,4 @@
+<changeSet id="1" author="arquitecto">
+    <comment>Activar extensión vectorial para IA</comment>
+    <sql>CREATE EXTENSION IF NOT EXISTS vector;</sql>
+</changeSet>
