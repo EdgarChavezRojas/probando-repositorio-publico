@@ -56,7 +56,7 @@ public class DependienteController {
     @GetMapping
     public ResponseEntity<Page<DependienteDTO>> listar(
             @Parameter(description = "Parámetros de paginación")
-            @PageableDefault(page = 0, size = 10, sort = "idDependiente") Pageable pageable) {
+            @PageableDefault(sort = "idDependiente") Pageable pageable) {
         return ResponseEntity.ok(service.listar(pageable));
     }
 

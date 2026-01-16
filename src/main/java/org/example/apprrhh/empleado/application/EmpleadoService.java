@@ -29,7 +29,7 @@ public class EmpleadoService {
     @Transactional
     public EmpleadoDTO crear(EmpleadoRequest req) {
         Empleado empleado = buildAndValidateEmpleado(null, req);
-        empleado.setEstado(EstadoEmpleado.VIGENTE);
+        empleado.setEstado(EstadoEmpleado.ACTIVO);
         empleado = repository.save(empleado);
         publisher.publishEvent(new EmpleadoEstadoEvent(empleado.getIdEmpleado(), empleado.getEstado()));
         return mapper.toDto(empleado);
@@ -50,7 +50,7 @@ public class EmpleadoService {
         if (e.getEstado() == EstadoEmpleado.RETIRADO) {
             throw new EmpleadoException("No se puede activar un empleado retirado");
         }
-        e.setEstado(EstadoEmpleado.VIGENTE);
+        e.setEstado(EstadoEmpleado.ACTIVO);
         e = repository.save(e);
         publisher.publishEvent(new EmpleadoEstadoEvent(e.getIdEmpleado(), e.getEstado()));
         return mapper.toDto(e);
@@ -58,7 +58,7 @@ public class EmpleadoService {
     @Transactional
     public EmpleadoDTO suspender(Long id) {
         var e = getById(id);
-        if (e.getEstado() != EstadoEmpleado.VIGENTE) {
+        if (e.getEstado() != EstadoEmpleado.ACTIVO) {
             throw new EmpleadoException("Solo se puede suspender empleados vigentes");
         }
         e.setEstado(EstadoEmpleado.SUSPENDIDO);

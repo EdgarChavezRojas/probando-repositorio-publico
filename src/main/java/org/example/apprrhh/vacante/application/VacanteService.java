@@ -147,7 +147,7 @@ public class VacanteService {
         int page = 0;
         Page<Empleado> empleadosPage;
         do {
-            empleadosPage = empleadoRepository.findByEstado(EstadoEmpleado.VIGENTE, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
+            empleadosPage = empleadoRepository.findByEstado(EstadoEmpleado.ACTIVO, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
             empleadosPage.forEach(e ->
                 publisher.publishEvent(new VacanteEstadoEvent(
                         e.getIdEmpleado(),

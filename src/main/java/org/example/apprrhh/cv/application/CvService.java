@@ -6,14 +6,15 @@ import org.example.apprrhh.candidato.domain.Candidato;
 import org.example.apprrhh.candidato.domain.CandidatoRepository;
 import org.example.apprrhh.cv.application.dto.CvDTO;
 import org.example.apprrhh.cv.application.dto.CvSearchHit;
+import org.example.apprrhh.cv.application.event.CvCreadoEvent;
 import org.example.apprrhh.cv.application.mapper.CvMapper;
 import org.example.apprrhh.cv.domain.Cv;
 import org.example.apprrhh.cv.domain.CvRepository;
-import org.example.apprrhh.cvEmbedding.application.CvEmbeddingGenerator;
 import org.example.apprrhh.cvEmbedding.application.CvEmbeddingService;
 import org.example.apprrhh.cvEmbedding.domain.CvEmbeddingRepository;
 import org.example.apprrhh.shared.application.BaseFileService;
 import org.example.apprrhh.shared.infrastructure.ValidationUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,8 +35,8 @@ public class CvService extends BaseFileService {
     private final CandidatoRepository candidatoRepository;
     private final CvMapper mapper;
     private final CvEmbeddingService embeddingService;
-    private final CvEmbeddingGenerator embeddingGenerator;
     private final CvEmbeddingRepository embeddingRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final Path STORAGE_ROOT = Path.of("data", "cvs");
 
@@ -77,9 +78,10 @@ public class CvService extends BaseFileService {
             desactivarCvAnterior(idCandidato);
 
             Cv entity = crearEntidadCv(candidato, destino, nuevaVersion, hash, file.getOriginalFilename());
-            embeddingGenerator.generarEmbeddingAsync(entity.getIdCv(), modelo);
-
-            return mapper.toDTO(entity);
+            CvDTO dto = mapper.toDTO(entity);
+            // Publicar evento para generar embedding después del commit
+            eventPublisher.publishEvent(new CvCreadoEvent(this, dto.idCv(), modelo));
+            return dto;
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
@@ -111,8 +113,10 @@ public class CvService extends BaseFileService {
 
     @Transactional(readOnly = true)
     public List<CvSearchHit> buscarSemantico(String query, String modelo, int k) {
+        // Si modelo es null, usar un valor por defecto
+        String modeloFinal = (modelo != null && !modelo.isBlank()) ? modelo : "default";
         float[] queryVector = generarVectorDesdeTexto(query);
-        return embeddingRepository.searchByModelo(modelo, queryVector, k).stream()
+        return embeddingRepository.searchByModelo(modeloFinal, queryVector, k).stream()
                 .map(this::mapearSearchHit)
                 .toList();
     }

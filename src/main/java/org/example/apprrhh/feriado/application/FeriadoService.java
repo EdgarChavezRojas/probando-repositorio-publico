@@ -51,6 +51,12 @@ public class FeriadoService {
             Sucursal sucursal = sucursalRepository.findById(safeRequest.sucursalId())
                     .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada con ID: %d".formatted(safeRequest.sucursalId())));
             feriado.setSucursal(sucursal);
+            feriado.setPais(null); // Si hay sucursal, no se guarda país
+        } else if (safeRequest.pais() != null && !safeRequest.pais().isBlank()) {
+            feriado.setSucursal(null);
+            feriado.setPais(safeRequest.pais());
+        } else {
+            throw new FeriadoBusinessException("Debe especificar país o sucursal");
         }
         feriado = feriadoRepository.save(feriado);
         return feriadoMapper.toDto(feriado);
@@ -67,10 +73,13 @@ public class FeriadoService {
                         Sucursal sucursal = sucursalRepository.findById(safeRequest.sucursalId())
                                 .orElseThrow(() -> new FeriadoBusinessException("Sucursal no encontrada"));
                         feriado.setSucursal(sucursal);
-                    } else {
+                        feriado.setPais(null);
+                    } else if (safeRequest.pais() != null && !safeRequest.pais().isBlank()) {
                         feriado.setSucursal(null);
+                        feriado.setPais(safeRequest.pais());
+                    } else {
+                        throw new FeriadoBusinessException("Debe especificar país o sucursal");
                     }
-
                     Feriado updatedFeriado = feriadoRepository.save(feriado);
                     return feriadoMapper.toDto(updatedFeriado);
                 });
@@ -145,8 +154,7 @@ public class FeriadoService {
         if (request.pais() != null && request.sucursalId() != null) {
             throw new FeriadoBusinessException("Solo se puede especificar país o sucursal, no ambos");
         }
-
-        if (request.pais() == null && request.sucursalId() == null) {
+        if ((request.pais() == null || request.pais().isBlank()) && request.sucursalId() == null) {
             throw new FeriadoBusinessException("Debe especificar país o sucursal");
         }
     }

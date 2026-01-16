@@ -50,7 +50,7 @@ class EmpleadoControllerTest {
     @Test
     void testCrear() throws Exception {
         EmpleadoRequest request = new EmpleadoRequest(1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now());
-        EmpleadoDTO response = new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.VIGENTE);
+        EmpleadoDTO response = new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.ACTIVO);
 
         when(service.crear(any(EmpleadoRequest.class))).thenReturn(response);
 
@@ -61,12 +61,12 @@ class EmpleadoControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.idEmpleado").value(1L))
                 .andExpect(jsonPath("$.nroDoc").value("12345678"))
-                .andExpect(jsonPath("$.estado").value("VIGENTE"));
+                .andExpect(jsonPath("$.estado").value("ACTIVO"));
     }
 
     @Test
     void testObtener() throws Exception {
-        EmpleadoDTO response = new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.VIGENTE);
+        EmpleadoDTO response = new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.ACTIVO);
 
         when(service.obtener(1L)).thenReturn(response);
 
@@ -80,8 +80,8 @@ class EmpleadoControllerTest {
     @Test
     void testListar() throws Exception {
         List<EmpleadoDTO> empleados = Arrays.asList(
-                new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.VIGENTE),
-                new EmpleadoDTO(2L, 1L, 2L, 2L, "87654321", "CI", LocalDate.of(1988, 8, 20), "F", "987654321", LocalDate.now(), EstadoEmpleado.VIGENTE)
+                new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.ACTIVO),
+                new EmpleadoDTO(2L, 1L, 2L, 2L, "87654321", "CI", LocalDate.of(1988, 8, 20), "F", "987654321", LocalDate.now(), EstadoEmpleado.ACTIVO)
         );
         Page<EmpleadoDTO> page = new PageImpl<>(empleados);
 
@@ -98,14 +98,14 @@ class EmpleadoControllerTest {
 
     @Test
     void testActivar() throws Exception {
-        EmpleadoDTO response = new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.VIGENTE);
+        EmpleadoDTO response = new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.ACTIVO);
 
         when(service.activar(1L)).thenReturn(response);
 
         mockMvc.perform(patch("/api/empleados/1/activar")
                 .with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado").value("VIGENTE"));
+                .andExpect(jsonPath("$.estado").value("ACTIVO"));
     }
 
     @Test
@@ -150,7 +150,7 @@ class EmpleadoControllerTest {
     @Test
     void testBuscarPorDepartamento() throws Exception {
         List<EmpleadoDTO> empleados = List.of(
-                new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.VIGENTE)
+                new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.ACTIVO)
         );
         Page<EmpleadoDTO> page = new PageImpl<>(empleados);
 
@@ -167,7 +167,7 @@ class EmpleadoControllerTest {
     @Test
     void testBuscarPorSucursal() throws Exception {
         List<EmpleadoDTO> empleados = List.of(
-                new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.VIGENTE)
+                new EmpleadoDTO(1L, 1L, 1L, 1L, "12345678", "CI", LocalDate.of(1990, 5, 15), "M", "123456789", LocalDate.now(), EstadoEmpleado.ACTIVO)
         );
         Page<EmpleadoDTO> page = new PageImpl<>(empleados);
 

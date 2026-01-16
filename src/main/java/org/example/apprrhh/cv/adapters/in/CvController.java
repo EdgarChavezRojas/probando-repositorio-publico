@@ -39,7 +39,8 @@ public class CvController {
     public ResponseEntity<CvDTO> upload(@RequestParam Long idCandidato,
                                         @RequestParam(required = false) String modelo,
                                         @RequestPart("file") MultipartFile file) {
-        return ResponseEntity.ok(service.crearDesdeUpload(idCandidato, file, modelo));
+        CvDTO dto = service.crearDesdeUpload(idCandidato, file, modelo);
+        return ResponseEntity.ok(dto);
     }
 
     @Operation(summary = "Obtener un CV por ID", description = "Devuelve el CV y opcionalmente el PDF.")
@@ -140,7 +141,7 @@ public class CvController {
 
     @GetMapping("/buscar")
     public ResponseEntity<List<CvSearchHit>> buscarSemantico(@RequestParam String query,
-                                                             @RequestParam String modelo,
+                                                             @RequestParam(required = false) String modelo,
                                                              @RequestParam(defaultValue = "5") int k) {
         return ResponseEntity.ok(service.buscarSemantico(query, modelo, k));
     }

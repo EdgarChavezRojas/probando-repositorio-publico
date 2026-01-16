@@ -13,4 +13,6 @@
         <sql>CREATE EXTENSION IF NOT EXISTS vector;</sql>
     </changeSet>
 
+    <includeAll path="db/changelog" />
+
 </databaseChangeLog>

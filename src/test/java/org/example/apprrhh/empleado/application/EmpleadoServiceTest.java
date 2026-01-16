@@ -141,7 +141,7 @@ class EmpleadoServiceTest {
         Empleado saved = mock(Empleado.class);
         EmpleadoDTO dto = mock(EmpleadoDTO.class);
         when(repository.findById(1L)).thenReturn(Optional.of(empleado));
-        when(empleado.getEstado()).thenReturn(EstadoEmpleado.VIGENTE);
+        when(empleado.getEstado()).thenReturn(EstadoEmpleado.);
         when(empleado.getIdEmpleado()).thenReturn(1L);
         when(repository.save(empleado)).thenReturn(saved);
         when(saved.getIdEmpleado()).thenReturn(1L);
@@ -192,17 +192,17 @@ class EmpleadoServiceTest {
         Empleado empleado = mock(Empleado.class);
         EmpleadoDTO dto = mock(EmpleadoDTO.class);
         Page<Empleado> page = new PageImpl<>(List.of(empleado));
-        when(repository.findByEstado(EstadoEmpleado.VIGENTE, Pageable.unpaged())).thenReturn(page);
+        when(repository.findByEstado(EstadoEmpleado.ACTIVO, Pageable.unpaged())).thenReturn(page);
         when(mapper.toDto(empleado)).thenReturn(dto);
-        Page<EmpleadoDTO> result = service.buscarPorEstado(EstadoEmpleado.VIGENTE, Pageable.unpaged());
+        Page<EmpleadoDTO> result = service.buscarPorEstado(EstadoEmpleado.ACTIVO, Pageable.unpaged());
         assertEquals(1, result.getTotalElements());
         assertEquals(dto, result.getContent().getFirst());
     }
 
     @Test
     void buscarPorEstado_deberiaLanzarExcepcionSiVacio() {
-        when(repository.findByEstado(EstadoEmpleado.VIGENTE, Pageable.unpaged())).thenReturn(Page.empty());
-        EmpleadoException ex = assertThrows(EmpleadoException.class, () -> service.buscarPorEstado(EstadoEmpleado.VIGENTE, Pageable.unpaged()));
+        when(repository.findByEstado(EstadoEmpleado.ACTIVO, Pageable.unpaged())).thenReturn(Page.empty());
+        EmpleadoException ex = assertThrows(EmpleadoException.class, () -> service.buscarPorEstado(EstadoEmpleado.ACTIVO, Pageable.unpaged()));
         assertTrue(ex.getMessage().contains("No se encontraron empleados"));
     }
 

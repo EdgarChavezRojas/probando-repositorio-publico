@@ -51,7 +51,7 @@ public class CalendarioLaboralService {
         int page = 0;
         Page<Empleado> empleados;
         do {
-            empleados = empleadoRepo.findByEstado(EstadoEmpleado.VIGENTE, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
+            empleados = empleadoRepo.findByEstado(EstadoEmpleado.ACTIVO, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
             empleados.forEach(e ->
                 publisher.publishEvent(new CalendarioLaboralEvent(
                         e.getIdEmpleado(),
@@ -88,7 +88,7 @@ public class CalendarioLaboralService {
         int page = 0;
         Page<Empleado> empleados;
         do {
-            empleados = empleadoRepo.findByEstado(EstadoEmpleado.VIGENTE, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
+            empleados = empleadoRepo.findByEstado(EstadoEmpleado.ACTIVO, PageRequest.of(page, paginationProperties.getPageSizeEvents()));
             empleados.forEach(e ->
                 publisher.publishEvent(new CalendarioLaboralEvent(
                         e.getIdEmpleado(),

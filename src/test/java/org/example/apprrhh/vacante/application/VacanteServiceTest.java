@@ -77,7 +77,7 @@ class VacanteServiceTest {
         when(mapper.toDTO(saved)).thenReturn(dto);
         Empleado empleado = mock(Empleado.class);
         when(empleado.getIdEmpleado()).thenReturn(10L);
-        when(empleadoRepository.findByEstado(eq(EstadoEmpleado.VIGENTE), any(Pageable.class)))
+        when(empleadoRepository.findByEstado(eq(EstadoEmpleado.ACTIVO), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(empleado)));
         when(saved.getIdVacante()).thenReturn(100L);
         when(saved.getEstado()).thenReturn(EstadoVacante.ABIERTA);
@@ -170,7 +170,7 @@ class VacanteServiceTest {
         when(mapper.toDTO(saved)).thenReturn(dto);
         Empleado empleado = mock(Empleado.class);
         when(empleado.getIdEmpleado()).thenReturn(10L);
-        when(empleadoRepository.findByEstado(eq(EstadoEmpleado.VIGENTE), any(Pageable.class)))
+        when(empleadoRepository.findByEstado(eq(EstadoEmpleado.ACTIVO), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(empleado)));
         when(saved.getIdVacante()).thenReturn(100L);
         when(saved.getEstado()).thenReturn(EstadoVacante.CERRADA);
@@ -263,7 +263,7 @@ class VacanteServiceTest {
         when(mapper.toDTO(saved)).thenReturn(dto);
         Empleado empleado = mock(Empleado.class);
         when(empleado.getIdEmpleado()).thenReturn(10L);
-        when(empleadoRepository.findByEstado(eq(EstadoEmpleado.VIGENTE), any(Pageable.class)))
+        when(empleadoRepository.findByEstado(eq(EstadoEmpleado.ACTIVO), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(empleado)));
         VacanteDTO result = service.cerrarVacante(1L);
         assertEquals(dto, result);
